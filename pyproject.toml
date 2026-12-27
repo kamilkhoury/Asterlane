@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools==81.0.0", "wheel==0.45.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+license = "MIT"
+license-files = ["LICENSE"]
+name = "asterlane"
+version = "1.0.0rc2"
+description = "Read-only resource monitoring for a single computer"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["psutil==7.2.2"]
+
+[project.scripts]
+asterlane = "asterlane.__main__:main"
+
+[tool.setuptools]
+packages = ["asterlane"]
+
+[tool.setuptools.package-data]
+asterlane = ["static/*.html", "static/*.css", "static/*.js"]
+
+[tool.ruff]
+line-length = 100

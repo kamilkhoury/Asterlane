@@ -1,0 +1,18 @@
+name: Candidate checks
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  wheel:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Fetch pinned build inputs
+        run: |
+          test "$(uname -m)" = arm64
+          python3.12 -IB -m pip download --require-hashes --only-binary=:all: -r scripts/arm64-build.txt -d "$RUNNER_TEMP/wheels"
+      - name: Build and test in isolation
+        run: bash scripts/test_candidate.sh "$RUNNER_TEMP/wheels" "$RUNNER_TEMP/qualification"

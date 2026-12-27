@@ -1,0 +1,65 @@
+.network-map {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  padding-inline-start: 18px;
+  border-inline-start: 2px solid var(--edge);
+  overflow-wrap: anywhere;
+}
+.network-map > div, .network-map summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+}
+.network-map > div {
+  padding: 8px 12px;
+  justify-content: space-between;
+  border-radius: 10px;
+  background: var(--active);
+}
+.network-map details {
+  position: relative;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+.network-map details::before {
+  content: "";
+  position: absolute;
+  top: 23px;
+  left: -19px;
+  width: 18px;
+  border-top: 2px solid var(--edge);
+}
+.network-map summary { cursor: pointer; padding: 12px; color: var(--signal) }
+.network-map summary::before { content: "›"; font: bold 18px/1 var(--mono) }
+.network-map details[open] summary::before { transform: rotate(90deg) }
+.network-map summary span { margin-inline-start: auto; color: var(--ink); font: 13px var(--mono) }
+.network-map ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(244px,100%),1fr));
+  gap: 7px;
+  margin: 0;
+  list-style: none;
+  padding: 12px;
+  max-height: 340px;
+  overflow: auto;
+}
+.network-map li { display: grid; background: var(--paper); padding: 12px; border-radius: 8px }
+.network-map li span { color: var(--signal); white-space: pre-wrap; font: 13px/1.6 var(--mono) }
+.network-map p { padding: 0 12px; font-size: 14px; color: var(--muted) }
+.network-map > p { color: var(--warning) }
+#networkArea { margin-top: 16px }
+.network-map .link-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr));
+  gap: 16px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  padding: 16px;
+}
+.link-overview div { display: grid; gap: 4px }
+.network-map summary:hover { background: var(--active); border-radius: 10px }
+.network-map li strong, .network-map li button { overflow-wrap: anywhere; min-width: 0 }

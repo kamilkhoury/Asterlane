@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asterlane · System overview</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <link rel="stylesheet" href="/network.css">
+  <link rel="stylesheet" href="/host.css">
+  <link rel="stylesheet" href="/workbench.css">
+  <script type="module" src="/dashboard.js"></script>
+</head>
+<body>
+<a class="skip" href="#title">Skip to selected view</a>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 48 48" aria-hidden="true">
+      <path d="M6 37 21 8Q24 3 27 8L36 25M5 38Q4 42 10 40L32 33Q37 31 40 37L42 41" />
+      <circle cx="24" cy="23" r="4"/>
+    </svg>
+    Asterlane <small id="version"></small>
+  </div>
+  <div class="status">
+    <span>Host</span><strong id="state" role="status">Connecting</strong>
+    <time id="stamp"></time>
+  </div>
+  <div class="actions">
+    <button id="pause" title="Pause display refresh only. Collection continues." disabled>Pause view</button>
+    <button id="theme">Theme</button>
+  </div>
+</header>
+<div class="shell">
+  <nav id="rail" aria-label="Views">
+    <label for="findView">Find a view</label>
+    <input id="findView" type="search" autocomplete="off" placeholder="Search views">
+    <p id="noViews" role="status" hidden>No matching views.</p>
+  </nav>
+<main>
+  <div class="heading" id="page">
+    <div class="page-name"><span id="group"></span><h1 id="title" tabindex="-1">Overview</h1></div>
+    <div class="actions">
+      <select id="view" aria-label="Select a view"></select>
+      <button id="compact" aria-pressed="false">Compact</button>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to view local measurements.</noscript>
+  <p id="notice" role="alert" hidden></p>
+  <div id="alerts" aria-live="polite"></div>
+  <div id="overviewArea">
+  <div class="workspace">
+    <div class="panel resources">
+      <div class="heading">
+        <h2>Resource history</h2>
+        <div id="ranges" role="group" aria-label="Chart duration">
+          <button value="60">1m</button>
+          <button value="300" aria-pressed="true">5m</button>
+          <button value="1800">30m</button>
+        </div>
+      </div>
+      <p id="coverage"></p>
+      <div class="resource-key"><span>Solid · main / read / received</span><span>Dashed · write / sent</span><b>Latest</b></div>
+      <nav id="resources" aria-label="Select a resource"></nav>
+      <div class="axis"><time id="start"></time><span id="tracking"></span><time id="end"></time></div>
+    </div>
+    <section class="panel" aria-labelledby="metric">
+      <span class="eyebrow">Selected resource</span>
+      <h2 id="metric" tabindex="-1">Processor</h2>
+      <p id="context"></p>
+      <div id="legend"></div>
+      <div class="plot">
+        <canvas aria-label="Measurement history"></canvas>
+        <input id="cursor" type="range" min="0" max="0" value="0" aria-label="Inspect a sample" disabled>
+      </div>
+      <div class="axis"><time id="from"></time><time id="to"></time></div>
+      <div class="heading">
+        <h3>Reference measurements</h3>
+        <span id="count"></span>
+      </div>
+      <dl id="stats"></dl>
+      <p id="basis"></p>
+    </section>
+  </div>
+  <section class="panel" aria-labelledby="processors">
+    <div class="heading">
+      <h2 id="processors">Logical processors</h2>
+      <span id="coreCount"></span>
+    </div>
+    <div id="cores"></div>
+  </section>
+  <section class="panel" aria-labelledby="workloads">
+    <div class="heading">
+      <h2 id="workloads">Processes</h2>
+      <select id="sort" aria-label="Rank visible processes by" hidden>
+        <option value="cpu">CPU load</option>
+        <option value="rss">Resident memory</option>
+      </select>
+    </div>
+    <p id="scope"></p>
+    <table hidden>
+      <thead><tr><th>Process</th><th>PID</th><th>CPU</th><th>RSS</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+  </div>
+  <div id="networkArea" hidden></div>
+  <div id="hostArea" hidden></div>
+  <div id="toolsArea" hidden></div>
+  <footer>Local monitor · Read only · Refresh interval 2 s · A dash means no valid reading</footer>
+</main>
+</div>
+</body>
+</html>

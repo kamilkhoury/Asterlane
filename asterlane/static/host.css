@@ -1,0 +1,87 @@
+.host-panel { margin-top: 16px; overflow-wrap: anywhere }
+.host-panel h3 { margin-top: 22px }
+.host-cards, .host-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,160px),1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.host-controls:empty { display: none }
+.host-controls label { color: var(--muted); font-size: 13px }
+.host-controls input, .host-controls select {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 5px;
+  padding: 8px 30px 8px 12px;
+  background-color: var(--surface);
+  color: var(--ink);
+  font: 15px system-ui, sans-serif;
+  border: 1px solid var(--control);
+  border-radius: 8px;
+}
+.host-cards > div {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  border-radius: 10px;
+  background: var(--paper);
+  padding: 14px;
+}
+.host-cards b { font-size: 18px; font-variant-numeric: tabular-nums }
+.host-cards span { color: var(--muted); font-size: 13px }
+.host-data { max-height: 58vh; overflow: auto; margin-top: 12px }
+.host-data table { min-width: max-content; table-layout: auto; margin: 0 }
+.host-data th, .host-data td { width: auto; padding: 10px }
+.host-data th { position: sticky; top: 0; background: var(--paper); font-size: 13px }
+.host-data td:first-child { max-width: min(35vw,40ch); white-space: normal }
+.host-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--edge);
+  padding: 14px 0;
+}
+.host-path span { background: var(--paper); padding: 8px; border-radius: 8px; font: 13px var(--mono) }
+.host-path span + span::before { content: "→ "; color: var(--signal) }
+.host-path span:last-of-type { background: var(--active); color: var(--signal) }
+.host-path strong { margin-left: auto }
+#hostArea code, #networkArea code {
+  display: block;
+  width: fit-content;
+  background: var(--paper);
+  padding: 12px 16px;
+  margin: 12px 0;
+  color: var(--signal);
+  border-radius: 10px;
+}
+.host-controls { align-items: end }
+.host-controls button { min-height: 40px }
+.host-panel h3 { border-top: 1px solid var(--edge); padding-top: 16px }
+.host-data { border-radius: 8px }
+.host-data tbody tr:hover { background: var(--active) }
+.host-data th { text-align: right }
+.host-data th:first-child { text-align: left }
+.host-path span { border: 1px solid var(--edge) }
+.capacity {
+  display: flex;
+  background: var(--edge);
+  border-radius: 8px;
+  overflow: hidden;
+  height: 13px;
+  margin-block: 20px 10px;
+}
+.capacity-key { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px }
+.capacity-key span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px }
+.capacity span:first-child, .capacity-key span:first-child::before { background: var(--signal) }
+.capacity span:nth-child(2), .capacity-key span:nth-child(2)::before { background: var(--second) }
+.capacity span:nth-child(3), .capacity-key span:nth-child(3)::before { background: var(--warning) }
+.capacity-key span:last-child::before { background: var(--edge) }
+.history-line {
+  margin: 18px 0 8px;
+  width: 100%;
+  height: 124px;
+  background: repeating-linear-gradient(0deg,var(--edge) 0 1px,transparent 1px 25%);
+}
+.history-line path { vector-effect: non-scaling-stroke; fill: none; stroke: var(--signal); stroke-width: 2; stroke-linecap: round }
