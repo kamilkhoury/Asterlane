@@ -175,7 +175,10 @@ def interfaces():
         )
         for block in re.split(r"\n(?=\w+: flags)", raw):
             for ip in re.findall(r"\binet6? ([\da-fA-F.:]+)", block):
-                result[ip] = block.split(":", 1)[0]
+                # A scoped or duplicate local address cannot prove one adapter.
+                name = block.split(":", 1)[0]
+                result[ip] = name if result.get(ip, name) == name else None
+        result = {ip: name for ip, name in result.items() if name}
     else:
         import psutil
 

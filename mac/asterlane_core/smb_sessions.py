@@ -59,6 +59,7 @@ class MountCache:
     """One producer per traffic loop. Never delay the next sample on a sleeping NAS."""
     def __init__(self):
         self.request = None
+        self.sample = None
         self.next_check = 0
         self.observed = (0, {})
         self.result = (0, {})
@@ -72,10 +73,13 @@ class MountCache:
 
     def paths(self, addresses, stamp):
         """Private mount-to-interface evidence, independent of displayed receiver ranks."""
-        now = time.monotonic()
-        seen, endpoints = self.observed
-        at, mounts = self.result
-        age = time.time() - stamp
+        return self.resolve(self.observed, self.result, addresses, stamp, time.monotonic(), time.time())
+
+    @staticmethod
+    def resolve(observed, result, addresses, stamp, now, wall):
+        seen, endpoints = observed
+        at, mounts = result
+        age = wall - stamp
         expires = min(seen + 9, at + 20, now + 25 - age)
         if not 0 <= age < 25 or not max(seen, at) <= now < expires:
             return {}, now
@@ -86,11 +90,13 @@ class MountCache:
                 paths.setdefault(name, set()).update(links)
         return paths, expires
 
-    def match(self, observations, sockets=None, observed=0):
+    def match(self, observations, sockets=None, observed=0, counters=None):
         if sys.platform != 'darwin':
             return {}
         peers = {row[4] for row, detail in observations if candidate(row[0], detail)}
         self.observed = observed, sockets or {}
+        # Publish the deltas and their endpoints together, outside shared traffic reports.
+        self.sample = (self.observed, counters) if counters else None
         if not peers and not sockets:
             return {}
         now = time.monotonic()

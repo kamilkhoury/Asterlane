@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc12 · build 137
+# Asterlane desktop guide · 1.0.0rc13 · build 138
 
 ## Before you start
 
@@ -15,6 +15,14 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 138
+
+**Check network drives.** In Storage or Network, expand the SMB section. The observed adapter comes from the active connection. The default adapter handles ordinary routing. The preferred adapter is a wired candidate. A reported link speed in megabits per second describes the link. Receive and send rates in bytes per second describe recent socket activity. Two shares on one connection do not each get credit for all its bytes. Missing or mixed evidence can prevent an exact rate or adapter from appearing.
+
+**Reconnect without disrupting work.** With no SMB shares mounted, the first eligible attempt allows up to four seconds for the wired default to settle. After 750 ms of stable Ethernet and a matching service, Asterlane requests fresh negotiation. Later retries use normal session handling. It keeps the approved local name and leaves address selection to macOS. An existing session stays in place even if a cable arrives later. Ordinary reconnection remains available over Wi-Fi. A new session can still use Wi-Fi. Check the observed adapter after reconnecting. Do not eject a share just to change the transport during a transfer or verification.
+
+**Optional wired preference for SMB Multichannel.** This requires server support and a new session. With all enrolled shares connected on the approved network, run `Asterlane.app/Contents/MacOS/Asterlane --prefer-wired` from the folder containing the app. It creates a private, server-specific `~/Library/Preferences/nsmb.conf` with `mc_prefer_wired=yes`. It refuses to replace an existing configuration, override a system file or write in a folder other users can modify. If a policy already exists, have its owner review it. To undo, move aside only the unchanged preference file created by this command. Forgetting a share leaves that separate macOS preference intact. The command does not change the NAS or disconnect anyone.
 
 ### Build 137
 

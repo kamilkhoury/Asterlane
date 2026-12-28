@@ -196,6 +196,7 @@ function paint() {
   quality90()
   draw90()
   design84()
+  smbPanel138.refresh()
   notify84()
   polish86()
   headerStatus()

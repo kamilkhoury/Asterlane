@@ -1,0 +1,28 @@
+html body section.show details.smb138 {
+  margin-block: 16px;
+  padding-block: var(--pitch);
+  overflow-wrap: anywhere;
+}
+.smb138 summary span {
+  margin-inline-start: .55em;
+  color: var(--secondary);
+  font-weight: 600;
+}
+.smb138 summary[data-observed=yes] span { color: var(--action) }
+.smb138 ul { list-style: none; margin: 6px 0 0; padding: 0 }
+.smb138 li { border-radius: 10px; background: var(--layer); padding: 12px; margin-bottom: 8px }
+.smb138 li .spread { gap: 4px 16px; flex-wrap: wrap }
+.smb138 li strong { min-width: 0; font-size: 15px; color: var(--text) }
+.smb138 dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  gap: 8px 14px;
+  padding-inline: 12px;
+  margin: 12px 0;
+}
+.smb138 li dl { margin: 8px 0 0; padding-inline: 0 }
+.smb138 :is(dt, li span) { font-size: 12px; color: var(--secondary) }
+.smb138 dd { margin: 3px 0 0; color: var(--text); font-size: 14px; font-weight: 600 }
+.smb138 li dd { font-size: 15px }
+.smb138 small { display:block; margin-bottom: 6px; color: var(--secondary) }
+#mini .peek[data-key="smb138"] b { max-width: 75%; white-space: pre-line }

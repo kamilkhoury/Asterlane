@@ -108,6 +108,7 @@ import disk124
 import integrate124
 import ports125
 from asterlane_core.peer_inspection import Inspector
+from asterlane_core import smb_transport
 import storage95
 import iot96
 import field10
@@ -932,6 +933,7 @@ def run():
         # Sampling processes can take seconds. Later arrivals belong to the next frame.
         download_frame = downloads.frame()
         traffic_frame = engine.traffic.snapshot
+        smb_frame = engine.traffic.mounts.sample, engine.traffic.mounts.result
         directional_frame = engine.traffic.live
         errors = []
         slow = {}
@@ -1463,6 +1465,8 @@ def run():
                 s["downloads85"], t))
             if local:
                 display = dict(display, downloads85=local)
+        display["smb138"] = fetch("SMB transport", lambda: smb_transport.view(
+            s, smb_frame, download_frame.addr, download_frame.prev))
         cadence = 2 if visible else 5
         display["cost130"] = budget.snapshot(timings, cadence)
         encoding = time.monotonic()

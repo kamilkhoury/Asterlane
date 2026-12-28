@@ -3,6 +3,7 @@ import CryptoKit
 import Darwin
 import Foundation
 import NetFS
+import Network
 import SystemConfiguration
 
 /// Only Finder-mounted, owner-selected siblings of the primary verification share.
@@ -15,6 +16,7 @@ struct ShareProfile: Codable, Equatable {
     let path: String
     let origin: String
     let ownedSMB: Bool
+    let isSMB: Bool
 
     var endpoint: String? {
       guard ownedSMB, origin.hasPrefix("//"),
@@ -34,6 +36,10 @@ struct ShareProfile: Codable, Equatable {
   }
 
   static func localNetwork() -> String? {
+    networkState()?.signature
+  }
+
+  static func networkState() -> (signature: String, primary: String?)? {
     guard let store = SCDynamicStoreCreate(nil, "Asterlane" as CFString, nil, nil),
       let global = SCDynamicStoreCopyValue(store, "State:/Network/Global/IPv4" as CFString)
         as? [String: Any], let service = global["PrimaryService"] as? String,
@@ -44,7 +50,8 @@ struct ShareProfile: Codable, Equatable {
       address[0] == 10 || (address[0] == 172 && (16...31).contains(address[1])) ||
         (address[0] == 192 && address[1] == 168)
     else { return nil }
-    return digest(signature)
+    let primary = global["PrimaryInterface"] as? String
+    return (digest(signature), primary == link["InterfaceName"] as? String ? primary : nil)
   }
 
   private static func octets(_ value: String) -> [UInt8]? {
@@ -64,8 +71,9 @@ struct ShareProfile: Codable, Equatable {
     let found = getfsstat(&rows, bytes, MNT_NOWAIT)
     guard found > 0 && found < rows.count else { return nil }
     return rows.prefix(Int(found)).map {
-      Mount(path: string($0.f_mntonname), origin: string($0.f_mntfromname),
-            ownedSMB: $0.f_owner == getuid() && string($0.f_fstypename) == "smbfs")
+      let smb = string($0.f_fstypename) == "smbfs"
+      return Mount(path: string($0.f_mntonname), origin: string($0.f_mntfromname),
+                   ownedSMB: $0.f_owner == getuid() && smb, isSMB: smb)
     }
   }
 
@@ -184,6 +192,8 @@ final class ShareReconnect: NSObject {
   private var after: [String: TimeInterval] = [:]
   private var ejects = Set<String>()
   private var paused = false
+  private var monitor: NWPathMonitor?
+  private var pathRevision = 0
 
   func start(_ menu: NSMenu) {
     let item = menu.addItem(withTitle: "Pause Share Reconnection Until Quit",
@@ -195,6 +205,7 @@ final class ShareReconnect: NSObject {
     events.addObserver(self, selector: #selector(didMount(_:)),
                        name: NSWorkspace.didMountNotification, object: nil)
     events.addObserver(self, selector: #selector(wake), name: NSWorkspace.didWakeNotification, object: nil)
+    events.addObserver(self, selector: #selector(sleeping), name: NSWorkspace.willSleepNotification, object: nil)
     timer = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in self?.check() }
     timer?.tolerance = 2
     check()
@@ -207,9 +218,14 @@ final class ShareReconnect: NSObject {
   }
 
   @objc private func wake() {
+    if monitor != nil { cancel() }
     attempts.removeAll()
     after.removeAll()
     check()
+  }
+
+  @objc private func sleeping() {
+    if monitor != nil { cancel() }
   }
 
   @objc private func willUnmount(_ note: Notification) {
@@ -236,6 +252,8 @@ final class ShareReconnect: NSObject {
 
   private func cancel() {
     serial += 1
+    monitor?.cancel()
+    monitor = nil
     if let request { _ = NetFSMountURLCancel(request) }
     request = nil
     active = nil
@@ -268,20 +286,74 @@ final class ShareReconnect: NSObject {
     if let active, profile.status(active, rows) == .conflict { cancel() }
     guard active != nil || ready != nil else { return }
     guard ShareProfile.localNetwork() == profile.network else { cancel(); return }
-    guard active == nil, let share = ready,
-          let url = URL(string: "smb://" + profile.server + "/" + share) else { return }
-    var st = stat()
-    guard lstat("/Volumes/" + share, &st) != 0, errno == ENOENT else { return }
-    let attempt = attempts[share, default: 0]
-    attempts[share] = attempt + 1
-    after[share] = now + [30.0, 90.0, 300.0][attempt]
+    guard active == nil, let share = ready else { return }
     serial += 1
-    let token = serial
     active = share
+    if canPreferEthernet(profile, rows) {
+      waitForEthernet(profile, share, serial)
+    } else {
+      connect(profile, share, serial, wired: nil)
+    }
+  }
+
+  // The same server may be mounted under another name or by another user.
+  // Never request a separate session while any SMB share is mounted.
+  private func canPreferEthernet(_ profile: ShareProfile, _ rows: [ShareProfile.Mount]) -> Bool {
+    attempts.isEmpty && ejects.isEmpty && !rows.contains(where: { $0.isSMB }) &&
+      profile.shares.allSatisfy { profile.status($0, rows) == .absent }
+  }
+
+  // A passive default-path check avoids a separate Bonjour lookup or TCP probe.
+  // Give Ethernet a short window to settle on launch or wake. No polling when mounted.
+  private func waitForEthernet(_ profile: ShareProfile, _ share: String, _ token: Int) {
+    let observer = NWPathMonitor()
+    monitor = observer
+    let deadline = DispatchTime.now() + 4
+    observer.pathUpdateHandler = { [weak self] path in
+      guard let self, self.serial == token, self.monitor != nil else { return }
+      self.pathRevision += 1
+      let revision = self.pathRevision
+      guard path.status == .satisfied, path.usesInterfaceType(.wiredEthernet),
+            !path.usesInterfaceType(.wifi), !path.usesInterfaceType(.cellular),
+            !path.usesInterfaceType(.other), !path.usesInterfaceType(.loopback) else { return }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) { [weak self] in
+        guard let self, self.serial == token, self.pathRevision == revision,
+              self.monitor?.currentPath == path, DispatchTime.now() < deadline else { return }
+        self.connect(profile, share, token, wired: path)
+      }
+    }
+    observer.start(queue: .main)
+    DispatchQueue.main.asyncAfter(deadline: deadline) { [weak self] in
+      guard let self, self.serial == token, self.monitor != nil else { return }
+      self.connect(profile, share, token, wired: nil)
+    }
+  }
+
+  private func connect(_ profile: ShareProfile, _ share: String, _ token: Int, wired: NWPath?) {
+    guard serial == token, active == share, request == nil else { return }
+    monitor?.cancel()
+    monitor = nil
+    var st = stat()
+    guard !paused, !ejects.contains(share), ShareProfile.load() == profile,
+          let network = ShareProfile.networkState(), network.signature == profile.network,
+          let rows = ShareProfile.mounts(), profile.status(share, rows) == .absent,
+          lstat("/Volumes/" + share, &st) != 0, errno == ENOENT,
+          let url = URL(string: "smb://" + profile.server + "/" + share)
+    else { cancel(); return }
+    let attempt = attempts[share, default: 0]
+    guard attempt < 3 else { cancel(); return }
     let options = NSMutableDictionary(dictionary: [
       kNAUIOptionKey: kNAUIOptionNoUI, kNetFSUseGuestKey: false,
       kNetFSAllowLoopbackKey: false
     ] as [String: Any])
+    // Ask SMB to negotiate afresh instead of reusing a cached session.
+    // NetFS still resolves the enrolled name and chooses the actual adapter.
+    if let wired, let primary = network.primary, canPreferEthernet(profile, rows),
+       wired.availableInterfaces.contains(where: { $0.name == primary && $0.type == .wiredEthernet }) {
+      options[kNetFSForceNewSessionKey] = true
+    }
+    attempts[share] = attempt + 1
+    after[share] = ProcessInfo.processInfo.systemUptime + [30.0, 90.0, 300.0][attempt]
     let result = NetFSMountURLAsync(url as CFURL, nil, nil, nil, options, nil,
                                     &request, .main) { [weak self] _, _, _ in
       guard let self, token == self.serial else { return }

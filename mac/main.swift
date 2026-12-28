@@ -315,6 +315,7 @@ final class Asterlane: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
 
 }
 signal(SIGPIPE, SIG_IGN)
+if Array(CommandLine.arguments.dropFirst()) == ["--prefer-wired"] { exit(WiredPreference.run()) }
 if let code = ShareProfile.command(Array(CommandLine.arguments.dropFirst())) { exit(code) }
 if CommandLine.arguments.contains("--self-test") { BundleCheck.run() }
 if CommandLine.arguments.contains("--radio-check") {

@@ -216,6 +216,7 @@ function fresh(ingesting = false) {
   if (ingesting) return
   if (expired || changed121) paint()
   else {
+    smbPanel138.refresh()
     if (!compact && tab === 'downloads' && Date.now() / 1000 >= integrityExpiry123) watch86()
     headerStatus()
     workloadTrail.refresh()

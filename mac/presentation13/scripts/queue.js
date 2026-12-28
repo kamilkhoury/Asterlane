@@ -170,6 +170,7 @@ function mini42(tiles, lead, top) {
       (s.portable ? '' : '<button class="peek" data-key="connections131" aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this)">Connection history<b class="captureMini134">Inspect ↗</b></button>') +
       peek('free', 'storage', 'Free storage', spaceGB(s.local[1])) +
       peek('io', 'storage', 'Reads / writes', rate(s.read) + ' / ' + rate(s.write)) +
+      smbPanel138.peek() +
       peek('lan', 'network', 'Ethernet ↓ / ↑', rate52(s.lanRx) + ' / ' + rate52(s.lanTx)) +
       peek('wifi', 'network', 'Wi-Fi ↓ / ↑', rate52(s.wifiRx) + ' / ' + rate52(s.wifiTx)) +
       peek('route', 'network', 'IPv4 route · Bluetooth', status52().route + ' · ' + status52().bt.label) +

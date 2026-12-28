@@ -88,7 +88,8 @@ def socket_detail(raw):
     return dict(protocol=transport[:3].upper(), localPort=ports[0], remotePort=ports[1])
 
 
-def flows(raw, prev, dt, endpoints=None, lan=None, all91=None, storage=None, details=None, smb=None):
+def flows(raw, prev, dt, endpoints=None, lan=None, all91=None, storage=None, details=None, smb=None,
+          smb_rates=None):
     current = {}
     owner = None
     counts = {}
@@ -105,6 +106,7 @@ def flows(raw, prev, dt, endpoints=None, lan=None, all91=None, storage=None, det
             continue
         if re.search(r"(?<![\d.])127\.0\.0\.1[.:]|::1\.", a[0]):
             continue
+        peer = None
         # Idle or low-volume kernel sockets need not appear in the ranked receivers.
         if smb is not None and owner == 0 and a[0].rstrip().endswith((":445", ".445")):
             if smb_sessions.candidate(owner, socket_detail(a[0])):
@@ -112,9 +114,17 @@ def flows(raw, prev, dt, endpoints=None, lan=None, all91=None, storage=None, det
 
                 hosts = downloads85.endpoint(a[0])
                 if hosts:
-                    smb.setdefault(hosts[1], set()).add(hosts[0])
+                    peer = hosts[1]
+                    smb.setdefault(peer, set()).add(hosts[0])
         key = (owner, hash(a[0]))
         v = (int(a[1]), int(a[2]))
+        # Keep resets, new sockets and duplicate tuples distinct from an idle interval.
+        if peer and smb_rates is not None:
+            deltas = smb_rates.setdefault(peer, {})
+            old = prev.get(key)
+            deltas[key] = ((v[0] - old[0], v[1] - old[1])
+                           if key not in deltas and old and old[0] <= v[0] and old[1] <= v[1]
+                           else None)
         current[key] = v
         if key not in prev or not 0 < dt <= 18:
             continue
@@ -229,8 +239,9 @@ class Traffic:
                     self.live = live_connections.empty("unavailable")
                 prior = {k: v for k, v in self.flowPrev.items()
                          if k[0] in tokens and self.births.get(k[0]) == tokens[k[0]]}
-                smb = {}
-                self.flowPrev, counts = flows(raw, prior, dt, ends, lan, all91, storage, details, smb)
+                smb, deltas = {}, {}
+                self.flowPrev, counts = flows(raw, prior, dt, ends, lan, all91, storage, details,
+                                              smb, deltas)
                 top = sorted(details, key=lambda pair: -pair[0][1])[:60]
                 self.observe(counters, now, tokens)
                 missing = len({pid for _, pid in counters} - tokens.keys())
@@ -251,7 +262,7 @@ class Traffic:
                         all91=sorted(all91, key=lambda x: -x[1] - x[2])[:256],
                         lan90=lan,
                         endpoints=[row for row, _ in top],
-                        smb124=self.mounts.match(top, smb, now),
+                        smb124=self.mounts.match(top, smb, now, (stamp, dt, deltas)),
                         socketRows=[detail for _, detail in top],
                         interval=round(dt, 1),
                         ts=stamp,
@@ -263,6 +274,7 @@ class Traffic:
                 self.previous_live = ({}, 0, None)
                 self.live = live_connections.empty("unavailable")
                 self.mounts.observed = (0, {})
+                self.mounts.sample = None
                 if self.history is not None:
                     self.history.unavailable()
                 self.view = None

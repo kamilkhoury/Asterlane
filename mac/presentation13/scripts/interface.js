@@ -11,8 +11,8 @@ const viewSections = {
   queue: ['queue84:Stages', 'policy:Pacing', 'queueBody:Work'],
   priorities: ['decision:Active policy', 'ranked:Candidates', 'changes:Changes'],
   system: ['chip120:Compute', 'groups120:Inventory', 'machine80:Topology', 'equipment:Components', 'energy:Power'],
-  storage: ['volumes:Capacity', 'detail95:Selection', 'traffic:Activity', 'auditDisk:Space accounting'],
-  network: ['grid90:Map', 'sourceCoverage111:Coverage', 'trail92:Trends', 'service125:Services', 'links82:Ports', 'devices51:Inventory', 'netBody:Interfaces'],
+  storage: ['volumes:Capacity', 'storageSMB138:SMB', 'detail95:Selection', 'traffic:Activity', 'auditDisk:Space accounting'],
+  network: ['grid90:Map', 'sourceCoverage111:Coverage', 'networkSMB138:SMB', 'trail92:Trends', 'service125:Services', 'links82:Ports', 'devices51:Inventory', 'netBody:Interfaces'],
   iot: ['fieldMap10:Controllers', 'discovery10:Discovery', 'room96:Channels', 'help96:Setup'],
   radio: ['sourcesRF:Receivers', 'readoutRF:Spectrum', 'btRF:Bluetooth'],
   continuity: ['guardian:Protection', 'budgets:Headroom', 'admit:Admission', 'protection:Rules', 'timeline:Decisions'],
@@ -29,6 +29,9 @@ function inspectSection(id) {
   }
   if (!target.hasAttribute('tabindex') && target.tabIndex < 0) target.tabIndex = -1
   target.focus({ preventScroll: true })
+  // A wrapped header can be taller than the standard disclosure inset.
+  if (target.closest('.smb138'))
+    target.style.scrollMarginTop = Math.ceil($('head').getBoundingClientRect().bottom + 24) + 'px'
   target.scrollIntoView({ block: 'start' })
 }
 
