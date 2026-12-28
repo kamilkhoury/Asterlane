@@ -5,6 +5,7 @@
 <button id="integrity123Button" aria-pressed="false" aria-controls="integrity123" onclick="selectWorkspace123(true)">Integrity</button>
 </div>
 <div class="row ledgerTools" id="transferTools123"><input type="search" id="find85" placeholder="File, app, PID or address" aria-label="Filter transfers" oninput="downloads85()"><button id="downloadsConnections131" aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this)">Connection history</button><button id="refresh106" onclick="refresh106Now()">↻　Refresh</button></div></div><div id="transfers123" role="region" aria-labelledby="transfers123Button">
+<div class="capture134" role="group" aria-label="Sampled network evidence" hidden></div>
 <div id="ledger14" class="card unit85" role="region" aria-label="Transfer records" hidden>
 <div id="commands133" role="region" aria-label="Terminal commands" hidden>
   <div><strong>Terminal</strong><small>Running and recent commands · select to inspect</small></div>
@@ -44,7 +45,7 @@
 <button onclick="send('clearFolders14')">Remove extra folders…</button></div></div>
 <div id="paging14" class="spread" hidden><button onclick="turn14(-1)">Previous</button><small role="status" id="range14"></small><button onclick="turn14(1)">Next</button></div>
 </div></div><div id="macOperation" class="card unit85" hidden><div id="updateProgress"></div><details><summary onclick="event.stopPropagation()">About this reading</summary><p>Apple reports overall operation progress across several steps. This is not a byte count. Only macOS manages recovery and restart.</p><button onclick="send('updates120')">Software Update ↗</button></details></div><div id="summary85"></div><div class="card unit85" id="live131" role="region" aria-labelledby="liveTitle131">
-<div class="spread"><h2 id="liveTitle131">Live connections</h2><button aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this,direction131,$('find85').value)">Filtered history</button></div>
+<div class="spread"><h2 id="liveTitle131">Sampled socket activity</h2><button aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this,direction131,$('find85').value)">Filtered history</button></div>
 <button class="signal131" id="outbound131" aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this,'review')">
   <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v22h24M8 20h4l4-5 4 2 7-10m-6 0h6v6"/><circle cx="8" cy="20" r="2.4"/></svg>
   <span><strong>Outbound review</strong><small id="outboundStatus131">Waiting for observations</small></span>
@@ -56,7 +57,7 @@
 <button value="sending" aria-controls="flows85" aria-pressed="false">↑ Sending <b>?</b></button>
 <button value="both" aria-controls="flows85" aria-pressed="false">↕ Both <b>?</b></button>
 </div>
-<p>Sampled bytes include local traffic. Connections moving bytes both ways count in each direction. These samples cannot establish who connected first or identify a file.</p>
+<p>Counts show sockets with measured byte changes, including local traffic. A short connection can fall between samples. Connections moving bytes both ways count in each direction. These samples cannot establish who connected first or identify a file.</p>
 <small id="liveCoverage131"></small>
 <div id="flows85"></div>
 </div>

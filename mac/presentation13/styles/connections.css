@@ -96,3 +96,31 @@
   #signals133 > div {display:flex; align-items:center; gap:5px 10px; justify-content:space-between; padding:5px 8px}
   #signals133 strong {margin:0; text-align:right; font-size:13px}
 }
+
+.capture134:not([hidden]) {
+  display:grid; container-type:inline-size; grid-template-columns:repeat(12,minmax(0,1fr));
+  gap:1px; margin:8px 0 12px;
+  background:var(--edge); border:1px solid var(--edge); border-radius:10px; overflow:hidden;
+  font-size:13px; line-height:1.45; color:var(--secondary); font-variant-numeric:tabular-nums
+}
+.capture134 > span {
+  grid-column:span 4; padding:7px 10px; overflow-wrap:anywhere; background:var(--panel)
+}
+.capture134 > span:first-child {background:var(--picked); grid-column:1/-1}
+@container (min-width:800px) {
+  .capture134 > span:not(:only-child):first-child {grid-column:span 4}
+  .capture134 > span:nth-child(2) {grid-column:span 2}
+  .capture134 > span:nth-child(n+3) {grid-column:span 3}
+}
+@container (max-width:560px) {
+  .capture134 > span {padding:6px 8px}
+  .capture134 > span:nth-child(n+3) b {display:grid}
+  .capture134 b i {display:none}
+}
+.capture134 b span {display:inline-block; max-width:100%}
+.capture134 b i {font-style:normal}
+.capture134 :is(strong,b) {color:var(--text); display:block; font-weight:600}
+.capture134 strong {color:var(--action)}
+.capture134[data-caution=true] strong {color:var(--amber)}
+#mini .peek .captureMini134 {flex:1 1 50%; font-variant-numeric:tabular-nums}
+#mini .peek:is([data-key="connections131"],[data-key="downloads"]) b {white-space:normal}

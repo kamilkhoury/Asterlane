@@ -820,7 +820,7 @@ def run():
     topology = topology80.Monitor(stop, D)
     from asterlane_core.permissions import private_bytes
     from asterlane_core.connection_history import ConnectionHistory
-    from asterlane_core import transport_events
+    from asterlane_core import curl_report, transport_events
     from asterlane_core.transfer_origin import classify
     connection_state = "off"
     try:
@@ -835,6 +835,7 @@ def run():
     engine = universal.Engine(stop, connection_history=connections)
     last_flow = None
     last_starts = None
+    endpoint_reader = curl_report.Reader()
     sampler = observatory.Network(D, stop)
     threading.Thread(target=sampler.loop, daemon=True).start()
     try:
@@ -1443,6 +1444,8 @@ def run():
             if starts and last_starts != starts:
                 connections.transport(starts)
                 last_starts = starts
+            fetch("Terminal endpoint reports", lambda: connections.transport(
+                curl_report.events(D, download_frame.ledger.receipt_rows, endpoint_reader)))
             fetch("Transfer receipts", lambda: connections.receipts(download_frame.ledger.receipt_rows, t))
             history_page = fetch("Connection history", lambda: connections.view(t))
             display = dict(display, connections131=history_page or {"state": "unavailable"})

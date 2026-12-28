@@ -71,12 +71,25 @@ const historyConnections131 = (() => {
     return (peer.includes(':') ? '[' + peer + ']' : peer) + (port == null ? '' : ':' + port)
   }
 
+  function receiptNote(r) {
+    const recent = s.downloads85?.ledger14?.commands
+    const matches = Array.isArray(recent) ? recent.filter(v => v.id === r.receipt) : []
+    const command = matches[0]
+    const checked = matches.length === 1 && isCase(r.receipt) && command.verified === true &&
+      command.source === r.source && command.tool === r.tool && command.verb === r.parent &&
+      command.state === 'Exit 0' && r.reason === command.state && Math.floor(command.end) === r.ts &&
+      Number.isSafeInteger(command.files) && command.files > 0
+    return checked ? 'Separate archive check passed · ' + quantity(command.files, 'file') :
+      'Command outcome only · archive verification requires separate evidence'
+  }
+
   function entry(r, index) {
     const receipt = r.kind === 'receipt', gap = r.kind === 'gap'
     const terminal = r.kind === 'close' || r.kind === 'failed'
     const sent = r.deltaTx > 0, received = r.deltaRx > 0
     const direct = phases.has(r.kind), start = r.kind === 'operation', residual = r.kind === 'residual', advisory = r.kind === 'review'
-    const label = direct ? phases.get(r.kind) : residual ? 'Process only' : advisory ? 'Past review' : receipt ? 'Task receipt' : gap ? 'Coverage gap' :
+    const reported = r.kind === 'connect' && r.reason === 'curl reported peer'
+    const label = reported ? 'curl peer' : direct ? phases.get(r.kind) : residual ? 'Process only' : advisory ? 'Past review' : receipt ? 'Task receipt' : gap ? 'Coverage gap' :
       r.kind === 'baseline' ? 'First reading' : r.kind === 'reset' ? 'Counter reset' :
       sent && received ? 'Both directions' : sent && r.deltaRx === 0 ? 'Sent only' :
       received && r.deltaTx === 0 ? 'Received only' : sent ? 'Sent' : received ? 'Received' : 'Observation'
@@ -88,17 +101,18 @@ const historyConnections131 = (() => {
     const source = [r.git ? 'Git' : r.source, r.proto].filter(Boolean).join(' · ')
     const activity = start ? 'Terminal' : residual ? 'Peer unknown' : gap ? r.reason : receipt ? r.reason || 'Task' : peer
     const measurements = terminal && r.rx == null && r.tx == null ? 'Socket totals unknown' :
-      terminal ? '↓ ' + amount(r.rx) + '  ↑ ' + amount(r.tx) :
+      terminal ? 'Total · ↓ ' + amount(r.rx) + '  ↑ ' + amount(r.tx) :
       start ? 'Outcome separate' :
       r.kind === 'attempt' ? 'Attempt only' : direct ? r.outcome || 'Outcome unknown' : advisory ? amount(r.bytes) + ' sent' :
       gap ? '' : command && r.bytes == null ? 'Outcome only' : receipt ? amount(r.bytes) + ' / ' + amount(r.total) :
-      r.kind === 'activity' || residual ? '↓ ' + amount(r.deltaRx) + '  ↑ ' + amount(r.deltaTx) : 'Change unknown'
+      r.kind === 'activity' || residual ? 'Change · ↓ ' + amount(r.deltaRx) + '  ↑ ' + amount(r.deltaTx) : 'Change unknown'
     const facts = start ? ['Started ' + time(r.ts), 'Command registered · a separate receipt records the outcome'] :
       receipt ? ['Started ' + time(r.first) + ' · last event ' + time(r.ts),
-      command ? 'Operation outcome only · file contents unverified' : 'Task bytes ' + exact(r.bytes) + ' of ' + exact(r.total)] : gap ? [] : [
+      command ? receiptNote(r) : 'Task bytes ' + exact(r.bytes) + ' of ' + exact(r.total)] : gap ? [] : [
       'First seen ' + time(r.first) + ' · last reading ' + time(r.ts),
       terminal ? 'Local TCP totals · received ' + exact(r.rx) + ' · sent ' + exact(r.tx) :
       r.kind === 'attempt' ? 'Attempt only · connection unconfirmed' :
+      reported ? 'Peer reported by curl · may be a proxy. No destination server or byte count inferred.' :
       direct ? 'Successful socket connection · no byte claim' : residual ? 'Process totals only · no endpoint match' :
         advisory ? 'Historical evidence only · see live review for current guard status' : 'Resource unknown · traffic only',
       'Local address ' + (r.local || 'unknown') + ' · port ' + (r.port ?? 'unknown'),
@@ -291,8 +305,53 @@ const historyConnections131 = (() => {
       (delivery.pending > 0 ? ' Oldest pending ' + time(delivery.oldestPending) + '.' : ''))
   }
 
+  // Interface and socket samples overlap. Neither is a total for all connections.
+  const surfaces = Array.from(document.querySelectorAll('.capture134'))
+  let compactText = '', comparisonExpiry
+  function showCompact() {
+    const node = document.querySelector('.captureMini134')
+    if (node && node.textContent !== compactText) node.textContent = compactText
+  }
+  function comparison(info, portable) {
+    clearTimeout(comparisonExpiry)
+    const c = info.coverage
+    const age = Date.now()/1000 - c?.ts
+    const available = !portable && info.state !== 'off' && info.state !== 'unavailable'
+    const dated = Number.isFinite(c?.ts) && c.ts > 0
+    const expired = dated && (age < 0 || age >= 18)
+    const current = available && dated && !expired && ['partial','observing'].includes(c.state) &&
+      Number.isFinite(c.seconds) && c.seconds > 0 && c.seconds <= 18
+    const partial = current && (info.state === 'partial' || c.state === 'partial')
+    const state = info.state === 'off' ? 'History off' :
+      !available || c?.state === 'unavailable' ? 'Comparison unavailable' : expired ? 'Sample expired' :
+      !current ? 'Awaiting paired readings' : partial ? 'Partial sample' : 'Sampled'
+    const when = dated && available ? ' · ' + new Date(c.ts*1000).toLocaleTimeString() : ''
+    const tcp = current ? count(c.tcpSeen) : 'Unknown'
+    const mismatch = current && [c.unmatchedRx && 'received', c.unmatchedTx && 'sent'].filter(Boolean).join(' + ')
+    const cue = mismatch ? 'Link bytes ' + mismatch + ' · no matching socket change' : ''
+    compactText = state + when + (current ? ' · New TCP pairs ' + tcp : '') + (cue ? ' · ' + cue : '') + ' ↗'
+    showCompact()
+    if (current) {
+      comparisonExpiry = setTimeout(() => comparison({state:info.state, coverage:c},false), Math.ceil((18-age)*1000))
+    }
+    const delta = (label, rx, tx) => '<span role="group" aria-label="' + label + ' · received ' + amount(rx) +
+      ' · sent ' + amount(tx) + '">' + label + '<b aria-hidden="true"><span>↓ ' + amount(rx) +
+      '</span><i> · </i><span>↑ ' + amount(tx) + '</span></b></span>'
+    const caption = cue || 'Brief connections can go unseen'
+    const content = '<span><strong>' + state + when + '</strong>' +
+      (current ? num(c.seconds,1,' s') + ' · ' : '') + caption + '</span>' +
+      (current ? '<span>New TCP pairs<b>' + tcp + '</b></span>' +
+        delta('Links',c.linkRx,c.linkTx) + delta('Sockets',c.socketRx,c.socketTx) : '')
+    for (const node of surfaces) {
+      node.hidden = portable || (!available && dialog.contains(node))
+      node.dataset.caution = String(partial || !!cue || expired)
+      if (node.dataset.render !== content) updateLiveRegion(node,content)
+    }
+  }
+
   function observe(frame) {
     const info = frame.connections131 || {state:'unavailable'}
+    comparison(info, !!frame.portable)
     outbound(info)
     const page = info.page
     delete info.page
@@ -344,6 +403,8 @@ const historyConnections131 = (() => {
     newer.disabled = !stack.length
     status.textContent = (rows.length ? 'Page ' + (stack.length+1) + ' · ' + quantity(rows.length, 'row') : 'No matching records') +
       ' · snapshot ' + time(frame.ts) + ' · Latest refreshes this list'
+    if (!trace && ['received','sent','both'].includes(filter.value))
+      status.textContent += ' · Includes sampled changes, process-only changes and socket totals. Rows may overlap.'
     if (trace && traceKind === 'flow' && !next && !stack.length) {
       const registered = rows.some(r => r.kind === 'operation')
       const terminal = rows.some(r => r.kind === 'close' || r.kind === 'failed' || r.kind === 'receipt')
@@ -411,5 +472,5 @@ const historyConnections131 = (() => {
     if (!$('query131').hidden)
       inspect(button, 'flow', row.id, 'Command history · ' + row.name + ' · ' + time(row.start))
   }
-  return {open, observe, command}
+  return {open, observe, command, showCompact}
 })()

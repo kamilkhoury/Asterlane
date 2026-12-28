@@ -1,4 +1,4 @@
-# Asterlane 1.0.0rc8 · build 133
+# Asterlane 1.0.0rc9 · build 134
 
 **Your Mac slowed down. What changed?** Asterlane puts CPU, GPU, memory, disk, battery and network activity on one timeline. Follow a busy process without switching between Activity Monitor, Terminal and menu bar widgets. Check whether a slow transfer is receiving data, writing files or verifying what arrived.
 
@@ -6,9 +6,9 @@
 
 [![Asterlane for Mac showing 15 minutes of CPU, GPU, memory, disk, battery and network activity beside four running jobs.](../docs/images/desktop.png)](../docs/images/desktop.png)
 
-*Build 133, shown with sample workloads and measurements to protect user privacy.*
+*Build 134, shown with sample workloads and measurements to protect user privacy.*
 
-**Did a quick download finish or disappear?** Open Downloads to see recent commands run through Asterlane. Select one to inspect its timeline. A successful command and a verified archive have separate indicators. The connection inspector distinguishes direct events from periodic samples, which can miss brief connections in other apps.
+**Where did that quick transfer go?** Open Downloads and select a recent command to follow its history. Build 134 can record the peer reported by an opt-in curl download, even when the transfer finishes between readings. Compare interface activity with socket measurements and check when each reading was taken. Brief connections from other apps can still go unseen.
 
 ## Before you restart a job
 
@@ -25,7 +25,7 @@ Keep an eye on memory pressure, GPU load, CPU and battery flow without covering 
 
 ## Get started
 
-This repository contains the source for **1.0.0rc8 · build 133**. The Mac desktop, Sensors helper, command-line tools and browser companion share this version. Mac installers are private.
+This repository contains the source for **1.0.0rc9 · build 134**. The Mac desktop, Sensors helper, command-line tools and browser companion share this version. Mac installers are private.
 
 | If you want to | Start here |
 | --- | --- |

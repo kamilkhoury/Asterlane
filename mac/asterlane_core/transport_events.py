@@ -242,17 +242,20 @@ class ManagedConnection(_Observed, http.client.HTTPSConnection):
 
 
 def process_only(old, current, before, births, previous, parsed, ts, clock):
-    """Two adjacent process totals, no visible peer in either sample. Never infer a file."""
-    prior, stamp, tick = previous
+    """Process growth without corresponding socket movement. Never infer a peer."""
+    prior, stamp, tick = previous[:3]
     sockets, skipped = parsed
-    if (skipped or tick is None or not 0 < clock - tick <= 18
+    if (skipped or (len(previous) > 3 and previous[3]) or tick is None or not 0 < clock - tick <= 18
             or not 0 < ts - stamp <= 18 or not _allowed()):
         return
-    seen = {k[0] for k in prior} | {k[0] for k in sockets}
+    # A persistent idle socket is compatible with local IPC or another short flow.
+    # An opening, closure, owner change or reset makes attribution ambiguous.
+    changed = {k[0] for k in prior.keys() | sockets.keys() if prior.get(k) != sockets.get(k)}
+    visible = {k[0] for k in sockets}
     for key, (rx, tx) in current.items():
         name, pid = key
         birth = births.get(pid)
-        if (pid in seen or key not in old or pid <= 1 or pid == os.getpid()
+        if (pid in changed or key not in old or pid <= 1 or pid == os.getpid()
                 or not isinstance(birth, str) or not re.fullmatch(r"[1-9][0-9]{0,20}", birth)
                 or before.get(pid) != birth):
             continue
@@ -260,7 +263,8 @@ def process_only(old, current, before, births, previous, parsed, ts, clock):
         if not (0 <= r <= rx < 2**53 and 0 <= w <= tx < 2**53 and (rx > r or tx > w)):
             continue
         tag = classify_name(name)
+        reason = ("Process counters advanced while visible sockets were idle" if pid in visible
+                  else "Process counters advanced without a visible socket")
         _put(event(ts, "residual", first=stamp, pid=pid, birth=birth,
                    app=tag["tool"], tool=tag["tool"], source=tag["kind"],
-                   deltaRx=rx-r, deltaTx=tx-w,
-                   reason="Process counters advanced without a visible socket"))
+                   deltaRx=rx-r, deltaTx=tx-w, reason=reason))

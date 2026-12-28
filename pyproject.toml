@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 license = "MIT"
 license-files = ["LICENSE"]
 name = "asterlane"
-version = "1.0.0rc8"
+version = "1.0.0rc9"
 description = "Asterlane command-line tools and read-only web companion"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -28,5 +28,5 @@ line-length = 100
 Repository = "https://github.com/kamilkhoury/Asterlane"
 
 [tool.asterlane]
-build = "133"
+build = "134"
 bundle = "local.asterlane.monitor"

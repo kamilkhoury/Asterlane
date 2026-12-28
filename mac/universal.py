@@ -10,7 +10,7 @@ import re
 import threading
 import subprocess
 import coordinated as gate
-from asterlane_core import arp, smb_sessions, live_connections, transport_events
+from asterlane_core import arp, smb_sessions, live_connections, transport_events, network_coverage
 from asterlane_core.connection_history import parse as parse_connections
 from asterlane_core.demand import Demand
 from asterlane_core.topology import arp_output
@@ -208,7 +208,8 @@ class Traffic:
                 storage = dict(rx=0, tx=0, samples=0)
                 counters = traffic(raw)
                 try:
-                    parsed = (self.history.observe(raw, tokens, stamp, now, cursor=cursor, seed=seed)
+                    parsed = (self.history.observe(raw, tokens, stamp, now, cursor=cursor, seed=seed,
+                                                   links=network_coverage.links(now))
                               if self.history is not None else parse_connections(raw, tokens))
                     if self.history is not None:
                         transport_events.process_only(self.last, counters, self.births, tokens,

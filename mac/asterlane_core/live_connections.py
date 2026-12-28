@@ -9,7 +9,8 @@ def empty(state):
 
 
 def measure(previous, parsed, ts, clock):
-    old, stamp, prior = previous
+    old, stamp, prior = previous[:3]
+    prior_omitted = len(previous) > 3 and previous[3]
     current, omitted = parsed
     dt = clock - prior if prior is not None else 0
     valid = prior is not None and 0 < dt <= 18 and 0 < ts - stamp <= 18
@@ -38,7 +39,7 @@ def measure(previous, parsed, ts, clock):
                            rx=rx/dt, tx=tx/dt, deltaRx=rx, deltaTx=tx, direction=direction,
                            source=row["source"], tool=row["tool"]))
     compared = len(current) - baselines - missing - resets
-    partial = bool(omitted or resets or missing or coarse)
+    partial = bool(omitted or (valid and prior_omitted) or resets or missing or coarse)
     state = "partial" if partial else "observing" if valid and compared else "waiting"
     report = empty(state)
     report.update(ts=ts, seconds=dt if valid else None, baselines=baselines, resets=resets,
@@ -55,7 +56,8 @@ def measure(previous, parsed, ts, clock):
         keep.extend(sorted(extra, key=rank)[:120-len(keep)])
         report.update(receiving=len(receiving)+len(both), sending=len(sending)+len(both),
                       both=len(both), active=active, hidden=active-len(keep), rows=sorted(keep, key=rank))
-    return (current, ts, clock), report
+    # A missing socket in either sample prevents a process-only attribution.
+    return (current, ts, clock, omitted), report
 
 
 def display(live, now, addresses, kind, receivers=()):

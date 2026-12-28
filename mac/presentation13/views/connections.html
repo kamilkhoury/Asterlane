@@ -15,6 +15,7 @@
       <strong id="queue133"></strong>
     </div>
   </div>
+  <div class="capture134" role="group" aria-label="Sampled network evidence" hidden></div>
   <small id="scope133"></small>
   <small id="capacity131"></small>
   <small id="receipts131"></small>
@@ -29,10 +30,11 @@
     <summary>Coverage and limits</summary>
     <p id="bounds131"></p>
     <p id="delivery133"></p>
+    <p>Links show byte changes on this Mac’s en interfaces. Socket changes exclude loopback. These counters cover different layers and can include different traffic. Never subtract them. A link moving without a matching socket change cannot identify a missing transfer. New TCP pairs are newly observed endpoint combinations, not the total number of connections.</p>
     <p>Event counts cover this collector session. A single connection can produce multiple records. Short connections in other apps can pass between samples. A queue can be empty even when coverage is incomplete.</p>
     <p>Failed attempts can recover. Refused receipts leave holes in history. These counts apply to this run. Capacity is an estimate and changes with activity.</p>
     <p>Rows show direct events, sampled activity, outbound reviews or receipts on this Mac in reverse order of creation. A connection can span many samples. Short connections may escape sampling. Shared services may obscure the original app. Source labels such as Git identify observed tools only. A resource name requires a matching transfer receipt. Traffic alone cannot establish a file, repository or completion.</p>
-    <p>Sent and received count byte changes between matched observations. Direction does not identify who initiated the connection. A first reading or reset has no measured change. Open a row to see exact counters or review a matching live process. Process controls can affect every connection of that process.</p>
+    <p>Direction filters include socket and process changes, plus local TCP totals at closure or failure. Both directions requires positive measured bytes in each direction on the same record. Rows can overlap. Do not sum them. Direction does not identify who initiated the connection. A first reading or reset has no measured change. Open a row to see exact counters or review a matching live process. Process controls can affect every connection of that process.</p>
     <p>Direct records distinguish attempts, successful connections, failures and local closure. Socket totals can include headers and encryption overhead. They may overlap sampled bytes. A closed socket does not establish receipt by a peer. Process-only records mean the process total changed without a visible peer. They can overlap other evidence. Never add them to socket totals. A command exit or file publisher event does not verify a file.</p>
     <p>Outbound review needs 16 prior observations for a tool and sustained unusual sending to an unfamiliar public address. Each of at least three intervals over 15 seconds must reach 128 KiB/s and four times the prior 95th percentile, with over twice as many bytes sent as received. A backup can qualify. This is a reason to inspect, not proof of an intrusion. Only an explicitly guarded launch can be deferred. Ready means the tool has a baseline and recent matching activity. A review can defer a new guarded launch. Existing work continues.</p>
   </details>
@@ -44,10 +46,10 @@
     <input type="search" id="search131" aria-label="Search app, PID, address or port" placeholder="App, PID, address or port" maxlength="64" autocorrect="off" autocapitalize="off" spellcheck="false">
     <select aria-label="Evidence filter" id="kind131">
       <option value="all">All evidence</option><option value="git">Git</option>
-      <option value="received">Received bytes</option><option value="sent">Sent bytes</option><option value="both">Both directions</option><option value="activity">Activity</option>
+      <option value="received">Received bytes</option><option value="sent">Sent bytes</option><option value="both">Both directions</option><option value="activity">Sampled activity</option>
       <option value="baseline">First readings</option><option value="receipt">Receipts</option>
       <option value="operation">Command starts</option><option value="attempt">Connection attempts</option>
-      <option value="connect">Direct connections</option><option value="close">Socket closures</option><option value="failed">Failed connections</option><option value="residual">Process only</option>
+      <option value="connect">Reported connections</option><option value="close">Socket closures</option><option value="failed">Failed connections</option><option value="residual">Process only</option>
       <option value="review">Outbound reviews</option><option value="reset">Resets</option><option value="gap">Gaps</option>
     </select>
     <button type="submit">Search</button>

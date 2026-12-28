@@ -165,7 +165,7 @@ function mini42(tiles, lead, top) {
     const ledger = s.downloads85?.ledger14
     content = miniLead() +
       peek('downloads', 'downloads', 'Transfer tasks', ledger ? ledgerSummary14(ledger) : 'Unavailable') +
-      (s.portable ? '' : '<button class="peek" data-key="connections131" aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this)">Connection history<b>Inspect ↗</b></button>') +
+      (s.portable ? '' : '<button class="peek" data-key="connections131" aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this)">Connection history<b class="captureMini134">Inspect ↗</b></button>') +
       peek('free', 'storage', 'Free storage', spaceGB(s.local[1])) +
       peek('io', 'storage', 'Reads / writes', rate(s.read) + ' / ' + rate(s.write)) +
       peek('lan', 'network', 'Ethernet ↓ / ↑', rate52(s.lanRx) + ' / ' + rate52(s.lanTx)) +
@@ -186,6 +186,7 @@ function mini42(tiles, lead, top) {
   const body = $('miniBody')
   body.dataset.view = miniPage
   if (body.dataset.render !== content) updateLiveRegion(body, content)
+  if (miniPage === 2) historyConnections131.showCompact()
   $('miniNote').innerHTML = badge(lead.level) + esc(lead.title)
   Array.from($('miniTabs').children).forEach((b, i) => b.setAttribute('aria-pressed', i === miniPage))
 }

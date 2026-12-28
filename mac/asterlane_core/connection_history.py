@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 from .behavior import Behavior
+from .network_coverage import compare
 from .history_read import Inspector, Intake, unavailable
 from .operations import require_history as _permission
 from .private_files import prepare_database
@@ -22,7 +23,13 @@ DAYS = 7
 LIMIT = 100_000
 PAGE = 50
 TTL = 15
-DIRECTIONS = {"received": "deltaRx>0", "sent": "deltaTx>0", "both": "deltaRx>0 AND deltaTx>0"}
+# A direction selects evidence within a single record. A socket total is
+# neither a sample delta nor an extra amount to add to the sample.
+DIRECTIONS = {
+    "received": ("deltaRx>0", "rx>0"),
+    "sent": ("deltaTx>0", "tx>0"),
+    "both": ("deltaRx>0 AND deltaTx>0", "rx>0 AND tx>0"),
+}
 FILTERS = {"attempt", "close", "failed", "operation", "flow", "all", "trace", "activity", "baseline", "reset", "gap", "receipt", "connect", "residual", "review", "git", *DIRECTIONS}
 APPS = {"Safari", "Firefox", "firefox", "Google Chrome", "Chrome", "softwareupdated",
         "nsurlsessiond", "App Store", "storeassetd", "Mail", "Finder", "kernel_task",
@@ -61,6 +68,9 @@ def _open(root):
               source TEXT, tool TEXT, parent TEXT, reason TEXT, bytes INTEGER, total INTEGER,
               receipt TEXT UNIQUE
             );
+            CREATE TABLE IF NOT EXISTS coverage_latest(
+              slot INTEGER PRIMARY KEY CHECK(slot=1), ts INTEGER NOT NULL, state TEXT NOT NULL,
+              rx INTEGER, tx INTEGER);
             CREATE TABLE IF NOT EXISTS sample_cursor(
               slot INTEGER PRIMARY KEY CHECK(slot=1), epoch TEXT NOT NULL, seq INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS review_cases(
@@ -246,7 +256,9 @@ def _page(db, spec):
     elif kind == "git":
         terms.append("source='Git'")
     elif kind in DIRECTIONS:
-        terms.append("kind='activity' AND " + DIRECTIONS[kind])
+        delta, total = DIRECTIONS[kind]
+        terms.append(f"((kind IN ('activity','residual') AND {delta}) OR "
+                     f"(kind IN ('close','failed') AND {total}))")
     elif kind != "all":
         terms.append("kind=?")
         values.append(kind)
@@ -368,7 +380,7 @@ class ConnectionHistory:
             except queue.Full:
                 self.dropped += 1
 
-    def observe(self, raw, births, ts, now, *, cursor=None, seed=None):
+    def observe(self, raw, births, ts, now, *, cursor=None, seed=None, links=None):
         try:
             rows, omitted = parse(raw, births)
             prior = None
@@ -377,7 +389,7 @@ class ConnectionHistory:
                 # parse() removes ambiguous tuples. Unrelated malformed rows
                 # must not invalidate a matched pair of unambiguous counters.
                 prior = (buffered, seed[2], seed[3])
-            self._put(("sample", ts, now, rows, omitted, cursor, prior))
+            self._put(("sample", ts, now, rows, omitted, cursor, prior, links))
             return rows, omitted
         except (ValueError, TypeError, AttributeError, OverflowError):
             self._put(("gap", ts))
@@ -454,6 +466,8 @@ class ConnectionHistory:
         out["receiptDelivery"] = self.delivery.view()
         if out["ts"] and not 0 <= now - out["ts"] <= 18:
             out["state"] = "unavailable"
+        if out["state"] == "unavailable" or not 0 <= now - (out["ts"] or 0) < 18:
+            out["coverage"] = None
         result = self.reader.result
         if self.query and time.monotonic() < self.until and result and result[0] is self.query:
             out["page"] = result[1]
@@ -468,6 +482,7 @@ class ConnectionHistory:
     def _run(self):
         db, old, previous, stamp, missed = None, {}, 0, 0, 0
         active = {}
+        last_links, last_skipped = None, True
         behavior = Behavior(self.root)
         previous_reviews = {}
         try:
@@ -512,7 +527,7 @@ class ConnectionHistory:
                     changed = False
                     with db:
                         if op == "sample":
-                            _, ts, clock, rows, skipped, cursor, seed = task
+                            _, ts, clock, rows, skipped, cursor, seed, links = task
                             if cursor:
                                 epoch, seq = cursor
                                 last = db.execute("SELECT epoch,seq FROM sample_cursor WHERE slot=1").fetchone()
@@ -529,6 +544,11 @@ class ConnectionHistory:
                             dt = clock - previous
                             missing = self.dropped - missed
                             continuity = bool(previous and 0 < dt <= 18 and 0 < ts - stamp <= 18 and not missing)
+                            coverage = compare(ts, dt if continuity and abs(dt - (ts - stamp)) <= 2 else 0,
+                                               "independent" if cursor else "local",
+                                               last_links, links, old, rows, skipped or last_skipped)
+                            db.execute("INSERT OR REPLACE INTO coverage_latest VALUES(1,?,?,?,?)",
+                                       (ts, coverage["state"], coverage["unmatchedRx"], coverage["unmatchedTx"]))
                             if previous and not continuity:
                                 db.execute(INSERT, event(ts, "gap", reason="Sampling interrupted"))
                             elif not previous and self.status["count"]:
@@ -550,6 +570,7 @@ class ConnectionHistory:
                             _trim(db, ts)
                             changed = True
                         elif op == "gap":
+                            db.execute("DELETE FROM coverage_latest")
                             db.execute("DELETE FROM sample_cursor")
                             if self.status["state"] != "unavailable":
                                 db.execute(INSERT, event(task[1], "gap", reason="Source unavailable"))
@@ -579,6 +600,8 @@ class ConnectionHistory:
                     if op == "receipts":
                         self.delivery.committed(batch)
                     if op == "sample":
+                        last_links, last_skipped = links, skipped
+                        self.status["coverage"] = coverage
                         self.status["analysis"] = None if skipped or missing else analysis
                         previous_reviews = reviews
                         old, previous, stamp, missed = rows, clock, ts, self.dropped
@@ -586,7 +609,8 @@ class ConnectionHistory:
                         self.status.update(state="partial" if partial else "observing", ts=ts)
                     elif op == "gap":
                         previous_reviews = {}
-                        self.status.update(state="unavailable", analysis=None)
+                        last_links, last_skipped = None, True
+                        self.status.update(state="unavailable", coverage=None, analysis=None)
                     if changed:
                         self.status.update(_stats(db))
                         self.status["projectedSeconds"] = intake.measure(db, LIMIT, DAYS * 86400)

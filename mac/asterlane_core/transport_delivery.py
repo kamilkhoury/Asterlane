@@ -16,13 +16,14 @@ from .transfer_origin import KINDS, TOOLS
 LIMIT = 2048
 MAX_BYTES = 2 * 1024 * 1024
 TOKEN = re.compile("[0-9a-f]{32}")
-KEY = re.compile(r"[0-9a-f]{32}:[1-9][0-9]{0,18}|operation:[0-9a-f]{32}")
+KEY = re.compile(r"[0-9a-f]{32}:[1-9][0-9]{0,18}|(?:operation|curl):[0-9a-f]{32}")
 REASONS = {
     "attempt": ("Client attempt",),
     "connect": ("Client connected", "Broker accepted TCP"),
     "close": ("Client closed", "Broker closed"),
     "failed": ("Connection failed",),
-    "residual": ("Process counters advanced without a visible socket",),
+    "residual": ("Process counters advanced without a visible socket",
+                 "Process counters advanced while visible sockets were idle"),
 }
 
 
@@ -43,6 +44,22 @@ def _clean(item, now):
     if kind == "gap":
         if not re.fullmatch(r"\d{1,19} transport events lost · sequence \d{1,19} to \d{1,19}", row["reason"]):
             raise ValueError()
+    elif kind == "connect" and row.get("source") == "CLI":
+        fields = {"kind", "ts", "first", "app", "source", "reason", "parent", "flow_id",
+                  "proto", "local", "port", "peer", "remote"}
+        if (row.keys() != fields or first != ts or row["proto"] != "TCP" or row["app"] != "curl"
+                or row["reason"] != "curl reported peer" or not TOKEN.fullmatch(row["flow_id"])
+                or row["parent"] != row["flow_id"]):
+            raise ValueError()
+        for field in ("port", "remote"):
+            if not _number(row[field]) or not 0 < row[field] <= 65535:
+                raise ValueError()
+        local, peer = row["local"], row["peer"]
+        a, b = ipaddress.ip_address(local), ipaddress.ip_address(peer)
+        if (a.version != b.version or a.is_unspecified or b.is_unspecified or str(a) != local
+                or str(b) != peer or "%" in local or "%" in peer):
+            raise ValueError()
+        return row
     elif kind == "operation":
         allowed.update(("source", "parent", "tool", "flow_id"))
         if (not TOKEN.fullmatch(row["flow_id"]) or "reason" in row
@@ -86,6 +103,13 @@ def _clean(item, now):
     return row
 
 
+def _stable(row):
+    if row["kind"] == "operation":
+        return "operation:" + row["flow_id"]
+    if row["kind"] == "connect" and row.get("source") == "CLI":
+        return "curl:" + row["flow_id"]
+
+
 def _load(path, consent, now):
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd,"rb") as stream:
@@ -107,8 +131,8 @@ def _load(path, consent, now):
             if _number(item["ts"]) and now - item["ts"] > LIFETIME:
                 continue
             row = _clean(item, now)
-            if ((key.startswith("operation:") or row["kind"] == "operation")
-                    and key != "operation:" + row["flow_id"]):
+            stable = _stable(row)
+            if (stable or key.startswith(("operation:", "curl:"))) and key != stable:
                 raise ValueError()
             saved[key] = row
         return saved
@@ -148,6 +172,7 @@ class TransportDelivery:
         self.replay = os.path.lexists(self.path)
         self.claimed = self.sealed = False
         self.pending, self.saved, self.retry = {}, {}, set()
+        self.acknowledged = {}
         self.loss = None
 
     def view(self):
@@ -170,21 +195,23 @@ class TransportDelivery:
             if self.sealed:
                 return False
             for item in batch:
-                if len(self.pending) >= LIMIT:
-                    self._lose(now, 1)
-                    continue
                 try:
                     row = _clean(item, now)
                 except (ValueError, TypeError, AttributeError, KeyError):
                     self._lose(now, 1)
                     continue
-                self.serial += 1
-                key = ("operation:" + row["flow_id"] if row["kind"] == "operation"
-                       else f"{self.epoch}:{self.serial}")
-                if self.pending.get(key, row) != row:
-                    self.errors += 1
+                # The command ledger is re-read on refresh. Only write each exact
+                # start or endpoint once per writer, including under backpressure.
+                stable = _stable(row)
+                if stable and (stable in self.pending or stable in self.acknowledged):
+                    if self.pending.get(stable, self.acknowledged.get(stable)) != row:
+                        self.errors += 1
                     continue
-                self.pending[key] = row
+                if len(self.pending) >= LIMIT:
+                    self._lose(now, 1)
+                    continue
+                self.serial += 1
+                self.pending[stable or f"{self.epoch}:{self.serial}"] = row
             if _number(dropped) and dropped > self.seen_drops:
                 self._lose(now, dropped - self.seen_drops)
                 self.seen_drops = dropped
@@ -242,8 +269,12 @@ class TransportDelivery:
 
     def ack(self, batch, added, conflicts):
         with self.lock:
-            for key in batch:
+            for key, row in batch.items():
                 self.pending.pop(key, None)
+                if not conflicts and _stable(row):
+                    self.acknowledged[key] = row
+            while len(self.acknowledged) > LIMIT:
+                self.acknowledged.pop(next(iter(self.acknowledged)))
             self.recovered += len(self.retry.intersection(batch))
             self.retry.difference_update(batch)
             self.errors += conflicts

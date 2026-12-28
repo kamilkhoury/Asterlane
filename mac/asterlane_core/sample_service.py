@@ -20,13 +20,14 @@ import time
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from asterlane_core.operations import require_history
+from asterlane_core.operations import permission, require_history
 from asterlane_core.private_files import private_file
 
 VERSION = "samples133"
 LIMIT = 1024 * 1024
 GRACE = 35
 INTERVAL = 5
+RETRY_PERIODS = (1, 3, 12)
 
 
 def collect():
@@ -71,7 +72,7 @@ def serve(root):
             due, expires = 0, time.monotonic() + GRACE
             seq = 0
             client = None
-            while time.monotonic() < expires and require_history(root) == grant:
+            while time.monotonic() < expires and permission(root) == grant:
                 if time.monotonic() >= due:
                     seq += 1
                     try:
@@ -79,7 +80,7 @@ def serve(root):
                         packet = json.dumps([epoch, seq, data], separators=(",", ":")).encode()
                     except (OSError, subprocess.SubprocessError, ValueError, OverflowError):
                         packet = b""
-                    if require_history(root) != grant:
+                    if permission(root) != grant:
                         break
                     if not packet or len(packet) > LIMIT:
                         packet = json.dumps([epoch, seq, None]).encode()
@@ -103,7 +104,7 @@ def serve(root):
                 try:
                     client.settimeout(.6)
                     peer(client)
-                    if require_history(root) != grant:
+                    if permission(root) != grant:
                         break
                     for frame in frames:
                         client.sendall(frame)
@@ -132,7 +133,7 @@ def _connect(root):
         raise
 
 
-def attach(root):
+def attach(root, stop):
     require_history(root)
     if len(os.fsencode(path(root))) >= 104:
         raise OSError("Collector path too long")
@@ -143,7 +144,8 @@ def attach(root):
                                  start_new_session=True, stdin=subprocess.DEVNULL,
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(40):
-            time.sleep(.05)
+            if stop.wait(.05):
+                raise InterruptedError()
             try:
                 return _connect(root)
             except (FileNotFoundError, ConnectionRefusedError):
@@ -181,8 +183,10 @@ def frames(root, stop):
     """Return fresh observations and replay only after an exact committed sample."""
     grant = require_history(root)
     last = committed(root)
-    with closing(attach(root)) as sock:
+    with closing(attach(root, stop)) as sock:
         previous = None
+        cursor = None
+        delivered = False
         while not stop.is_set():
             size, = struct.unpack("!I", _read(sock, 4, stop))
             if not 0 < size <= LIMIT:
@@ -191,10 +195,16 @@ def frames(root, stop):
             if (require_history(root) != grant or not isinstance(epoch, str) or len(epoch) != 32
                     or type(seq) is not int or seq <= 0):
                 raise ValueError()
+            if cursor and (cursor[0] != epoch or cursor[1] + 1 != seq):
+                previous = None
+                delivered = False
+                yield None
+            cursor = epoch, seq
             if last and last[0] == epoch and seq < last[1]:
                 continue
             if not data:
                 previous = None
+                delivered = False
                 yield None
                 continue
             raw, tokens, stamp, clock = data
@@ -203,35 +213,78 @@ def frames(root, stop):
                 raise ValueError()
             if not (0 <= time.monotonic()-clock <= 17 and 0 <= time.time()-stamp <= 18):
                 previous = None
+                if delivered:
+                    delivered = False
+                    yield None
                 continue
             item = raw, {int(k): v for k,v in tokens.items()}, stamp, clock
             if last == (epoch, seq):
                 previous = item
                 continue
-            yield item, (epoch, seq), previous
+            delivered = True
+            yield item, cursor, previous
             previous = None
 
 
 def stream(history, stop):
-    if history is not None:
+    """Keep sampling locally during bounded reattachment. Never bridge collectors."""
+    grant = permission(history.root) if history is not None else None
+    retries = periods = 0
+    local_clock = None
+    while not stop.is_set():
+        if history is not None and (not grant or permission(history.root) != grant):
+            history.status["collector"] = "unavailable"
+            yield None
+            return
+        if history is None or periods:
+            if history is not None:
+                history.status["collector"] = "local"
+                if periods > 0:
+                    periods -= 1
+            try:
+                data = collect()
+                local_clock = data[3]
+                if stop.is_set():
+                    return
+                if history is not None and permission(history.root) != grant:
+                    continue
+                yield data, None, None
+            except (OSError, subprocess.SubprocessError, ValueError, OverflowError):
+                yield None
+            stop.wait(INTERVAL)
+            continue
+        consecutive = 0
         try:
             for sample in frames(history.root, stop):
+                if stop.is_set():
+                    return
+                if permission(history.root) != grant:
+                    raise PermissionError()
+                if sample and local_clock is not None:
+                    # A surviving sampler may replay a ring overlapping the fallback.
+                    if sample[0][3] <= local_clock:
+                        continue
+                    yield None
+                    if stop.is_set() or permission(history.root) != grant:
+                        return
+                    sample = sample[0], sample[1], None
+                    local_clock = None
+                consecutive = consecutive + 1 if sample else 0
+                if consecutive >= 2:
+                    retries = 0
                 history.status["collector"] = "independent" if sample else "unavailable"
                 yield sample
             return
-        except (OSError, ValueError, TypeError, EOFError, RecursionError):
+        except (OSError, ValueError, TypeError, EOFError, RecursionError, OverflowError):
             if stop.is_set():
                 return
             history.status["collector"] = "unavailable"
             yield None
-    while not stop.is_set():
-        if history is not None:
-            history.status["collector"] = "local"
-        try:
-            yield collect(), None, None
-        except (OSError, subprocess.SubprocessError):
-            yield None
-        stop.wait(INTERVAL)
+            if permission(history.root) != grant:
+                return
+            # A permanently broken sampler must not cause a relaunch loop.
+            periods = RETRY_PERIODS[retries] if retries < len(RETRY_PERIODS) else -1
+            retries += 1
 
 
 if __name__ == "__main__":

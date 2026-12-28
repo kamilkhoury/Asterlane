@@ -15,7 +15,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>1.0.0</string>
 	<key>CFBundleVersion</key>
-	<string>133</string>
+	<string>134</string>
 	<key>LSUIElement</key>
 	<false/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
@@ -67,6 +67,6 @@
 		</dict>
 	</array>
 	<key>AsterlaneVersion</key>
-	<string>1.0.0rc8</string>
+	<string>1.0.0rc9</string>
 </dict>
 </plist>

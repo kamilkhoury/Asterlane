@@ -18,6 +18,8 @@ With private history enabled and fresh local assistance in Read only or Guard mo
 
 The response can include operation starts, connection attempts, opens, failures, closes and receipts. An opaque flow ID can join related events. File names, network addresses and process IDs stay out of this response. Timing and activity patterns can still be sensitive. This command cannot change a workload.
 
+The optional coverage object reports the latest interval independently of the event cursor. State is waiting, partial, observing or unavailable. A fresh sampled signal includes the observation time and nullable unmatchedRx and unmatchedTx flags. True means link activity lacked a corresponding measured socket change in that direction. It is a diagnostic hint only. Never use it for containment or to identify an application. A false value cannot certify full capture.
+
 ### Restart and restore
 
 Save the snapshot’s `epoch` with its sequence. Resume with `watch --since 42 --epoch STREAM_ID`, replacing both values. The same options apply to `advise`. The epoch changes on producer startup and when sharing is disabled or reenabled. Older publications have no epoch. With a sequence alone, only a rollback below that sequence is detectable after disconnecting.

@@ -127,7 +127,8 @@ class DeliveryTests(unittest.TestCase):
             self.assertEqual([r["kind"] for r in page["rows"]], ["close", "connect", "attempt"])
             self.assertTrue(all("delivery" not in r for r in page["rows"]))
             self.assertEqual(page["rows"][0]["tx"], 512)
-            self.assertFalse(history._page(db, ("sent", "", 0, 7))["rows"])
+            sent = history._page(db, ("sent", "", 0, 7))["rows"]
+            self.assertEqual([(r["kind"], r["tx"], r["deltaTx"]) for r in sent], [("close", 512, None)])
             self.assertIn("error", history._page(db, ("flow", "1", 0, 7)))
             page = history._page(db, ("flow", token, 0, 7))
             self.assertCountEqual([r["kind"] for r in page["rows"]], ["operation", "receipt"])

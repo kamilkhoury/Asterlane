@@ -43,7 +43,10 @@ class TransferEvidenceTests(unittest.TestCase):
                 self.assertEqual(len(read("gap")), 1)
                 self.assertEqual({r["port"]: r["outcome"] for r in read("connect")},
                                  {12001:"Saved", 12002:None})
-                self.assertEqual(read("sent"), [])
+                self.assertEqual(read("sent"), read("residual"))
+                self.assertIsNone(read("sent")[0]["peer"])
+                self.assertEqual(read("received"), [])
+                self.assertEqual(read("both"), [])
                 self.assertEqual(read("residual")[0]["deltaTx"], 2048)
                 self.assertEqual(read("git")[0]["tool"], "git")
                 self.assertEqual(read("git")[0]["parent"], "clone")

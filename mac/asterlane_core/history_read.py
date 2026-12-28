@@ -113,6 +113,7 @@ class Intake:
 def changes(root, since, epoch):
     """Return immutable event summaries. Never export addresses, PIDs or command text."""
     import re
+    from .network_coverage import summary
 
     if since and not epoch:
         raise ValueError("Resume requires the previous epoch")
@@ -142,6 +143,6 @@ def changes(root, since, epoch):
             more = len(rows) > 64
             return dict(epoch=token, since=events[-1]["id"] if more else high,
                         gap=reset or start < floor or any(e["kind"] == "gap" for e in events),
-                        more=more, events=events)
+                        more=more, events=events, coverage=summary(db, time.time()))
     except (sqlite3.Error, IndexError, TypeError) as exc:
         raise ValueError("History unavailable") from exc

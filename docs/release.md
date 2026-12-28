@@ -1,4 +1,4 @@
-# Asterlane 1.0.0rc8 · build 133
+# Asterlane 1.0.0rc9 · build 134
 
 This public source candidate contains the Mac desktop, Sensors helper, Python tools, browser companion and their documentation. The original code and documentation use the [MIT License](../LICENSE). [Review permissions and migration](delivery.md) before you launch the desktop. Prebuilt Mac apps and installers remain private.
 
@@ -43,7 +43,7 @@ bash scripts/test_candidate.sh "$work/wheels" "$work/check"
 The manual CI workflow runs the same qualification on a Mac runner. Running it requires a configured runner and separate owner authorization. Local checks do not contact a repository. Validate an extracted source archive against the independently reviewed inventory before building, then compare the results.
 
 ```sh
-python3.12 -IB scripts/check_release.py --wheel "$work/check/dist/asterlane-1.0.0rc8-py3-none-any.whl"
+python3.12 -IB scripts/check_release.py --wheel "$work/check/dist/asterlane-1.0.0rc9-py3-none-any.whl"
 ```
 
 Treat the reviewed source commit and the digest of the release record as independent trust inputs. Compare every tracked file against the inventory, including the inventory itself against that commit. Never regenerate the list automatically to silence an unexpected file. Use a new candidate identifier and native build number when changing application code or behavior. Keep private reports, runtime state, archives and credentials outside the checkout.
@@ -71,7 +71,7 @@ For local review only, create a new owner-only file in a private directory outsi
 
 | Field | Value |
 |---|---|
-| `version` | `1.0.0rc8` |
+| `version` | `1.0.0rc9` |
 | `inventory_sha256` | Hex digest of the reviewed inventory file |
 | `license` | MIT, checked against the project notice |
 | `report_to` | Public-facing HTTPS contact form or mailto address for private reports |

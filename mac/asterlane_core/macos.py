@@ -303,9 +303,9 @@ def process_rows(model_root, last, dt, observations=None, priorities=None):
     return rows, now, meta
 
 
-def network():
+def network(*, timeout=3):
     d = {}
-    lines = cmd("/usr/sbin/netstat", "-ibn").splitlines()
+    lines = cmd("/usr/sbin/netstat", "-ibn", timeout=timeout).splitlines()
     if not lines or lines[0].split() != (
         "Name Mtu Network Address Ipkts Ierrs Ibytes Opkts Oerrs Obytes Coll".split()
     ):

@@ -143,7 +143,7 @@ function receiving119(report, filter) {
   }
   const empty = report.active == null ? 'Waiting for comparable samples.' :
     report.active === 0 ? 'No measured byte changes in this sample.' : 'No matching activity among displayed connections.'
-  mount84('flows85', rows.length ? '<div class="scroll"><table aria-label="Live connections"><thead><tr>' +
+  mount84('flows85', rows.length ? '<div class="scroll"><table aria-label="Sampled socket activity"><thead><tr>' +
     ['Application','PID','Network','Interface','Local IP','Remote IP','↓ Receive','↑ Send']
       .map(label => '<th scope="col">' + label + '</th>').join('') + '</tr></thead><tbody>' +
     rows.map(x => flowRow119(x) + cells(x).map((v,i) => cell(x,v,i)).join('') + '</tr>').join('') +

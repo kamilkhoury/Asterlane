@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc8 · build 133
+# Asterlane desktop guide · 1.0.0rc9 · build 134
 
 ## Before you start
 
@@ -15,6 +15,22 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 134
+
+**Read the comparison.** In Downloads, Network and compact Traffic, check the sample time before investigating a gap. Links shows byte changes across en interfaces, including Wi-Fi and Ethernet where available. Sockets shows changes on non-loopback TCP and UDP endpoints present in adjacent samples. New TCP pairs counts first observations of endpoint tuples, including sockets that were already open. It is not a count of all connections. Partial indicates incomplete information or imprecise process identity. Unknown values are distinct from zero. Readings expire after 18 seconds.
+
+A link can move without a matching socket change because of protocol overhead, a tunnel, timing, a socket between readings or an unavailable owner. Do not subtract these totals, add the two layers or infer an intrusion. A healthy sampler can miss brief activity. When the independent sampler disconnects, local sampling continues and the app retries after one, three and twelve local periods. A new baseline separates sources. After persistent failure the local sampler remains active until restart. Revoking history stops recording.
+
+**Inspect historical traffic.** Received, Sent and Both include positive sampled activity, process-only changes and measured terminal socket counters. A final socket total can overlap earlier samples. A process-only observation cannot identify a destination. The live list requires a measurable delta. An idle or newly opened connection can appear only in history.
+
+**Record one short curl transfer.** Enable local connection history first. From the app's Contents/Resources directory, set a public HTTPS URL and a new output path. Use a non-sensitive label. The following command is optional.
+
+```sh
+./python/bin/python3.12 -IB asterlane_core/operations.py --label "Project license" --curl-report -- /usr/bin/curl --output "$HOME/Downloads/project-license.txt" https://raw.githubusercontent.com/kamilkhoury/Asterlane/main/LICENSE
+```
+
+This mode uses the system curl for one GET without redirects, user configuration or other curl options. It refuses to overwrite an existing output file. A failure may leave an empty or partial file. The report records the observed local and remote endpoints in private history if curl supplied an unambiguous pair. The peer can be a proxy. A command result does not establish file integrity. The private endpoint file curl-peers134.json is joined by exact operation ID and pruned on receipt updates. Keep this file and local history private. Older clients do not support these reports. Before downgrading, verify delivery is complete and no transport queue remains. Older builds cannot replay the newer curl or idle-peer evidence. If a queue remains, keep it intact and recover with a compatible build first.
 
 ### Build 133
 

@@ -21,6 +21,8 @@ final class LiveCheck: NSObject, WKNavigationDelegate {
             let commands = report["commands"] as? [[String: Any]],
             commands.contains(where: { $0["verified"] as? Bool == true }),
             let connections = frame["connections131"] as? [String: Any],
+            let coverage = connections["coverage"] as? [String: Any],
+            coverage["seconds"] is NSNumber,
             let status = connections["state"] as? String,
             ["observing", "partial"].contains(status)
       else { return }
@@ -45,7 +47,7 @@ final class LiveCheck: NSObject, WKNavigationDelegate {
     input = nil
     let status = passed ? "passed" : "failed"
     if verifyCommand && passed {
-      FileHandle.standardOutput.write(Data("Verified command visible in both palettes and inspector opened by ID\n".utf8))
+      FileHandle.standardOutput.write(Data("Verified command visible in both palettes and inspector opened by ID. Network and Downloads comparison visible\n".utf8))
     }
     FileHandle.standardOutput.write(Data("Live view check \(status) · 16 views, 4 tabs, inspector, 2 themes\n".utf8))
   }
@@ -67,6 +69,11 @@ final class LiveCheck: NSObject, WKNavigationDelegate {
           }
           go('downloads')
           if (\(verifyCommand ? "true" : "false")) {
+            for (const key of ['network', 'downloads']) {
+              go(key)
+              const panel = $(key).querySelector('.capture134')
+              if (!panel?.getBoundingClientRect().height || !panel.innerText.includes('New TCP pairs')) return false
+            }
             const item = s.downloads85?.ledger14?.commands?.find(row => row.verified && row.state === 'Exit 0')
             const button = [...$('commandRows133').children].find(b => b.dataset.key === item?.id)
             if (!item || !button?.getBoundingClientRect().height || !button.innerText.includes(item.name) ||

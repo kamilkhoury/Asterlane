@@ -98,7 +98,7 @@ def load(path):
     return rows
 
 
-def save(root, rows):
+def save(root, rows, report=None):
     """Serialize short concurrent completions without locking active commands."""
     consent = permission(root)
     if consent is None or not all(valid(r) for r in rows):
@@ -132,6 +132,11 @@ def save(root, rows):
             return False
         os.replace(tmp, path)
         tmp = None
+        try:
+            from asterlane_core import curl_report
+            curl_report.save(root, consent, latest, report)
+        except (OSError, ValueError, TypeError, RecursionError, ImportError):
+            print("Peer report unavailable. Operation receipt retained.", file=sys.stderr)
         return True
     finally:
         os.close(fd)
@@ -171,9 +176,17 @@ def admission(root, command, tool, wait):
     return reason or UNAVAILABLE
 
 
-def run(root, command, guard=False, wait=False, label=""):
+def run(root, command, guard=False, wait=False, label="", report=False):
     if not command:
         return 64
+    peer = None
+    if report:
+        from asterlane_core import curl_report
+        try:
+            curl_report.validate(command)
+        except ValueError:
+            print("Use /usr/bin/curl --output NEW_FILE HTTPS_URL with --curl-report.", file=sys.stderr)
+            return 64
     tool = Path(command[0]).name
     kind = TOOLS.get(tool)
     if kind in (None, "Publisher"):
@@ -198,20 +211,28 @@ def run(root, command, guard=False, wait=False, label=""):
         code = "Held"
     else:
         try:
-            proc = subprocess.Popen(command)
-            while True:
-                try:
-                    code = proc.wait()
-                    break
-                except KeyboardInterrupt:
-                    # The terminal signals the foreground group, including the child.
-                    continue
+            if report:
+                code, peer = curl_report.download(command, bool(recording))
+                if code:
+                    print(f"curl exited with {code}. New output may be incomplete.", file=sys.stderr)
+                if recording and peer is None:
+                    print("curl supplied no usable peer report.", file=sys.stderr)
+            else:
+                proc = subprocess.Popen(command)
+                while True:
+                    try:
+                        code = proc.wait()
+                        break
+                    except KeyboardInterrupt:
+                        # The terminal signals the foreground group, including the child.
+                        continue
         except OSError as exc:
             print(f"Could not start {tool} (error {exc.errno}).", file=sys.stderr)
             code = 127 if isinstance(exc, FileNotFoundError) else 126
     row = [uid, start, time.time_ns() // 1000000, tool, verb, code]
     try:
-        recorded = recording and permission(root) == recording and save(root, [row])
+        endpoint = (uid, peer) if peer else None
+        recorded = recording and permission(root) == recording and save(root, [row], endpoint)
     except (OSError, ValueError, RecursionError):
         recorded = False
     if not recorded:
@@ -272,6 +293,9 @@ if __name__ == "__main__":
             sys.exit("Use a short display name without paths or URLs.")
         label = args[1]
         del args[:2]
+    report = args[:1] == ["--curl-report"]
+    if report:
+        args.pop(0)
     guard = args[:1] == ["--guard"]
     if guard:
         args.pop(0)
@@ -279,5 +303,5 @@ if __name__ == "__main__":
     if wait:
         args.pop(0)
     if len(args) < 2 or args[0] != "--":
-        sys.exit("Usage: operations.py [--label NAME] [--guard [--wait]] -- TOOL ARGUMENTS")
-    sys.exit(run(Path.home() / "Library/Application Support/Asterlane", args[1:], guard, wait, label))
+        sys.exit("Usage: operations.py [--label NAME] [--curl-report] [--guard [--wait]] -- TOOL ARGUMENTS")
+    sys.exit(run(Path.home() / "Library/Application Support/Asterlane", args[1:], guard, wait, label, report))
