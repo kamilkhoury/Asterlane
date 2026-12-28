@@ -1,0 +1,234 @@
+/* Shared visual roles. Alert and instrument colors come from calibrated states. */
+:root {
+  --canvas: #101c1c;
+  --panel: #192c2b;
+  --layer: #203735;
+  --edge: #395651;
+  --text: #eff7f3;
+  --secondary: #afc9c1;
+  --action: #79dfc6;
+  --picked: #20483f;
+  --trace: #96c9ff;
+  --focus: #9ed5ff;
+  --pad: 18px;
+  --pitch: 10px;
+}
+:root.sage {
+  --canvas: #edf3f0;
+  --panel: #fcfefd;
+  --layer: #e4eeea;
+  --edge: #c7d7d1;
+  --text: #102e2a;
+  --secondary: #45615d;
+  --action: #006d5c;
+  --picked: #d8ede6;
+  --trace: #275f92;
+  --focus: #1757b5;
+}
+:root.dense { --pad: 12px; --pitch: 5px }
+html body, html body:not(.mini) {
+  --bg: var(--canvas);
+  --line: var(--edge);
+  --mut: var(--secondary);
+  --ink101: var(--text);
+  --sub101: var(--secondary);
+  --surface101: var(--panel);
+  --edge101: var(--edge);
+  --accent101: var(--action);
+  --link101: var(--trace);
+  background: var(--canvas) !important;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+html body #head, html body #head > header, html body #head .brand, html body #head #rail46,
+html body #head #nav {
+  background: var(--panel);
+  color: var(--text);
+  border-color: var(--edge);
+}
+html body #head .brand .sig84 { color:var(--action) !important }
+html body #head .brand .sig84 .seed { fill:var(--trace) }
+html body #head #nav button:not(#jump) {
+  min-height: 35px;
+  padding-block: 7px;
+  letter-spacing: -.01em;
+  font-size: 14px;
+  border-radius: 8px;
+  color: var(--text);
+}
+html body #head #nav button.active:not(#jump),html body #head #nav button:not(#jump):hover {
+  background:var(--picked);
+  color:var(--action);
+}
+html body #head #nav button svg { color:var(--action) }
+html body #head #nav label { font-size:11px; color:var(--secondary); letter-spacing:.08em }
+html body #head #notice button { color:inherit; min-height:30px; margin:2px 4px; border-color:currentColor }
+#skipContent105:not(:focus) {position:fixed; clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+#skipContent105:focus {position:fixed;z-index:10000;left:8px;top:8px;background:var(--panel);color:var(--action);padding:10px}
+#results [role=option][aria-selected=true] {background:var(--picked);color:var(--action);box-shadow:inset 3px 0 var(--action)}
+html body :is(button,input,select,summary,[role=button],a,[tabindex]):focus-visible {
+  outline: 3px solid var(--focus) !important;
+  outline-offset: 2px;
+}
+html body section :is([tabindex="-1"],h2,h3,summary) {scroll-margin-top:150px}
+html body section.show h1 {font-size:clamp(25px,2.25vw,35px); font-weight:680;letter-spacing:-.038em;line-height:1.15}
+html body:not(.mini) section.show :is(h2,h3) {letter-spacing:-.019em;line-height:1.25}
+html body:not(.mini) section.show > .card:not(.volume95):not(#historyTrace),
+html body:not(.mini) section.show > :is(.pair,.trio) > .card:not(.volume95) {
+  background:var(--panel) !important;
+  color:var(--text);
+  padding:var(--pad);
+  border:1px solid var(--edge);
+  border-radius:15px;
+  box-shadow:0 1px 3px #0b382e09;
+}
+html body:not(.mini) section.show :is(.card,.print84) p {
+  max-width:78ch;
+  font-size:14px;
+  line-height:1.5;
+}
+html body:not(.mini) section.show .detail {padding-block:var(--pitch);line-height:1.45}
+html body:not(.mini) section.show :is(button,select,input:not([type=range],[type=checkbox],[type=radio])):not(.sensor,.vertex,.split80) {
+  min-height:30px;
+}
+html body:not(.mini) section.show > .card + .card {margin-top:14px}
+html body section.show :is(th,td) {font-variant-numeric:tabular-nums}
+html body section.show table td {font-size:13px;line-height:1.45}
+html body section.show table th {font-size:12px}
+html body section.show .metricRow > button {min-height:40px;font-size:13px}
+html body section.show .metricRow > button strong {font-size:15px}
+html body section.show .sectionLinks {
+  display:flex; flex-wrap:wrap; align-items:center; gap:5px;
+  padding:0 0 10px; margin:10px 0 14px;
+  border-bottom:1px solid var(--edge);
+}
+html body section.show .sectionLinks button {
+  display:inline-flex; align-items:center; gap:7px; min-height:32px;
+  font:550 13px/1.25 -apple-system,BlinkMacSystemFont,sans-serif;
+  border:1px solid var(--edge);border-radius:8px;
+  padding:6px 11px; color:var(--action);background:var(--panel);
+}
+html body section.show .sectionLinks button[hidden] {display:none}
+html body section.show .sectionLinks button:hover,html body section.show .sectionLinks button[aria-pressed=true] {
+  background:var(--picked);border-color:var(--action)
+}
+html body section.show .sectionLinks .densitySwitch {margin-left:auto;color:var(--secondary)}
+html body #downloads #bandwidth107 .unit84 span,html body #downloads .print84 .unit84 span {
+  white-space:normal; overflow:visible; overflow-wrap:anywhere; text-overflow:clip; font-size:13px;line-height:1.4;
+}
+html body #downloads #bandwidth107 .split84 {grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
+html body #downloads #ledger14,html body #downloads #watch86 {scroll-margin-top:140px}
+html body #downloads #tabs14 button {min-height:54px}
+html body #downloads #tabs14 small {font-size:12px}
+html body #network #atlas90 {padding:var(--pad); background:var(--panel)}
+html body #network #grid90 {margin-block:14px;gap:12px}
+html body #network #detail90 {border-radius:12px}
+html body #network #scene90 g[role]:focus-visible rect,
+html body #map .vertex:focus-visible rect {stroke:var(--focus);stroke-width:3}
+html body #network .routeTrends {border-top:1px solid var(--edge);margin-block:16px;padding-top:16px}
+html body #network #legend92 {font-size:13px; gap:12px}
+html body #network #route91 span,html body #network .medium91 span {font-size:12px}
+html body #network #scene90,html body #map #mapBoard {border-radius:12px}
+html body #system #silicon84 button > span {font-size:12px;line-height:1.4}
+html body #jobs #list :is(th,td):not(:first-child,:nth-child(2)) {text-align:right}
+html body #jobs #list td {font-size:13px;padding-block:var(--pitch)}
+html body #jobs #list tr:focus-within {box-shadow:inset 3px 0 var(--action)}
+html body #signals #response121 {margin-bottom:14px}
+html body #assistance .health122 {border-radius:14px}
+html body #overview #memory {align-self:stretch;margin-block:0}
+html body #overview #readout {font-size:13px;line-height:1.5}
+html body #sheet83 #sensors .sensor {min-height:66px}
+html body #sheet83 #sensors .sensor:hover {background-color:var(--layer)}
+html body #sheet83 #sensors .sensor:focus-visible {outline-offset:-3px}
+html body #sheet83 #sensors .sensor :is(.label,small) {font-size:13px}
+html body #sheet83 #ruler83 {font-size:12px}
+html body #overview #transports52 button {font-size:13px}
+html body.mini #mini button.card > span {display:block}
+html body.mini #mini button.card {text-align:left;cursor:pointer}
+html body.mini #miniTabs button,html body.mini #mini .peek,html body.mini #mini #mJump {min-height:32px}
+html body.mini #mini .peek {font-size:13px}
+html body.mini #miniTabs button:focus-visible {outline-offset:-3px}
+html body.mini #mini #miniBody .grid {gap:8px}
+html body.mini #mini #miniBody .grid .card {border-radius:10px}
+html:not(.sage) body #mini #miniBody :is(.card,.grid,.hero) {background:var(--panel);color:var(--text)}
+html:not(.sage) body #mini #miniBody .card :is(.label,.stat,.small,small,strong) {color:var(--text)}
+@media(max-width:760px) {
+  :root {--pad:12px;--pitch:7px}
+  html body section.show .sectionLinks {gap:4px;margin-block:6px}
+  html body section.show .sectionLinks button {padding:5px 7px}
+  html body #network #legend92 {gap:8px}
+  html body #head #nav button:not(#jump){padding-inline:0}
+}
+@media(prefers-reduced-motion:reduce) {
+  html body :is(.sectionLinks,.rail111,.wave83,.card,button) {transition:none}
+}
+html body.mini #mini #miniBody {min-height:0;overflow-y:auto}
+html body.mini {display:flex;flex-direction:column;height:100dvh;box-sizing:border-box;margin:0}
+html body.mini #head {flex:none;max-height:35dvh;overflow-y:auto}
+html body.mini #mini {display:flex;flex-direction:column;flex:1 1 auto;min-height:0;box-sizing:border-box}
+html body.mini #mini > :not(#miniBody) {flex-shrink:0}
+html body.mini #mini #miniBody .grid .card {padding-block:5px}
+html body #notice[data-state=critical] {border-inline-start:4px solid var(--bad,#e8594c)}
+html body #notice[data-state=stale] {border-inline-start:4px dashed var(--secondary)}
+html:not(.sage) body.mini #mini #miniBody .card .stat {color:var(--text) !important}
+html:not(.sage) body.mini #mini #miniBody .card .stat[style*='--red'] {color:#ffb5ad !important}
+html:not(.sage) body.mini #mini #miniBody .card .stat[style*='--amber'] {color:#ffce83 !important}
+html:not(.sage) body.mini #mini .grid .card .chart path:last-child {stroke:var(--action)}
+html body:not(.mini) :is(section.show,#head,dialog) select {-webkit-appearance:none;appearance:none;min-height:30px;padding:5px 24px 5px 9px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 12px) center,calc(100% - 7px) center;background-size:5px 5px;background-repeat:no-repeat}
+html body section.show input[type=range] {min-height:26px}
+html body section.show input:is([type=checkbox],[type=radio]) {min-width:24px;min-height:24px;vertical-align:middle;accent-color:var(--action)}
+html body #history #historyTrace .comparison {margin-top:18px;padding-top:14px;border-top:1px solid var(--edge)}
+html body #history #historyTrace .comparison .chart {height:105px}
+html body #history #historyTrace .comparison .chart path:nth-child(2) {stroke:var(--trace)}
+html body #history #point42 {font-variant-numeric:tabular-nums;color:var(--text);line-height:1.55}
+html body #history #historyTrace .chart .hist84 {stroke:var(--text);stroke-width:1.5}
+html body #network .routeTrends .print84 {margin-top:15px}
+html body section.show .card :is(h2,h3) {text-wrap:balance}
+html body section.show .card h2 {font-size:19px}
+html body section.show .card h3 {font-size:16px}
+html body section.show :is(.card,.stack) > p {text-wrap:pretty}
+html body #nav button[aria-current=page] {box-shadow:inset 3px 0 var(--action)}
+html body #network #duplex84 .unit84 small {color:#425551}
+html body #inference #decode84 .detail span {color:#16352f}
+html body #inference #decode84 > div small {color:#425551}
+html body #overview #scopebar #scales button {min-width:30px}
+html body #map #rankStrip button {display:flex;flex-direction:column;align-items:stretch;gap:5px}
+html body #map #rankStrip :is(span,b) {white-space:normal;overflow:visible;overflow-wrap:anywhere;font-size:12px}
+html body #map #rankStrip b {margin-top:auto}
+html body #map #rankStrip small {color:var(--secondary);font:12px var(--mono)}
+@media(max-width:815px) {html body #map #rankStrip {grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}}
+
+/* The overview instrument is printed on the light chart surface in either theme. */
+html body #sheet83 #sensors .sensor {
+  --ok101:#087467; --warm101:#975404; --hot101:#b22e31;
+  --info102:#265f98; --note102:#536764;
+  --tone123:var(--selected115);
+  min-height:78px;
+  height:clamp(76px, 8.5vh, 104px);
+}
+#sheet83 #sensors .wave83 {height:clamp(48px,6.6vh,74px)}
+#sheet83 #sensors .rail111.dual i + i {opacity:1}
+#sheet83 #sensors .sensor[data-resource=memory] {
+  grid-template-rows:16px 26px 16px;
+}
+#sheet83 .sensor[data-resource=memory] .wave83 {grid-row:1 / 4}
+#sheet83 #sensors .sensor[data-resource=memory] strong {
+  font-size:clamp(17px,1.65cqw,23px)!important;
+}
+#sheet83 #sensors .sensor[data-resource=memory] small {
+  display:block;grid-area:3/1;white-space:nowrap;color:var(--selected115);
+  font:600 12px/16px var(--face84);
+}
+#sheet83.looking .wave83.sample84::before {
+  background:var(--selected115);box-shadow:0 0 0 1px var(--selected115);
+}
+#sheet83 #sensors .sensor[data-resource=disk] strong {
+  font-size:clamp(15px,1.64cqw,22px)!important;
+}
+#sheet83 .rail111 i:after {transition:none}
+@media(prefers-reduced-motion:no-preference) {
+  #sheet83:not(.looking) .rail111 i:is([data-band=normal],[data-band=watch],[data-band=activity]):after {
+    transition:height 160ms ease-out,background-color 160ms ease-out;
+  }
+}
+

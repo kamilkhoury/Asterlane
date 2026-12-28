@@ -9,7 +9,7 @@ import time
 from collections import deque
 from statistics import median
 
-from . import __version__
+from . import __version__, __build__
 from .host import Host
 
 WINDOW = 900
@@ -147,7 +147,7 @@ class Monitor:
         self._sequence += 1
         payload = dict(
             data,
-            version=__version__,
+            version=__version__, build=__build__,
             sequence=self._sequence,
             baseline=reference,
             capacity=self.capacity,

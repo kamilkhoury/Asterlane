@@ -413,6 +413,7 @@ function updateReadings(latest) {
 
 function render() {
   $("version").textContent = frame.version;
+  $("version").title = "Browser companion · build " + frame.build;
   $("stamp").textContent = time(frame.ts);
   // The menu bar consumes the latest reading even while a past sample is selected.
   updateReadings(frame.history.at(-1));

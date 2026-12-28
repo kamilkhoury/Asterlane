@@ -1,0 +1,114 @@
+<dialog id="whatChanged111" aria-labelledby="changeTitle111">
+  <div class="spread">
+    <div><small>Asterlane {{APP_VERSION}} · Build {{BUILD}}</small><h2 id="changeTitle111">What changed</h2></div>
+    <button id="closeChanges111">Close</button>
+  </div>
+  <div class="releaseSwitch" role="group" aria-label="Change source">
+    <button id="buildDetails111" aria-pressed="true" aria-controls="releasePanel111">Build details</button>
+    <button id="session111" aria-pressed="false" aria-controls="sessionPanel111">This session</button>
+  </div>
+  <div id="releasePanel111">
+    <div id="buildNotes111">
+      <h3>Build 128 → 129</h3>
+      <p>Offline history verification now reconstructs NAS file identities using the same records as the live monitor. Desktop resources include runtime notices. The optional vendor prefix list is omitted from this package.</p>
+      <h3>Build 126 → 128</h3>
+      <p>This Mac client retains the full dashboard, compact views and native controls. The release label now includes the preview number. Use the build number to identify the exact client when reporting an issue.</p>
+      <p>Build 127 was the portable preview. The Mac client continues the desktop changes from build 126. Connected volumes and services depend on local setup and access.</p>
+      <h3>Build 125 → 126</h3>
+      <p>Downloads → Integrity now identifies monitored folders, missing receipts and unavailable evidence. Retained bytes and current speed are separate. The verification limit follows link capacity and battery evidence.</p>
+      <p>Queue actions recheck the displayed job. Inspect priority readback before relying on a zero. The compact widget identifies battery charge and routes workload details directly.</p>
+      <h3>Build 124 → 125</h3>
+      <p>Open Downloads → Integrity or Power to see what limits verification. Compare the measured read rate with the target. Check the power stage, recent charging evidence and conditions for a faster read. The next check is an opportunity to adjust the rate. It does not guarantee an increase.</p>
+      <p>When battery capacity grows steadily despite uneven charging, the verifier can try a limited increase on an existing NAS read. The trial stays within 15% of the normal link budget and 12 MiB/s. It yields to heat, workload and network limits. The global charging plan and job admission rules stay in effect.</p>
+      <h3>Build 123 → 124</h3>
+      <p>Open Downloads → Integrity to see which signatures were reused, the next scheduled check and its reason, recent reading speeds and estimated time through the queue. A forecast changes with the work ahead. Review model-card updates separately from weight changes.</p>
+      <p>Choose a kernel SMB stream in Receiving connections to inspect matching mounted volumes. A shared endpoint cannot assign its traffic to one file or user.</p>
+      <h3>Build 122 → 123</h3>
+      <p>Open Downloads → Transfers for incoming data and Downloads → Integrity for background file checks. A completed download can still need its first signed local check. A changed network file ID can require another check even when the filename stays the same. Inspect remaining work and the reason for each check before requesting a full reread.</p>
+      <p>Auto adjusts the read budget to charging surplus, system load and network traffic. A charging Mac can increase its rate during Stage 1 when conditions permit. Time estimates depend on recent reads and can change as other work starts or finishes.</p>
+      <h3>Build 121 → 122</h3>
+      <article><h4>Trace remote work</h4>
+        <p>Inspect SSH workers, local forwards, virtual machines and optional guest reports in the workload trail. A connection alone cannot prove who used a guest’s CPU.</p>
+      </article>
+      <article><h4>Anticipate contention</h4>
+        <p>Review short-term CPU and memory forecasts and recent demand episodes. In Adaptive mode, automatic scheduling can defer new coordinated launches. Jobs already running continue.</p>
+      </article>
+      <h3>Build 120 → 121</h3><article><h4>Outbound controls and workload history</h4><p>Revision 2 shows observed workers, qualifying candidates, requests and OS confirmations separately. Priorities distinguishes Apple VM processes. Delayed downloads retain their sampled state. LuLu is optional and separate. When installed, each LuLu list entry covers every app and port for new outbound connections. Link the file in LuLu before relying on it. Priorities now separates observed workloads from scheduler candidates and shows saved interventions.</p></article>
+      <h3>Build 119 → 120</h3>
+      <article>
+        <h4>Inspect a remote IP right where you clicked</h4>
+        <p>In Downloads, select a remote IP to open its details in place. Use WHOIS / reverse DNS to request a public network record and a reverse name after confirmation. The map is a separate action. A network registration cannot identify the person or prove which service used the address.</p>
+      </article>
+      <article>
+        <h4>Distinguish high RAM use from pressure</h4>
+        <p>Amber starts at 80% estimated use, at the reserve boundary or at elevated pressure. The pressure caption stays independent.</p>
+      </article>
+      <h3>Build 118 → 119</h3>
+      <article>
+        <h4>Trace receiving connections</h4>
+        <p>Select a receiving connection in Downloads to inspect the process and its network endpoints. Follow the links to System map and Network. Missing or expired evidence stays visible without guessing the owner or filename.</p>
+      </article>
+      <h3>Build 117 → 118</h3>
+      <article>
+        <h4>Accessible sections and navigation</h4>
+        <p>Open a heading with its disclosure action, Space or a click. The sidebar keeps scroll and resize controls clear of navigation buttons.</p>
+      </article>
+      <h3>Build 116 → 117</h3>
+      <article>
+        <h4>Consistent controls</h4>
+        <p>Expand a section from its chevron or label. Long headings wrap under the text. Queue progress and job actions have separate click targets.</p>
+      </article>
+      <h3>Build 115 → 116</h3>
+      <article>
+        <h4>History through updates</h4>
+        <p>Inspect the original load band after restarting. Older readings with no calibration stay neutral. The last hour restores at full resolution.</p>
+        <p>During a monitored update, a temporary sampler covers the six host graphs. Inspect a point to see its source. Missing measurements stay blank.</p>
+        <button data-area="overview" data-target="sheet83">Inspect resource history ↗</button>
+      </article>
+      <h3>Build 114 → 115</h3>
+      <article>
+        <h4>Memory on the main timeline</h4>
+        <p>Read estimated RAM use and pressure alongside CPU and GPU. Scrub to compare all six resources. Earlier samples without RAM readings stay blank.</p>
+        <p>Meter and graph colors follow measured limits. High utilization alone does not mean a job is in trouble.</p>
+        <button data-area="overview" data-target="sheet83">Inspect resource history ↗</button>
+      </article>
+      <h3>Build 110 → 111</h3>
+      <article>
+        <h4>Network coverage</h4>
+        <p>Build 110 flagged missing TCP records. It could still leave the IPv4 neighbor cache unexplained.</p>
+        <p>Compare TCP and ARP coverage. Verified SSH processes are counted separately even when the host withholds its network tables.</p>
+        <button data-area="network" data-target="sourceCoverage111">Inspect network coverage ↗</button>
+      </article>
+      <article>
+        <h4>Change history</h4>
+        <p>Open the logo or History to compare releases. Choose This session to review observed changes since the dashboard opened.</p>
+      </article>
+    </div>
+    <details id="priorNotes111">
+      <summary onclick="event.stopPropagation()">Earlier releases</summary>
+      <h3>Build 113 → 114</h3>
+      <article>
+        <h4>Live memory signal</h4>
+        <p>The arc and moving dot change color with pressure and remaining headroom. Amber marks elevated pressure or reaching reserve. Red marks critical pressure or no headroom. The same signal appears in Continuity and the widget.</p>
+        <button data-area="overview" data-target="memory">Inspect memory ↗</button>
+      </article>
+
+      <h3>Build 111 → 113</h3><article>
+        <h4>Workload origins</h4>
+        <p>Follow incoming SSH work even when the host TCP report is unavailable. Compare the current CPU load with the rolling average and inspect individual jobs. Select the SSH strip to check peers for 45 seconds.</p>
+        <button data-area="overview" data-target="sshLoad112">Inspect SSH workloads ↗</button>
+</article>
+      <p><b>110</b> · Missing TCP records now show unavailable coverage. Asterlane withholds decisions that depend on knowing whether local clients are idle.</p>
+      <p><b>109</b> · The dashboard and widget separate power flow from charge, show gaps in readings and keep one urgent cue in view.</p>
+    </details>
+  </div>
+  <div id="sessionPanel111" hidden>
+    <div class="spread"><h3>Observed changes</h3><button id="updateChanges111">Show latest</button></div>
+    <p id="sample111" role="status"></p>
+    <ol id="changeList111"></ol>
+    <details id="scopeChanges111"><summary onclick="event.stopPropagation()">What this covers</summary>
+      <p>Up to 24 transitions in SSH sessions, verified SSH processes, IPv4 cache records, local inference clients, memory pressure and power source. Times show when the dashboard saw a change. ARP entries can outlast a connection.</p>
+      <p>Counts stay in memory for this session. Coverage gaps restart comparison. These observations do not identify who caused the change.</p>
+    </details>
+  </div>
+</dialog>

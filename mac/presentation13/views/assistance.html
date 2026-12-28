@@ -1,0 +1,49 @@
+<section id="assistance">
+<div class="spread"><h1>Local assistance</h1><button onclick="go('signals')">Review alerts ↗</button></div>
+<div class="shell122">
+<article class="health122">
+<div id="mark122" aria-hidden="true"></div>
+<div><strong>Local llama.cpp</strong><div role="status" id="health122"></div><small id="checked122"></small><small id="result122" role="status"></small></div>
+<div class="actions122"><button data-cmd="check">Check server</button><button data-cmd="test" aria-describedby="testNote122">Test inference</button></div>
+<small id="testNote122">Check server reads status. A test can load the configured model and wait up to 150 seconds for capacity. Login setup is in the Mac Asterlane menu.</small>
+</article>
+<p id="lock122" role="status" hidden></p>
+<div class="columns122">
+<div class="panel122">
+<h2>Local model advice</h2>
+<strong id="direct122"></strong>
+<p>When resources permit, send the category, severity and state of a critical alert to the configured local model. Its suggestions appear in Alerts and cannot run commands.</p>
+<div class="actions122" role="group" aria-label="Local model advice"><button data-cmd="direct">Use local model</button><button data-cmd="manual">Disable advice</button></div>
+
+</div>
+<div class="panel122">
+<h2>Automatic response</h2>
+<strong id="auto122"></strong>
+<p>Defer new coordinated background work for 60 seconds, once per confirmed critical battery, thermal, disk, CPU or memory incident. This rule works without a model or agent.</p>
+<div class="actions122" role="group" aria-label="Automatic response"><button data-cmd="observe">Observe only</button><button data-cmd="auto">Auto defer</button></div>
+<small id="holds122"></small>
+</div>
+<div class="panel122">
+<h2>Local agent access</h2>
+<strong id="agent122"></strong>
+<p>Read only shares incident changes and metrics with local programs under your account. Guard also lets them request one 60-second deferral per eligible incident.</p>
+<div class="actions122" role="group" aria-label="Local agent access"><button data-cmd="off">Off</button><button data-cmd="read">Read only</button><button data-cmd="guard">Guard</button></div>
+<small>Changing these settings leaves the login service unchanged.</small>
+</div>
+</div>
+<div class="panel122">
+<h2>Model usage</h2>
+<div id="usage122"></div>
+<small id="last122"></small>
+<div id="tokens122"></div><small>Lifetime usage from local inference reports. Coverage shows reports received per successful response. Output speed uses measured decoding time. A dash means no measurement.</small>
+</div>
+<div class="panel122">
+<h2>Recent activity</h2>
+<div id="pending122" role="status"></div>
+<ol id="recent122"></ol>
+</div>
+</div>
+</section>
+<section id="inference"><div class="spread"><h1>Local inference</h1><button id="hold" aria-describedby="holdScope" onclick="if(s)requestInferenceHold()">Pause service</button></div>
+<div class="opsBand"><strong id="inferenceNow"></strong><small id="holdScope">Pausing the configured local service retains memory and may time out active requests. Resume before quitting.</small></div>
+<div id="inferenceStats"></div><div id="routing" class="card stack"></div><div id="inferenceBody"></div></section>

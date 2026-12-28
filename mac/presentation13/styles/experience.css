@@ -1,0 +1,181 @@
+/* Components consume the theme variables from interface.css. */
+:root { --danger109:#ff9287; --watch109:#ffca7c; --lift109:0 4px 16px #00171514 }
+:root.sage { --danger109:#ac3128; --watch109:#874900; --lift109:0 4px 16px #163d3309 }
+html body:not(.mini) main { max-width:clamp(1600px,88vw,2560px); margin-inline:auto }
+html body:not(.mini) section.show { padding-bottom:24px }
+html body:not(.mini) section.show h1 { margin-block:4px; line-height:1.2; text-wrap:balance }
+.headingSymbol {display:inline-grid;place-items:center;vertical-align:middle;color:var(--action);
+  background:var(--picked);width:1.22em;height:1.22em;border-radius:30%;margin:-.11em .36em 0 0}
+.headingSymbol svg { width:73%;height:73% }
+html body #head #nav button:not(#jump) { min-height:38px; padding-block:8px }
+html body #head #nav label { font-size:12px;letter-spacing:.065em }
+html body #head #nav button.active:not(#jump) { box-shadow:inset 3px 0 var(--action) }
+html body #head #nav button.active svg {stroke-width:2.1}
+html body section.show .sectionLinks {gap:6px; padding:4px 0 13px; margin:9px 0 16px}
+html body section.show .sectionLinks button {border-color:transparent; background:var(--layer); color:var(--text)}
+html body section.show .sectionLinks button:hover,
+html body section.show .sectionLinks button[aria-pressed=true] {color:var(--action); border-color:var(--action); background:var(--picked)}
+html body section.show .sectionLinks .densitySwitch {background:none; border-color:var(--edge)}
+html body section.show > .card:not(.volume95):not(#historyTrace),
+html body section.show > .pair > .card { box-shadow:var(--lift109) }
+html body:not(.mini) section.show :is(button,select,input:not([type=range],[type=checkbox],[type=radio])):not(.sensor,.vertex,.split80) {min-height:32px}
+html body:not(.mini) section.show :is(summary, .label, .tiny, small, .small) {font-size:max(12px,.88em);line-height:1.38}
+html body:not(.mini) section.show .scroll table tbody tr:hover {background-color:color-mix(in srgb,var(--action) 7%,transparent)}
+html body section.show :is(p,li,td) {overflow-wrap:anywhere}
+html body section.show > .card + .card { margin-top:16px }
+html body #overview #instrument {align-items:stretch;gap:12px}
+html body #overview #instrument > :is(#scope,#memory) {margin:0;align-self:stretch;border-radius:15px}
+html body #overview #memory #dial {max-height:195px;margin-inline:auto}
+html body #sheet83 #sensors .sensor {min-height:76px}
+html body #sheet83 #sensors .sensor .label {letter-spacing:.005em;font-size:14px}
+html body #sheet83 #sensors .sensor strong {letter-spacing:-.035em}
+#balance109 {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(170px,1.4fr);
+  width:100%;gap:8px 14px;background:var(--panel);border:1px solid var(--edge);
+  color:var(--text);border-radius:14px;align-items:center;padding:12px 18px;
+  text-align:left;margin:0 0 14px;white-space:normal;box-shadow:var(--lift109)
+}
+#balance109:hover {border-color:var(--action)}
+#balance109 span {font:520 13px/1.4 -apple-system,sans-serif;color:var(--secondary)}
+#balance109 b {font-size:clamp(17px,1.55vw,25px);display:block;font-weight:650;letter-spacing:-.035em;color:var(--text);font-variant-numeric:tabular-nums}
+#balance109 span + span {border-inline-start:1px solid var(--edge);padding-inline-start:15px}
+#balance109[data-flow=out] :is(.flowNote,span:nth-child(3) b) {color:var(--watch109)}
+#balance109 .flowNote {font-weight:620;text-align:right}
+#balance109 > i {display:block;grid-column:1/-1;height:5px;border-radius:4px;overflow:hidden;background:var(--trace)}
+#balance109[data-flow=out] > i {background:repeating-linear-gradient(-45deg,var(--watch109) 0 2px,transparent 2px 4px)}
+#balance109 > i i {display:block;height:100%;background:var(--action)}
+#balance109[data-flow=unknown] > i {display:none}
+html body #history #historyTrace {background:var(--panel);color:var(--text);padding:var(--pad);border:1px solid var(--edge);border-radius:14px}
+html body #history #historyTrace .chart {background:var(--layer);border-radius:7px}
+html body #history #historyTrace .chart path:first-child {stroke:var(--edge);stroke-dasharray:3 4}
+html body #history #historyTrace .chart path:nth-child(2) {stroke:var(--action)}
+html body #history #historyTrace .comparison .chart path:nth-child(2) {stroke:var(--trace)}
+#history .historyCursor {display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-block:6px 16px}
+#history .historyCursor output {font:550 13px/1.6 var(--mono);overflow-wrap:anywhere}
+#history #scrub {width:100%;accent-color:var(--action)}
+#history #record84 button {min-width:0}
+html body.mini #mini #miniTabs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+html body.mini #mini #miniTabs button {font-size:13px;padding:4px 1px;border-radius:7px}
+html body.mini #mini #miniTabs button[aria-pressed=true] {background:var(--action);color:var(--panel)}
+html body.mini #mini .grid button.card {border-radius:12px;text-align:start;border:1px solid var(--edge)}
+html body.mini #mini :is(.label, .small, .peek, small) {font-size:12px;line-height:1.35}
+html body.mini #mini #miniBody .peek {min-height:34px;white-space:normal;gap:8px}
+html body.mini #mini #miniBody .peek b {overflow-wrap:anywhere;text-align:right}
+html body.mini #mini #peek84 {border-radius:12px}
+html body.mini #mini #miniNote {white-space:normal;overflow-wrap:anywhere}
+html body.mini #mini #miniBody .card .chart path:last-child {stroke:var(--action)}
+@media(max-width:720px){
+  #balance109 {grid-template-columns:repeat(3,minmax(0,1fr));padding:10px;gap:6px}
+  #balance109 span + span {padding-inline-start:7px}
+  #balance109 .flowNote {grid-column:1/-1;text-align:left;border:0;padding:0}
+  #balance109 span {font-size:12px}
+  #balance109 b {font-size:15px}
+  html body section.show .sectionLinks .densitySwitch {margin-inline-start:0}
+  html body section.show .sectionLinks button {padding-inline:8px}
+}
+@media(min-width:1820px){
+  html body #overview #score83 {grid-template-columns:minmax(0,1fr) minmax(340px,28%)}
+  html body #sheet83 #sensors .sensor {min-height:clamp(104px,8vh,143px)}
+  html body #overview #instrument {--split:clamp(390px,var(--overview80,72%),calc(100% - 280px))}
+  html body:not(.mini) section.show :is(.card,.print84) p {font-size:15px}
+}
+html.dense body #sheet83 #sensors .sensor {min-height:80px}
+
+/* Only the feathered light changes opacity. Focus remains on its independent outline. */
+[data-demo122],[data-alert121]:not(#overview),[data-pulse] {position:relative}
+[data-alert121='critical'],[data-demo122],[data-pulse] {--cue109:var(--danger109)}
+[data-alert121='watch'],[data-demo122='watch'] {--cue109:var(--watch109)}
+[data-alert121='productive'],[data-demo122='info'] {--cue109:var(--trace)}
+[data-demo122='clear'] {--cue109:var(--action)}
+[data-alert121='unknown'],[data-demo122='unknown'] {--cue109:var(--secondary)}
+:is([data-alert121],[data-demo122],[data-pulse]):not(#overview)::after,
+#sheet83 #sensors .sensor:is([data-load123=warning],[data-load123=critical])::after {
+  content:'';position:absolute;pointer-events:none;inset:auto 1% 0;height:22px;
+  background:radial-gradient(ellipse at 50% 100%,var(--cue109,var(--tone123)) 0%,transparent 72%);
+  opacity:.23;z-index:1
+}
+#sheet83 #sensors .sensor:is([data-load123=warning],[data-load123=critical],[data-alert121],[data-demo122])::after {
+  left:calc(var(--in) + var(--g));right:var(--in);height:18px
+}
+#overview[data-demo122] #score83 {box-shadow:0 10px 22px -14px var(--cue109)}
+#sheet83[data-inspecting] .sensor[data-alert121]::after,body.stale [data-alert121]::after {display:none}
+#sheet83[data-inspecting] .cause123 {visibility:hidden}
+html body #notice[data-state=critical] {border:0;color:var(--danger109)}
+html body #notice[data-state=critical] button {font-weight:650}
+html body #notice[data-state=critical] button:first-child:before {content:'!';display:inline-grid;place-items:center;
+  width:17px;height:17px;border-radius:50%;margin-right:7px;font-size:13px;background:var(--danger109);color:var(--panel)}
+html body #head #notice[data-pulse]::after {height:10px;right:38%}
+@keyframes attentionEdge {0%,100%{opacity:.16}48%{opacity:.62}}
+@keyframes edge121 {0%,100%{opacity:.17}50%{opacity:.5}}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.still121):not(.stale) [data-pulse]::after {animation:attentionEdge 2.65s ease-in-out infinite}
+  body:not(.still121):not(.stale) [data-demo122]::after {animation:edge121 1.8s ease-in-out 2}
+}
+@media(prefers-reduced-motion:reduce){
+ html body * {scroll-behavior:auto}
+ html body :is(.rail111 i:after,.moving87 i,.alive111 i:after) {animation:none;transition:none}
+}
+
+html body.mini #mini #miniBody .grid {background:transparent;overflow:visible;gap:8px;padding:3px}
+html body.mini #mini #miniBody .grid button.card {box-shadow:none;outline-offset:-3px}
+html body.mini #mini #miniBody button.peek {padding-inline:5px}
+html body.mini #mini #miniBody button.peek:hover {background:var(--picked);color:var(--action)}
+html body.mini #mini #miniNote {text-align:left;font-weight:610;padding:8px 5px}
+html body section.show h1[tabindex="-1"]:focus-visible {outline:none !important}
+html body section.show h1:focus-visible .headingSymbol {outline:3px solid var(--focus);outline-offset:2px}
+html body #score83 #rank83 .top83 b {font-size:14px;line-height:1.3}
+html body #score83 #rank83 .top83 small {display:block;font-size:12px;font-weight:460}
+#score83 #jobs83 .job83 b {font-variant-numeric:tabular-nums}
+@media(max-width:1020px){html body #head #nav label {font-size:0;min-height:1px;border-top:1px solid var(--edge);margin-block:5px}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.stale):not(.still121) #sheet83:not([data-inspecting]) [data-alert121=productive]::after {animation:edge121 1.9s ease-in-out 2}
+}
+@media(max-width:940px) {html body #head #jump86 {max-width:111px;font-size:12px;padding-inline:6px}}
+html body #history #record84 button:disabled {opacity:1;color:var(--secondary)}
+html body #history #record84 button:disabled :is(span,small,b,strong) {color:inherit}
+
+#sourceCoverage111 {padding:16px;scroll-margin-top:16px}
+#sourceCoverage111 summary {color:var(--action);cursor:pointer;padding:6px 0;line-height:1.5}
+#sourceCoverage111 details p {max-width:78ch;line-height:1.55}
+.sourceGrid111 {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px;margin:12px 0 6px}
+.sourceGrid111>div {min-width:0;border-radius:10px;background:var(--layer);padding:12px;display:grid;align-content:start;gap:6px}
+.sourceGrid111>div>div {display:flex;align-items:center;font-size:13px;gap:7px;font-weight:600}
+.sourceGrid111 svg {width:19px;height:19px;flex:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.sourceGrid111 strong {font-size:19px;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sourceGrid111 [data-state=ok] strong {color:var(--action)}
+.sourceGrid111 [data-state=gap] strong {color:var(--watch109)}
+.sourceGrid111 small {font-size:12px;line-height:1.4;color:var(--secondary);overflow-wrap:anywhere}
+
+#sshLoad112 {
+  display:block; width:100%; margin:10px 0; padding:9px 12px;
+  background:var(--picked); color:var(--action); text-align:left;
+  font-variant-numeric:tabular-nums; white-space:normal;
+}
+#sshLoad112:hover { border-color:currentColor }
+
+
+#peerArea113:not([hidden]) {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0}
+#sshPeersBody113 {overflow-wrap:anywhere;flex:1 1 200px;font-variant-numeric:tabular-nums;color:var(--action)}
+
+.flow111[data-transfer-band=activity] i {background:var(--info102)}
+.flow111[data-transfer-band=watch] i {background:var(--warm101)}
+.flow111[data-transfer-band=high] i {background:var(--hot101)}
+.flow111[data-transfer-band=unknown] i,body.stale .flow111 i {background:var(--note102)}
+#sheet83 #sensors [data-band=unknown]::before {opacity:.45}
+#score83 + #balance109 {margin-top:12px}
+
+
+/* At short window heights keep three synchronized rows above the fold.
+   All section shortcuts remain reachable by keyboard and scrolling. */
+@media(max-width:720px) and (max-height:740px) {
+  html body section#overview.show .sectionLinks {
+    flex-wrap:wrap;gap:3px;padding:1px 0;margin:0 0 3px;
+  }
+  #overview .sectionLinks button {flex:none;white-space:nowrap}
+  #overview #sheet83 #periodBar88 {gap:3px;padding:2px 8px}
+  #overview #periodBar88 button {padding-inline:5px}
+  #overview #period88 {max-width:85px;line-height:1.2;text-align:center}
+  html body #overview #sheet83 #sensors .sensor {height:70px;min-height:70px}
+  #overview #bar83 {row-gap:2px;padding-block:4px}
+}
+

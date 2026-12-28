@@ -31,7 +31,8 @@ for name, data in inventory(ROOT).items():
 PY
 "$python" -IB source/scripts/check_release.py
 "$py" -IB -m pip wheel --no-deps --no-build-isolation --wheel-dir dist ./source
-wheel=dist/asterlane-1.0.0rc2-py3-none-any.whl
+version=$("$python" -IB -c 'import tomllib;print(tomllib.load(open("source/pyproject.toml","rb"))["project"]["version"])')
+wheel="dist/asterlane-$version-py3-none-any.whl"
 # Some builders emit a group-writable RECORD despite the private umask.
 "$python" -IB - "$wheel" <<'PYTHON'
 from pathlib import Path

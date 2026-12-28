@@ -1,0 +1,26 @@
+<dialog id="lab122" aria-labelledby="labTitle122">
+<div class="spread"><h2 id="labTitle122">Test alerts</h2><button onclick="$('lab122').close()">Close</button></div>
+<div class="demo122">
+<svg viewBox="0 0 144 132" aria-hidden="true">
+<defs><radialGradient id="halo122"><stop stop-color="currentColor" stop-opacity=".45"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+<linearGradient id="bellFill122" x2=".8" y2="1"><stop stop-color="#ffffff"/><stop offset=".58" stop-color="#d3efed"/><stop offset="1" stop-color="#70a8a7"/></linearGradient></defs>
+<circle cx="72" cy="66" r="66" fill="url(#halo122)"/>
+<g stroke="currentColor" fill="none" transform="rotate(-90 72 66)">
+<circle cx="72" cy="66" r="54" stroke-width="7" opacity=".25" stroke-dasharray="1.4 4.255"/>
+<circle id="arc122" cx="72" cy="66" r="48" stroke-linecap="round" stroke-width="4" pathLength="100" stroke-dasharray="94 100"/></g>
+<g transform="rotate(-12 72 66)" stroke="#224849" stroke-width="2.5" fill="url(#bellFill122)">
+<circle cx="72" cy="89" r="8"/><circle cx="72" cy="41" r="5"/>
+<path d="M49 86Q43 84 48 79Q53 74 53 61A19 19 0 0 1 91 61Q91 74 96 79Q101 84 95 86Z"/>
+<path d="M60 63Q60 52 69 50" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></g>
+<circle cx="95" cy="45" r="14" fill="currentColor" stroke="#142628" stroke-width="2"/><path d="M95 38v8m0 5v1" stroke="#132229" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
+<div><small id="band122"></small><strong id="label122"></strong><span id="where122"></span></div>
+</div>
+<label for="scenario122">Alert type</label><select id="scenario122" onchange="sample122()"></select>
+<p>Preview highlights on Overview. Readings stay live. Visual previews are silent and never trigger actions.</p>
+<div class="row"><button id="one122" onclick="start122(false)">Preview for 12 s</button><button id="all122" onclick="start122(true)">Test all</button></div>
+<small id="threshold122"></small>
+<div class="row" id="nativeTest122"><button onclick="send('testAlarm','visual')">Test Mac banner</button><button onclick="send('testAlarm','sound')">Test banner + sound</button><small>7% app gain · skipped when audio is busy</small></div>
+<p id="labReceipt" role="status" hidden></p>
+</dialog>
+<div id="preview122" hidden><div><small id="step122"></small><strong role="status" id="case122"></strong></div><button id="nextCase122" onclick="step122()">Next</button><button id="stop122" onclick="stop122(true)">Stop</button></div>

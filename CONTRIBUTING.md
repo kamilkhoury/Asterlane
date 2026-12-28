@@ -1,6 +1,6 @@
 # Development
 
-Use an isolated Python environment. Install the project with `python -m pip install .` and run `python -B -m unittest discover -s tests -v` from the source root. Exercise an installed build outside the source directory to confirm that its static resources are present.
+Use an isolated Python environment in a disposable working copy. Keep a separate, clean checkout for the Mac build and inventory checks. Install the project with `python -m pip install .` and run `python -B -m unittest discover -s tests -v` from the source root. Exercise an installed build outside the source directory to confirm that its static resources are present.
 
 Keep sampling, analysis, transport and rendering independent. Each counter needs a unit, scope, freshness rule and unavailable state. Tests must cover valid zero, missing data, resets and recovery. Preserve the default privacy boundary. Additional collection requires an explicit design review.
 

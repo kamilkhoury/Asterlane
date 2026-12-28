@@ -1,0 +1,42 @@
+html body #head #changeBrand111 {
+  border: 0;
+  box-shadow:none;
+  border-radius:0;
+  outline-offset:-3px !important;
+}
+html body.mini #head #changeBrand111 { padding:0; min-height:32px }
+html body #head #changeBrand111:hover { background:var(--picked) }
+#whatChanged111 {
+  box-sizing:border-box;
+  width:min(560px, calc(100vw - 24px));
+  max-width:none;
+  max-height:calc(100vh - 24px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:0 18px 16px;
+  background:var(--panel);
+  color:var(--text);
+  border:1px solid var(--edge);
+  border-radius:16px;
+  font-size:14px;
+  line-height:1.5;
+}
+#whatChanged111::backdrop { background:#091e2188 }
+#whatChanged111 > .spread { position:sticky;top:0;z-index:1;padding:12px 0;background:var(--panel) }
+#whatChanged111 :is(h2,h3,h4,p) { margin:0; color:var(--text) }
+#whatChanged111 h2 { font-size:21px;letter-spacing:-.03em }
+#whatChanged111 h3 { font-size:16px }
+#whatChanged111 h4 { font-size:15px;color:var(--action) }
+#whatChanged111 :is(button,summary) {min-height:32px;scroll-margin-top:78px}
+#whatChanged111 :is(time,p,small) { color:var(--secondary) }
+#whatChanged111 :is(time,small) { display:block;font-size:12px }
+#whatChanged111 p { margin:6px 0 10px;font-size:14px }
+#whatChanged111 .releaseSwitch {display:flex;gap:5px;margin-bottom:15px;padding:4px;background:var(--layer);border-radius:10px}
+#whatChanged111 .releaseSwitch button {flex:1;border:0;background:none;color:var(--secondary)}
+#whatChanged111 .releaseSwitch [aria-pressed=true] { color:var(--action);background:var(--panel);box-shadow:0 1px 3px #091e2120 }
+#whatChanged111 :is(article,details) {margin-top:12px;border-top:1px solid var(--edge);padding-top:12px}
+#whatChanged111 summary {color:var(--action);cursor:pointer}
+#changeList111 {margin:0;padding:0;list-style:none}
+#changeList111 li {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px;padding:11px 0;border-top:1px solid var(--edge)}
+#changeList111 .changePair {display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--secondary)}
+#changeList111 .changePair b {color:var(--action);background:var(--picked);border-radius:7px;padding:3px 8px}

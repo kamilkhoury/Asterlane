@@ -1,0 +1,14 @@
+{
+  "bindings": {"replace-with-local-scope":{"name":"Travel hotspot","site":"Mobile","kind":"Tethered Wi-Fi","hotspot":true,"provider":"Declared mobile operator"}},
+  "networks":[
+    {"id":"studio","site":"Office","name":"Studio LAN","cidrs":["10.8.0.0/24"],"gateway":"10.8.0.1","vlan":"12","source":"Example controller","ts":1700000000,
+     "devices":[{"ip":"10.8.0.9","name":"Storage","medium":"Ethernet"}],
+     "switches":[{"name":"Studio A","source":"Example controller","ts":1700000000,"ports":[
+       {"id":"01","admin":"up","oper":"up","mbps":1000,"vlan":"12","role":"access","direct":true,"clients":["10.8.0.9"],"errors":0,"rxBps":3040,"txBps":280,"cable":"ok"},
+       {"id":"02","admin":"up","oper":"down","mbps":1000,"cable":"open"},
+       {"id":"03","admin":"up","oper":"up","mbps":2500,"role":"ap-uplink","lldp":"Studio AP","poeW":6.5}]}]},
+    {"id":"annex","site":"Annex","name":"Lab","cidrs":["10.8.0.0/24"],"gateway":"10.8.0.1","vlan":"40","source":"Example controller","ts":1700000000,"devices":[{"ip":"10.8.0.9","name":"Laptop","medium":"Wi-Fi"}]}
+  ],
+  "links":[{"from":"studio","to":"annex","kind":"Site VPN","bidirectional":true,"state":"up","ts":1700000000,"latencyMs":15,"source":"Example controller"}],
+  "snmp":[]
+}

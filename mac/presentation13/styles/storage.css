@@ -1,0 +1,583 @@
+#networkVolumes101,
+#volumes,
+#space {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.volume95 {
+  --tone97: #187369;
+  --ok101: #087467;
+  --warm101: #975404;
+  --hot101: #b22e31;
+  --info102: #265f98;
+  --note102: #536764;
+  min-width: 0;
+  background: #e5efec;
+  color: #192b2a;
+  border: 1px solid #acbfbb;
+  border-radius: 12px;
+  padding: 16px 17px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition:
+    border-color 0.16s,
+    box-shadow 0.16s;
+}
+.volume95.remote97 {
+  --tone97: #3b60a1;
+}
+.volume95:hover,
+.volume95:focus-visible {
+  border-color: var(--tone97);
+  box-shadow: inset 0 0 0 1px var(--tone97);
+}
+.volume95.chosen95 {
+  box-shadow: inset 0 -4px var(--tone97);
+}
+.volume95 .face95 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(88px, 8vw, 112px);
+  align-items: center;
+  gap: 8px;
+}
+article.volume95 .face95 h2[data-art] {
+  font: 650 clamp(17px, 1.45vw, 21px)/1.25 var(--face84);
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  letter-spacing: -0.035em;
+  color: #213e3b;
+  overflow-wrap: anywhere;
+}
+article.volume95 .face95 h2[data-art]:before {
+  background-color: #116b65;
+  vertical-align: -0.33em;
+}
+.volume95 .free97 {
+  font: 650 clamp(19px, 1.85vw, 27px)/1.2 var(--face84);
+  color: #192b2a;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.volume95 .free97 small {
+  font: 550 12px var(--face84);
+  letter-spacing: 0;
+  color: #354644;
+}
+.volume95 .orb97 {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  aspect-ratio: 1;
+  min-width: 0;
+}
+.volume95 .orb97 > * {
+  grid-area: 1/1;
+}
+article.volume95 .orb97 svg.dial84 {
+  float: none;
+  width: 100%;
+  height: auto;
+  display: block;
+  color: var(--tone97);
+  fill: none;
+  overflow: visible;
+}
+.volume95 .orb97 span {
+  text-align: center;
+  color: #182322;
+  font: 650 clamp(16px, 1.55vw, 22px)/1.15 var(--digits84);
+  letter-spacing: -0.06em;
+}
+.volume95 .orb97 em {
+  display: block;
+  font: 600 11px/1.4 var(--face84);
+  letter-spacing: 0;
+}
+.volume95 .rail97 {
+  height: 5px;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #cfd5ce;
+  margin: 12px 0;
+}
+.volume95 .rail97 i {
+  display: block;
+  height: 100%;
+  background: #237d75;
+  border-radius: inherit;
+}
+.volume95 .base97,
+.volume95 .io97 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  justify-content: space-between;
+  font: 500 12px/1.5 var(--face84);
+  color: #354644;
+}
+.volume95 .io97 {
+  font: 550 12px/1.4 var(--digits84);
+  margin-top: 6px;
+  color: #213e3b;
+}
+.volume95 .io97 b {
+  font-weight: 650;
+  color: #116b65;
+}
+#storage #planner95 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+  color: var(--label84);
+  font-size: 13px;
+}
+#storage #planner95 input {
+  width: 90px;
+}
+#storage #planner95 strong {
+  font: 500 13px var(--face84);
+}
+#storage #barstorage {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+}
+#storage #barstorage button {
+  flex-wrap: wrap;
+}
+.grid95 > div {
+  background: #1b2529;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 18px;
+  min-width: 0;
+  color: var(--text84);
+}
+.grid95 h2 {
+  margin: 0;
+  font-size: 17px;
+}
+#storage .grid95 small,
+#storage .grid95 p {
+  color: var(--label84);
+  font-size: 13px;
+}
+.pair95 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pair95 {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #35474a;
+  font:
+    550 13px ui-monospace,
+    monospace;
+  flex-wrap: wrap;
+  color: #72decd;
+}
+.pair95 span + span {
+  color: #a7e1d5;
+}
+#planner95 {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 16px;
+  margin: 12px 0;
+}
+#planner95 input {
+  width: 100px;
+}
+.grid95 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(410px, 100%), 1fr));
+  gap: 14px;
+  margin: 14px 0;
+}
+.grid95 h2 {
+  margin: 0 0 12px;
+}
+.trace95 {
+  display: block;
+  width: 100%;
+  height: 88px;
+  margin: 8px 0;
+  background: repeating-linear-gradient(0deg, #314043 0 1px, transparent 1px 22px);
+}
+.plan95 {
+  display: flex;
+  overflow: hidden;
+  background: var(--grid102);
+  height: 12px;
+  border-radius: 6px;
+  margin: 16px 0 6px;
+}
+.plan95 i, .planKey95 span:first-child::before {background:var(--link102)}
+.plan95 i + i, .planKey95 span:nth-child(2)::before {background:var(--info102)}
+.plan95 i + i + i, .planKey95 span:nth-child(3)::before {
+  background:repeating-linear-gradient(120deg,var(--amber) 0 3px,var(--grid102) 3px 5px)
+}
+.planKey95 {display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--sub101);font-size:12px}
+.planKey95 span::before {
+  content:"";display:inline-block;width:12px;height:8px;border-radius:2px;
+  background:var(--grid102);margin-inline-end:5px;
+}
+#planner95 #space42.over95 {color:var(--amber);font-weight:650}
+#space42.over95::before {content:"⚠ ";font-weight:700}
+#detail95 .pair95 span:first-child {color:var(--link102)}
+#detail95 .pair95 span:last-child {color:var(--info102)}
+#detail95 svg.trace95 > path:nth-of-type(2) {stroke-dasharray:5 3}
+#sensors95 {
+  margin: 16px 0;
+}
+#sensors95 summary {
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 600;
+}
+#sensors95 input {
+  margin-top: 14px;
+  width: min(100%, 390px);
+}
+#storage #traffic {
+  display: block;
+}
+#storage .grid95 .scroll,
+#iot95 .scroll {
+  overflow: auto;
+  max-height: 390px;
+}
+#storage .grid95 table,
+#iot95 table {
+  min-width: 0;
+  width: 100%;
+}
+html.sage {
+  --green: #08675e;
+  --gray: #405f59;
+  --violet: #405381;
+}
+html.sage #room96,
+html.sage .grid95 > div {
+  background: #f7fbf9;
+}
+html.sage #sources96 {
+  background: #edf5f1;
+}
+html.sage #zones96 button[aria-pressed='true'],
+html.sage #tabs96 button[aria-pressed='true'],
+html.sage #zones96 button:hover,
+html.sage #iot .item96:hover {
+  background: #d5eae2;
+}
+html.sage #range83 button[aria-pressed='true'],
+html.sage #scales button[aria-pressed='true'],
+html.sage #range83 button:focus-visible {
+  color: #fff;
+  background: #145d54;
+}
+html.sage #overview summary,
+html.sage .unit84 strong,
+html.sage #legend92 span {
+  color: #23544e !important;
+}
+html.sage #overview h2[data-art]:before,
+html.sage section h3[data-art]:before,
+html.sage section h2[data-art]:before,
+html.sage .metric86:before {
+  background-color: #1b7168;
+}
+html.sage #legend92 span[style] {
+  color: #835008 !important;
+}
+html.sage #traceTitle #chartName,
+html.sage #readout b {
+  color: #155e55;
+}
+html.sage #iot .item96 .late96 {
+  color: #814503;
+}
+html:not(.sage) #route43 {
+  color: #a5bebb;
+}
+html:not(.sage) #nav #jump {
+  background: #192928;
+  color: #d9ece6;
+}
+html:not(.sage) #nav #jump kbd {
+  color: #bbcfc8;
+}
+#network .field10 .lane10 button {
+  color: #20413c;
+  background: #edf7f4;
+}
+#network .field10 .lane10 button[aria-pressed='true'] {
+  background: white;
+  color: #10574e;
+}
+#trace .pulse101 {
+  pointer-events: none;
+}
+html.sage #sheet83 #sensors .sensor:nth-child(1) {
+  --plot: #08675e;
+}
+html.sage #sheet83 #sensors .sensor:nth-child(2) {
+  --plot: #355c90;
+}
+html.sage #sheet83 #sensors .sensor:nth-child(3) {
+  --plot: #26655e;
+}
+html.sage #sheet83 #sensors .sensor:nth-child(4) {
+  --plot: #336754;
+}
+html.sage .pair95,
+html.sage .pair95 span {
+  color: #145d54;
+  border-color: #abc4bb;
+}
+html.switch101 *,
+html.switch101 *::after,
+html.switch101 *::before {
+  transition: none !important;
+}
+
+:root {
+  --canvas102: #112323;
+  --tile102: #203638;
+  --rule102: #688b89;
+  --name102: #f0f8f5;
+  --note102: #c2d8d5;
+  --selected102: #94e0cf;
+  --focus102: #12302c;
+  --focusSub102: #194c43;
+  --link102: #77c6b7;
+  --info102: #9dc2ef;
+  --quiet102: #acc3c8;
+  --dial102: #40585b;
+  --grid102: #27403f;
+}
+html.sage {
+  --canvas102: #e8f1ed;
+  --tile102: #fbfdfc;
+  --rule102: #91aea5;
+  --name102: #112f2b;
+  --note102: #355653;
+  --selected102: #155b53;
+  --focus102: #fff;
+  --focusSub102: #d1f4ec;
+  --link102: #166b5d;
+  --info102: #345f93;
+  --quiet102: #435f67;
+  --dial102: #c6d8d1;
+  --grid102: #c8dbd3;
+}
+#map #mapBoard,
+#network #scene90 {
+  background:
+    radial-gradient(var(--grid102) 0.8px, transparent 1px) 0 0/16px 16px,
+    var(--canvas102);
+  border: 1px solid var(--rule102);
+  border-radius: 14px;
+  overflow: auto;
+}
+#map #mapBoard svg {
+  min-width: 760px;
+  max-height: none;
+  display: block;
+}
+#network #scene90 svg {
+  min-width: 530px;
+  max-width: 710px;
+  max-height: none;
+}
+#mapBoard .vertex rect,
+#scene90 g[role] rect {
+  fill: var(--tile102);
+  stroke: var(--rule102);
+  stroke-width: 1;
+  rx: 10;
+}
+#mapBoard .vertex text,
+#scene90 g[role] text {
+  fill: var(--name102);
+  font: 650 13px var(--face84);
+  letter-spacing: -0.15px;
+}
+#mapBoard .vertex text.sub,
+#scene90 g[role] text.caption90 {
+  fill: var(--note102);
+  font: 500 11.5px var(--digits84);
+}
+#mapBoard .axisMap {
+  fill: var(--note102);
+  letter-spacing: 1.2px;
+  font: 650 11px var(--digits84);
+}
+#mapBoard .vertex.chosen rect,
+#scene90 g[aria-pressed='true'] rect {
+  fill: var(--selected102);
+  stroke: var(--selected102);
+}
+#mapBoard .vertex.chosen text,
+#scene90 g[aria-pressed='true'] text {
+  fill: var(--focus102);
+}
+#mapBoard .vertex.chosen text.sub,
+#scene90 g[aria-pressed='true'] text.caption90 {
+  fill: var(--focusSub102);
+}
+#scene90 g[role] rect + path {
+  stroke: var(--link102);
+}
+#scene90 g[aria-pressed='true'] rect + path {
+  stroke: var(--focusSub102);
+}
+#mapBoard .vertex:is(:focus-visible, :hover) rect,
+#scene90 g[role]:is(:focus-visible, :hover) rect {
+  stroke: var(--info102);
+  stroke-width: 2.5;
+}
+#scene90 g[data-edge] path:not(.hot92)[stroke],
+#mapBoard path.wire {
+  stroke: var(--link102);
+}
+#scene90 g[data-edge] path[stroke-dasharray]:not(.hot92),
+#mapBoard path.wire[stroke-dasharray] {
+  stroke: var(--info102);
+}
+#scene90 g[data-edge] path:not([stroke]),
+#mapBoard svg > circle {
+  fill: var(--link102);
+}
+#scene90 [data-edge]:is(:hover, :focus) .hot92 {
+  stroke: var(--link102);
+  opacity: 0.24;
+}
+#mapBoard p {
+  color: var(--name102);
+}
+#memory #dial {
+  height: 170px;
+  max-width: 280px;
+  overflow: visible;
+}
+#dial text {
+  font-family: var(--face84);
+  font-variant-numeric: tabular-nums;
+}
+#dial .reading102 {
+  fill: var(--name102);
+  font-size: 34px;
+  font-weight: 670;
+  letter-spacing: -1.4px;
+}
+#dial .units102 {
+  font-size: 12px;
+  font-weight: 550;
+  fill: var(--note102);
+}
+#dial .pressure102 {
+  font-size: 13px;
+  font-weight: 650;
+}
+#head .brand svg.letter84 {
+  color: var(--name102);
+  width: 82px;
+  flex-shrink: 0;
+}
+#head .brand svg.sig84 {
+  color: #ff8666;
+  overflow: visible;
+}
+html.sage #head .brand svg.sig84 {
+  color: #af402a;
+}
+html.sage #head .brand .seed {
+  fill: #0d7567;
+}
+html.sage #head .brand .absent84 {
+  stroke: #79531d;
+}
+#head .brand em {
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+@media (min-width: 1021px) {
+  body:not(.mini) #head .brand {
+    gap: 5px;
+    padding: 0 7px;
+  }
+}
+@media (max-width: 1020px) {
+  body:not(.mini) #head .brand span,
+  body:not(.mini) #head .brand em {
+    display: none;
+  }
+}
+#nav button[id^='nav'] svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  stroke-width: 1.7;
+}
+#nav button[id^='nav'].active svg {
+  stroke-width: 2;
+}
+#head .brand svg.letter84 {
+  width: 83px;
+  max-width: 100%;
+}
+#head .brand span {
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 1020px) {
+  body:not(.mini) #head .brand span {
+    display: none;
+  }
+}
+body.mini #head .brand span {
+  display: flex;
+}
+@media (max-width: 440px) {
+  body.mini #head .brand svg.letter84 {
+    width: 69px;
+  }
+}
+
+#focusRoute109 {
+  font: 550 13px/1.5 var(--digits84);
+  color: var(--sub101);
+  overflow-wrap: anywhere;
+}
+#atlas90 :is(#prev90,#next90) {min-width:34px;min-height:34px}
+#grid90 > div:first-child {min-width:0}
+#pathList109 {display:none}
+#pathList109 > div {
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  padding:10px 0;
+  border-bottom:1px solid var(--line);
+}
+#pathList109 button {height:auto;white-space:normal;overflow-wrap:anywhere;text-align:left}
+#pathList109 button[data-route-node] {width:100%}
+#pathList109 small {display:block}
+#links82,#devices51 {scroll-margin-top:78px}
+@container (max-width: 902px) {
+  #network #grid90 {grid-template-columns:minmax(0,1fr)}
+}
+@container (max-width: 546px) {
+  #network #scene90 > svg {display:none}
+  #network #scene90:not(:has(p,.printerStrip13)) {display:none}
+  #pathList109 {display:block}
+}

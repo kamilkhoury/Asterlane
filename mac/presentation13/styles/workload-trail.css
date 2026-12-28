@@ -1,0 +1,87 @@
+html body .trailButton {
+  display:flex; align-items:center; gap:9px; min-height:36px;
+  text-align:left; color:var(--action); border:1px solid var(--edge);
+  background:var(--panel); border-radius:10px;
+}
+html body .trailButton:hover { border-color:var(--action); background:var(--picked) }
+.trailButton svg { flex:none; width:20px; height:20px }
+html body section.show .trailButton {
+  margin:0 0 12px; padding:8px 12px; width:100%; white-space:normal; flex-wrap:wrap;
+}
+/* Keep the three synchronized instrument rows visible on short displays. */
+html body #overview.show .sectionLinks .trailButton {
+  margin:0; padding:6px 10px; background:var(--panel); border-color:var(--edge);
+  color:var(--action); justify-content:flex-start;
+}
+@media(max-width:720px) {
+  html body #overview.show .sectionLinks .trailButton {width:auto; padding:5px 8px}
+  #trail-overview :is(.trailSummary,strong) {display:none}
+}
+.trailButton .trailSummary { color:var(--secondary); font-weight:500; margin-inline-start:auto }
+.trailButton strong { color:var(--trace); padding-inline-start:6px }
+.trailButton[data-state="Watch"] strong,.trailButton[data-state="Recovering"] strong {color:var(--watch109)}
+.trailButton[data-state="Hold"] strong {color:var(--danger109)}
+#trailFoot {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:5px}
+html body.mini #mini #trailFoot button {margin:0; white-space:normal; justify-content:center; text-align:center}
+@media(max-height:540px) {
+  #trailFoot { order:-1; margin:0 0 6px }
+}
+html body dialog#workloadTrail {
+  box-sizing:border-box; width:min(700px,calc(100vw - 24px)); max-width:none; margin:auto;
+  height:min(670px,calc(100dvh - 24px)); max-height:none; padding:0;
+  border:1px solid var(--edge); border-radius:16px; overflow:hidden;
+  color:var(--text); background:var(--panel); box-shadow:0 20px 70px #061a1d38;
+  font-size:14px; line-height:1.45; font-variant-numeric:tabular-nums;
+}
+#workloadTrail[open] {display:flex; flex-direction:column}
+#workloadTrail::backdrop {background:#061b2080}
+#workloadTrail [hidden] {display:none}
+#workloadTrail .trailHead {display:flex; gap:8px; align-items:center; padding:16px 18px 12px}
+#workloadTrail .trailHead > div {flex:1; min-width:0}
+#workloadTrail h2 {font-size:21px; font-weight:680; letter-spacing:-.035em; margin:0; color:var(--text)}
+#workloadTrail h3 {font-size:15px; margin:18px 0 6px; color:var(--text)}
+#workloadTrail :is(small,p) {color:var(--secondary); font-size:13px}
+#workloadTrail p {margin:7px 0}
+#workloadTrail :is(button,select) {
+  color:var(--text); background-color:var(--panel); border:1px solid var(--edge);
+  min-height:34px; font-size:13px; padding-inline:10px; border-radius:8px;
+}
+#workloadTrail select {
+  -webkit-appearance:none; appearance:none;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+  background-position:calc(100% - 12px) center,calc(100% - 7px) center;
+  background-size:5px 5px; background-repeat:no-repeat;
+  display:block; max-width:100%; width:100%; padding-inline-end:27px; margin-top:4px}
+#workloadTrail :is(button:hover,button[aria-pressed=true]) {color:var(--action); border-color:var(--action); background:var(--picked)}
+#trailViews {display:flex; gap:6px; padding:0 18px 12px; border-bottom:1px solid var(--edge)}
+#trailViews button {flex:1; min-width:0}
+#trailBody {flex:1; min-height:0; padding:12px 18px 18px; overflow:auto; overscroll-behavior:contain; overflow-wrap:anywhere}
+html body #trailBody:focus-visible { outline-offset:-3px }
+#trailBody > div > :first-child {margin-top:0}
+#trailPicker {display:block; margin:12px 0; font-weight:600}
+#trailPath,#trailEpisodes ol {list-style:none; margin:14px 0; padding:0}
+#workloadTrail li {position:relative; padding:0 0 14px 26px}
+#workloadTrail li:last-child {padding-bottom:0}
+#workloadTrail li:before {content:""; position:absolute; width:9px; height:9px; top:5px; left:3px; border:2px solid var(--action); border-radius:50%}
+#workloadTrail li:not(:last-child):after {content:""; position:absolute; top:20px; bottom:-3px; left:9px; border-left:1px solid var(--action)}
+#workloadTrail li.guestLink:before {border-radius:2px; border-style:dashed; border-color:var(--trace)}
+#workloadTrail li.unresolved:before {border-color:var(--secondary); border-style:dashed}
+#workloadTrail li:has(+ :is(.unresolved,.guestLink)):after {border-color:var(--secondary); border-left-style:dashed}
+#trailBody li small {display:block; margin-top:2px}
+#trailBody .trailFacts {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr)); gap:1px; padding:1px;
+  background:var(--edge); border-radius:10px; overflow:hidden; margin:10px 0}
+#trailBody .trailFacts > div {background:var(--layer); padding:10px 12px; min-width:0}
+#trailBody .trailFacts b {display:block; font-size:16px; letter-spacing:-.02em}
+#trailMachines article {border-top:1px solid var(--edge); padding:10px 0}
+#trailMachines article p {margin:3px 0}
+@media(max-width:500px) {
+  #workloadTrail .trailHead {padding:10px 12px 8px; gap:5px}
+  #workloadTrail h2 {font-size:17px}
+  #workloadTrail small {font-size:12px}
+  #workloadTrail button {padding-inline:7px}
+  #trailViews {padding:0 12px 10px}
+  #trailBody {padding:12px}
+  #trailBody .trailFacts {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #trailBody .trailFacts > div {padding:8px}
+  #trailBody .trailFacts > div:last-child:nth-child(odd) {grid-column:1/-1}
+}

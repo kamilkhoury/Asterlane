@@ -1,0 +1,527 @@
+/* 11.1 • measurements use the same three semantic tones as the CPU trace. */
+#sheet83 {
+  --g: clamp(154px, 17cqw, 202px);
+}
+#sheet83 #sensors .sensor {
+  position: relative;
+}
+#sheet83 #sensors .sensor strong {
+  max-width: calc(var(--g) - 21px);
+  font-variant-numeric: tabular-nums;
+}
+#sheet83 #sensors .sensor:is(:nth-child(3), :last-child) strong {
+  font-size: clamp(15px, 1.64cqw, 22px) !important;
+}
+.rail111 {
+  position: absolute;
+  left: calc(var(--in) + var(--g) - 16px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 46px;
+  display: flex;
+  gap: 2px;
+  pointer-events: none;
+}
+.rail111 i {
+  flex: 1;
+  position: relative;
+  background: color-mix(in srgb, currentColor 17%, transparent);
+  mask: repeating-linear-gradient(to top, black 0 3.5px, transparent 3.5px 4.6px);
+}
+.rail111 i:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--p);
+  background: var(--c);
+  transition: height 0.16s ease-out;
+}
+.rail111.dual {
+  width: 12px;
+  left: calc(var(--in) + var(--g) - 19px);
+}
+.rail111.dual i + i {
+  opacity: 0.72;
+}
+#sheet83 .sensor .rail111 {
+  --ok101: #137365;
+  --warm101: #a26105;
+  --hot101: #be3436;
+  --link102: #346999;
+}
+/* Keep focus, level and power balance visually independent. */
+#sheet83 #sensors .sensor:has(.cause123) {
+  grid-template-rows: 16px 25px 14px;
+  --warn123: #914600;
+}
+#sheet83 #sensors .sensor:has(.cause123) strong {
+  font-size: clamp(17px, 2.35cqw, 23px) !important;
+  line-height: 24px;
+}
+#sheet83 #sensors .sensor:has(.cause123) .wave83 {
+  grid-row: 1/4;
+}
+#sheet83 #sensors .sensor:has(.cause123):not(:focus-visible) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+#sheet83 #sensors .sensor:has(.cause123):focus-visible {
+  outline: 2px dashed var(--plot) !important;
+  outline-offset: -4px !important;
+}
+#sheet83 #sensors .sensor[data-alert121='critical']:has(.cause123) {
+  --warn123: #b12c30;
+}
+#sheet83 #sensors .sensor:has(.cause123)[data-alert121='unknown'],
+body.stale #sheet83 #sensors .sensor:has(.cause123) {
+  --warn123: #526967;
+}
+#sheet83 #sensors .sensor .cause123 {
+  grid-area: 3/1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--warn123);
+  font: 650 11px/14px system-ui;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  max-width: calc(var(--g) - 20px);
+  letter-spacing: 0;
+}
+#sheet83 #sensors .cause123 svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  margin: 0;
+}
+#sheet83 #sensors .sensor[data-load123] {
+  --tone123: #187367;
+}
+#sheet83 #sensors .sensor[data-load123='warning'] {
+  --tone123: #ad6500;
+}
+#sheet83 #sensors .sensor[data-load123='critical'] {
+  --tone123: #c52e39;
+}
+#sheet83 #sensors .sensor[data-load123]::before {
+  content: '';
+  position: absolute;
+  inset: 12% auto 12% 4px;
+  width: 4px;
+  border-radius: 6px;
+  background: var(--tone123);
+  pointer-events: none;
+}
+#sheet83 #sensors .sensor[data-load123='warning']::before {
+  background: linear-gradient(var(--tone123) 47%, transparent 47% 53%, var(--tone123) 53%);
+}
+#sheet83 #sensors .sensor[data-load123='critical']::before {
+  background: linear-gradient(
+    var(--tone123) 29%,
+    transparent 29% 35%,
+    var(--tone123) 35% 65%,
+    transparent 65% 71%,
+    var(--tone123) 71%
+  );
+}
+#sheet83 #sensors .sensor[data-load123='productive'] {
+  --tone123: #225ca1;
+}
+#sheet83 #scales124 {
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+  color: var(--ink101, #e6f3f0);
+  background: var(--surface101, #162223);
+}
+#sheet83 #scales124 #route123,
+#sheet83 #scales124 label {
+  color: inherit;
+}
+#sheet83 #scales124 #base123 p {
+  color: #304f49;
+}
+@media (max-width: 510px) {
+  #score83 #rank83 #jobs83 .job83 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+    padding-block: 8px;
+  }
+}
+
+#route123 {
+  display: block;
+  margin: 12px 0 8px;
+  font-weight: 650;
+}
+#scales124 #pick124 {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  background: #fff;
+  color: #183634;
+  border: 1px solid #819c96;
+  margin: 6px 0 10px;
+}
+#base123 > div {
+  background: #fafdfb;
+  color: #203d39;
+  border-radius: 10px;
+  border: 1px solid #bdcec8;
+  padding: 14px;
+  font-size: 13px;
+}
+#base123 .spread {
+  color: var(--ink124);
+  flex-wrap: wrap;
+  text-transform: capitalize;
+}
+#base123 strong {
+  font-size: 21px;
+}
+#base123 .cells124 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+#base123 .cells124 div {
+  border-left: 2px solid #98b6ac;
+  padding-left: 8px;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+@container (max-width:445px) {
+  #base123 .cells124 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+#base123 .cells124 b {
+  display: block;
+  font-size: 14px;
+}
+#base123 .gauge124 {
+  height: 8px;
+  background: #d8e6e1;
+  position: relative;
+  margin: 10px 0 14px;
+  border-radius: 5px;
+}
+#base123 .gauge124 i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--ink124);
+}
+#base123 .gauge124 em {
+  position: absolute;
+  height: 14px;
+  width: 2px;
+  background: #162c2a;
+  top: -3px;
+  box-shadow: 0 0 0 1px #fff;
+}
+
+.foot111 {
+  padding: 6px var(--in) 12px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: inherit;
+}
+.foot111 summary {
+  cursor: pointer;
+  font-weight: 580;
+}
+#memory details {
+  margin: 0 14px 12px;
+  font-size: 12px;
+  grid-column: 1/-1;
+}
+#memory summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 8px 0;
+}
+#memory .cells111 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.cells111 > div {
+  background: var(--soft101, #263537);
+  padding: 8px;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.cells111 b {
+  display: block;
+  font-size: 14px;
+}
+#memory .pressureStrip111 {
+  display: flex;
+  gap: 2px;
+  height: 16px;
+  margin: 6px 0;
+}
+.pressureStrip111 i {
+  flex: 1;
+  align-self: end;
+  border-radius: 2px;
+}
+#timeline111 {
+  padding: 14px 16px;
+  border: 1px solid var(--rule102);
+  border-radius: 12px;
+  margin: 10px 0;
+  background: var(--tile102);
+  font-variant-numeric: tabular-nums;
+}
+#timeline111 .plot111 {
+  height: 94px;
+  position: relative;
+  display: flex;
+  gap: clamp(1px, 0.2vw, 4px);
+  align-items: stretch;
+  background: repeating-linear-gradient(
+    to top,
+    color-mix(in srgb, var(--note102) 22%, transparent) 0 1px,
+    transparent 1px 25%
+  );
+  margin: 12px 0 6px;
+  cursor: crosshair;
+}
+.plot111 > i {
+  flex: 1;
+  position: relative;
+  max-width: 24px;
+  min-width: 0;
+}
+.plot111 > i:first-child {
+  margin-left: auto;
+}
+.plot111 > i:after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--v);
+  background: linear-gradient(to top, color-mix(in srgb, var(--bar) 30%, transparent), var(--bar));
+  border-radius: 3px 3px 0 0;
+  box-shadow: inset 0 2px var(--bar);
+}
+.plot111 > i.on {
+  outline: 1px solid var(--name102);
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+#read111 {
+  font-size: 12px;
+  line-height: 1.65;
+  min-height: 3.3em;
+  overflow-wrap: anywhere;
+}
+#timeline111 small {
+  color: var(--note102);
+}
+#timeline111 button {
+  font-size: 12px;
+}
+.flow111 {
+  display: block;
+  width: 100%;
+}
+.flow111 {
+  position: relative;
+  height: 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--note102) 18%, transparent);
+  overflow: hidden;
+  margin: 10px 0;
+}
+.flow111 i {
+  display: block;
+  height: 100%;
+  background: var(--ok101);
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.alive111 i:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    110deg,
+    transparent 0 12px,
+    #ffffff50 12px 15px,
+    transparent 15px 22px
+  );
+  animation: glide111 1s linear 10;
+}
+@keyframes glide111 {
+  to {
+    background-position: 47px 0;
+  }
+}
+body.stale .moving87 i {
+  animation: none;
+}
+body.stale .alive111 i:after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .alive111 i:after,
+  .moving87 i {
+    animation: none !important;
+  }
+  .rail111 i:after {
+    transition: none;
+  }
+}
+#queueBody .meterInspect + .row { margin-top: 6px }
+.meterInspect {
+  --inspection-height: 32px;
+  display: block;
+  position: relative;
+  padding: calc((var(--inspection-height) - 10px) / 2) 0;
+  line-height: 1.4;
+}
+.meterInspect > .flow111 {
+  margin: 0;
+  height: 10px;
+  display: block;
+}
+.meterInspect > button {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: var(--inspection-height);
+  min-height: 0;
+  padding: 0;
+  background: transparent !important;
+  border: 0;
+  cursor: pointer;
+  box-shadow: none;
+}
+.meterInspect > button:focus-visible {
+  outline: 2px solid var(--ok101);
+  outline-offset: 1px;
+}
+.meterInspect > .meterHint {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  background: var(--surface101, var(--well));
+  border: 1px solid var(--ok101);
+  padding: 4px 9px;
+  border-radius: 6px;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 2;
+  font-size: 12px;
+}
+.meterInspect > button:is(:hover, :focus-visible) + .meterHint {
+  visibility: visible;
+}
+.meterInspect > small {
+  display: block;
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+}
+.meterInspect > button[aria-expanded='false'] ~ small {
+  display: none !important;
+}
+
+#coverage83 {
+  padding: 6px var(--in);
+  color: inherit;
+  font-size: 12px;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+}
+#coverage83 summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#coverage83 ul {
+  max-height: 9rem;
+  overflow-y: auto;
+  padding: 0;
+  list-style: none;
+  font-variant-numeric: tabular-nums;
+}
+#coverage83 li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  padding-block: 4px;
+}
+
+#memory .readouts112 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow-wrap: anywhere;
+  gap: 8px 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--dial102);
+  font-size: 12px;
+  text-align: center;
+  color: var(--note102);
+}
+#memory .readouts112 b {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+  color: var(--name102);
+}
+#memory .readouts112 span::before {
+  content: '';
+  display: inline-block;
+  vertical-align: 1px;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--dial102);
+}
+#memory .readouts112 div:nth-child(2) span::before {
+  background: var(--name102);
+  clip-path: polygon(0 0,100% 0,50% 100%);
+  border-radius: 0;
+}
+#memory .readouts112 div:last-child span::before {display: none}
+#memory .margin112 {
+  padding: 6px;
+  color: var(--note102);
+  background: var(--soft101);
+  border-radius: 6px;
+  font-size: 12px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#memory .margin112[data-shortfall=true] {color: var(--warm101)}
+#memory #memdata {container-type: inline-size}
+@container (max-width: 227px) {
+  #memory .readouts112 {grid-template-columns: 1fr}
+  #memory .readouts112 > div {display: flex; flex-wrap: wrap; justify-content: space-between}
+  #memory .readouts112 b {margin-top: 0}
+}
+
+/* Current capacity has its own rail. The sparkline remains compression history. */
+#miniBody [data-key="compressed"] .small {
+  background:linear-gradient(90deg,var(--memory114) var(--used114),transparent var(--used114)) left bottom/100% 2px no-repeat;
+  padding-bottom:3px;
+}
+#dial .tip114 {transform-origin:120px 91px;transform-box:view-box}
+@media (prefers-reduced-motion:no-preference) {
+  #dial.follow114:is([data-state="normal"],[data-state="watch"]) .arc114 {
+    transition:stroke 160ms ease-out,stroke-dasharray 160ms ease-out;
+  }
+  #dial.follow114:is([data-state="normal"],[data-state="watch"]) .tip114 {
+    transition:fill 160ms ease-out,transform 160ms ease-out;
+  }
+}

@@ -1,0 +1,90 @@
+"""Associate kernel TCP samples with recently mounted SMB endpoints on this Mac."""
+import ipaddress
+import json
+from pathlib import PurePosixPath
+import subprocess
+import sys
+import threading
+import time
+
+
+def sessions(raw):
+    """Retain only direct volume names. A session can serve multiple mounts."""
+    if len(raw) > 1024 * 1024:
+        return {}
+    mounts = json.loads(raw)
+    if not isinstance(mounts, dict) or len(mounts) > 256:
+        return {}
+    matches = {}
+    for path, info in mounts.items():
+        mount = PurePosixPath(path)
+        if mount.parent != PurePosixPath('/Volumes') or str(mount) != path:
+            continue
+        name = mount.name
+        if not name.isprintable() or len(name) > 96 or name in {'.', '..'}:
+            continue
+        channels = info.get('multi_channel_status') if isinstance(info, dict) else None
+        if not isinstance(channels, dict):
+            continue
+        for channel in channels.values():
+            if not isinstance(channel, dict) or channel.get('state') != 'session active':
+                continue
+            if str(channel.get('port')) != '445':
+                continue
+            try:
+                ip = ipaddress.ip_address(str(channel.get('server_inet')))
+            except ValueError:
+                continue
+            # nettop drops scope IDs. Do not merge link-local peers across adapters.
+            if ip.is_link_local or ip.is_unspecified or ip.is_multicast or ip.is_loopback:
+                continue
+            matches.setdefault(str(ip), set()).add(name)
+    return {host: sorted(names) for host, names in matches.items()}
+
+
+def collect():
+    raw = subprocess.check_output(
+        ['/usr/bin/smbutil', 'multichannel', '-a', '-x', '-f', 'json'],
+        stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2,
+    )
+    return sessions(raw)
+
+
+def candidate(pid, detail):
+    return (pid == 0 and detail and detail.get('protocol') == 'TCP'
+            and detail.get('remotePort') == 445)
+
+
+class MountCache:
+    """One producer per traffic loop. Never delay the next sample on a sleeping NAS."""
+    def __init__(self):
+        self.request = None
+        self.next_check = 0
+        self.result = (0, {})
+
+    def _refresh(self):
+        try:
+            data = collect()
+        except (OSError, subprocess.SubprocessError, ValueError, RecursionError):
+            data = {}
+        self.result = (time.monotonic(), data)
+
+    def match(self, observations):
+        if sys.platform != 'darwin':
+            return {}
+        peers = {row[4] for row, detail in observations if candidate(row[0], detail)}
+        if not peers:
+            return {}
+        now = time.monotonic()
+        if now >= self.next_check and not (self.request and self.request.is_alive()):
+            self.next_check = now + 15
+            self.request = threading.Thread(target=self._refresh, daemon=True)
+            try:
+                self.request.start()
+            except RuntimeError:
+                self.result = (0, {})
+        at, mounts = self.result
+        if not 0 <= now - at < 20:
+            return {}
+        return {ip: dict(names=mounts[ip][:8], count=len(mounts[ip]), age=int(now-at))
+                for ip in peers if ip in mounts}

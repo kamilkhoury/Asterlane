@@ -1,0 +1,4 @@
+[
+  {"id":"lab-01","site":"Example DC","rack":"A12","vlan":"110","kind":"Server","name":"Example compute node","status":"Inventory only","observed":"2026-01-01T00:00:00Z","source":"Example CMDB"},
+  {"id":"print-01","site":"Example office","name":"Example printer","kind":"Printer","source":"Example print server"}
+]

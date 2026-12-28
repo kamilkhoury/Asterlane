@@ -1,5 +1,9 @@
 # Architecture
 
+The Mac desktop uses a bundled worker, native command bridge and local WebKit interface. See [desktop structure](../mac/README.md#source-layout) and [delivery](delivery.md). The following specification covers the browser companion.
+
+# Architecture
+
 ## Data flow
 
 A single collector reads operating system counters. The monitor derives percentages, maintains a rolling history and evaluates advisory conditions. HTTP clients read the latest complete snapshot. Opening another tab does not schedule more device reads. The browser renders same-origin assets with no runtime package downloads.

@@ -1,0 +1,55 @@
+/* Reserve real track space even when macOS normally overlays a scrolling row. */
+#head #nav {
+  overflow-y: scroll;
+  scrollbar-width: auto;
+  container-type: inline-size;
+}
+#head #nav::-webkit-scrollbar { width: 10px }
+#head #nav::-webkit-scrollbar-thumb {
+  background: var(--secondary);
+  border: 2px solid var(--panel);
+  border-radius: 6px;
+}
+#head #nav::-webkit-scrollbar-thumb:hover { background: var(--action) }
+
+/* The 12px resize grip straddles the rail boundary. Leave its inner half free. */
+@media (min-width: 1021px) {
+  #head #nav { padding-inline: 4px 3px; border-inline-end: 6px solid transparent }
+  #head #nav button[id^="nav"] { padding-inline: 5px 2px; gap: 6px }
+  #head #nav #jump { padding-inline: 4px; gap: 6px }
+  #head #nav button[id^="nav"] .count84 { padding-inline: 3px }
+  @container (max-width: 142px) {
+    #head #nav button[id^="nav"] span { font-size: 13px }
+  }
+}
+#head #nav button[id^="nav"] span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#head #nav button[id^="nav"] .count84 { flex: none }
+#head #nav button:focus-visible .count84 { outline: none }
+#head #nav button:focus-visible { outline-offset: -2px }
+
+/* Stack the count
+   below its icon so even a critical 99+ fits the same target. */
+@media (max-width: 1020px) {
+  #head #nav { padding-inline: 1px }
+  #head #nav::-webkit-scrollbar { width: 8px }
+  html body #head #nav button:not(#jump) {
+    flex-direction: column;
+    min-height: 42px;
+    padding: 2px 0;
+    gap: 2px;
+  }
+  #head #nav button[id^="nav"] .count84 {
+    position: static;
+    margin: 0;
+    padding: 0 1px;
+    min-width: 16px;
+    font-size: 10px;
+    line-height: 13px;
+    box-shadow: none;
+  }
+}

@@ -1,0 +1,14 @@
+<section id="radio">
+<div class="spread"><h1>Radio</h1><div class="row"><button id="scanRF" onclick="send('radio10')">Scan Bluetooth LE · 12 s</button><button id="fileRF" onclick="send('csv10')">Follow receiver CSV</button></div></div>
+<div class="field10"><div class="cap10"><b>Signal sources</b><span class="sub10">Receive only · No network membership required</span></div><div id="sourcesRF"></div></div>
+<div class="card"><div class="spread"><h2>External spectrum</h2><div class="row"><select id="rangeRF" aria-label="Frequency window" onchange="followRF()"></select><button id="clearRF" onclick="send('closeRF')">Detach</button></div></div>
+<p id="infoRF"></p>
+<div id="plotRF" hidden>
+<div class="spread"><button id="followRF" onclick="followRF()" aria-pressed="true">Follow peak</button>
+<label><input type="checkbox" id="lockRF" onchange="paintRF()"> Lock dB scale</label></div>
+<div class="spectrum109"><canvas id="waterRF" height="244" width="1200" aria-label="Signal waterfall, oldest samples at the top"></canvas><i id="cursorRF" hidden aria-hidden="true"></i></div>
+<div class="spread"><small id="lowRF"></small><small id="scaleRF"></small><small id="highRF"></small></div>
+<label>Frequency<input id="binRF" type="range" min="0" aria-label="Inspect frequency bin" style="width:100%" oninput="readRF()"></label><label>Sweep<input id="timeRF" type="range" min="0" aria-label="Inspect sweep time" oninput="readRF()"></label><p id="readoutRF"></p></div>
+<details><summary onclick="event.stopPropagation()">Reading the spectrum</summary><p>Choose a receiver's rtl_power CSV file to follow its latest sweeps. The receiver runs separately. Brighter cells indicate stronger reported levels within this window. Each cell retains the strongest bin within its interval. No calibration is assumed. A frequency alone cannot identify a transmitter or establish its location.</p></details></div>
+<div class="card"><h2>Bluetooth advertisements</h2><div id="btRF"></div></div>
+</section>

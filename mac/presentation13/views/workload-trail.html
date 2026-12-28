@@ -1,0 +1,23 @@
+<dialog id="workloadTrail" aria-labelledby="trailTitle">
+  <div class="trailHead">
+    <div><h2 id="trailTitle">Workload trail</h2><small id="trailTime" role="status"></small></div>
+    <button id="trailLatest">Refresh</button>
+    <button id="trailClose" autofocus>Close</button>
+  </div>
+  <div id="trailViews" role="group" aria-label="Inspect snapshot">
+    <button aria-controls="trailSources" aria-pressed="true">Sources</button>
+    <button aria-controls="trailCapacity" aria-pressed="false">Capacity</button>
+    <button aria-controls="trailEpisodes" aria-pressed="false">Incidents</button>
+  </div>
+  <div id="trailBody" tabindex="0" role="region" aria-label="Workload details">
+    <div id="trailSources">
+      <div id="trailRollup"></div>
+      <label id="trailPicker">SSH worker<select id="trailWorker"></select></label>
+      <ol id="trailPath" aria-label="Observed path"></ol>
+      <button id="trailPeers">Inspect SSH peers ↗</button>
+      <div id="trailMachines"></div>
+    </div>
+    <div id="trailCapacity" hidden></div>
+    <div id="trailEpisodes" hidden></div>
+  </div>
+</dialog>

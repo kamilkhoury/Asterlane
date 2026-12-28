@@ -1,0 +1,24 @@
+<section id="iot">
+<div class="spread"><h1>Sensors &amp; IoT</h1><div class="row"><button id="enroll10" onclick="send('import10')">Pair controller</button><button id="map96"  onclick="network96()">Network map ↗</button><button id="pair96" onclick="s.devices96?.host ? send('forget96') : send('connect96')">Connect hub</button></div></div>
+<div id="fieldMap10" class="field10"></div>
+<div id="deviceNotes10"><details id="incidents10"><summary onclick="event.stopPropagation()" id="alarmLabel10">Sensor alarms</summary><div id="alarms10"></div></details><details id="discovery10"><summary onclick="event.stopPropagation()">Discovery &amp; interfaces</summary><button id="ble10" onclick="send('radio10')">Scan Bluetooth LE · 12 s</button><div id="ports10"></div></details><details><summary onclick="event.stopPropagation()">Device activity</summary><div id="events10"></div></details><div id="compare10"></div><div id="history10"></div></div>
+<div id="room96">
+<aside id="sources96">
+<div class="eyebrow96">Sources</div><div id="zones96"></div>
+<div class="eyebrow96">Nearby services</div><div id="ads96"></div>
+</aside>
+<div id="desk96">
+<div class="spread"><div><h2 id="zone96">All sources</h2><small id="count96"></small></div>
+<input id="filter95" type="search" placeholder="Find sensor or device" aria-label="Find sensor or device" oninput="page96=0;sensors95()"></div>
+<div class="spread" id="scope96"><div id="tabs96"><button onclick="scope96(0)">All</button><button onclick="scope96(1)">Needs attention</button><button onclick="scope96(2)">Controls</button></div><small id="when96"></small></div>
+<div id="iot95"></div>
+<div class="spread" id="pages96"><button onclick="page96--;sensors95()">← Previous</button><small id="position96"></small><button onclick="page96++;sensors95()">Next →</button></div>
+</div></div>
+<div class="spread" id="foot96"><span id="status96" role="status"></span><button onclick="$('help96').open=!$('help96').open">Connection guide</button></div>
+<details id="help96"><summary onclick="event.stopPropagation()">How access works</summary>
+<p>Nearby services announce their presence on the local network. A name alone cannot identify an owner or grant access. Choose Pair controller for a trusted Asterlane Node or local profile. Inspect its type and address in the native dialog. A serial port can reset a board when opened. Matter and Zigbee devices require supported coordinators or bridges.</p>
+<p>Connect a trusted Home Assistant server by entering its local HTTPS address and a dedicated token in the Mac dialog. The address must resolve to a private IP and present a valid certificate. Access lasts until you disconnect or quit. Disconnecting clears the local credential. Revoke it in the hub if no longer needed.</p>
+<p>The sample time shows when Asterlane checked the hub. A device can report an older state. Only eligible lights offer on/off commands. Check the entity ID and destination before confirming. Hub confirmation reports software state, not a physical measurement.</p>
+<p>For a read-only integration, export iot95.json to Asterlane’s application support directory. The README includes the schema.</p></details>
+</section>
+

@@ -1,0 +1,138 @@
+.field10 {
+  background: #e5efec;
+  color: #192b2a;
+  border: 1px solid #acbfbb;
+  border-radius: 12px;
+  margin: 15px 0;
+  padding: 18px;
+  min-width: 0;
+}
+.field10 .sub10,
+.field10 button span,
+.field10 label {
+  display: block;
+  font: 500 12px/1.45 var(--face84);
+  color: #354644;
+  overflow-wrap: anywhere;
+}
+.field10 .cap10 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.field10 .cap10 b {
+  font: 650 20px var(--face84);
+  letter-spacing: -0.035em;
+}
+.field10 button {
+  background: transparent;
+  border: 1px solid #acbfbb;
+  color: #213e3b;
+  font: 600 14px var(--face84);
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: 9px 11px;
+}
+.field10 button:hover,
+.field10 button[aria-pressed='true'] {
+  border-color: #187369;
+  box-shadow: inset 0 -2px #187369;
+  background: #fff;
+}
+.field10 .tree10 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px minmax(0, 1fr) 34px minmax(0, 1.42fr);
+  align-items: center;
+  gap: 0;
+  padding: 14px 0;
+  border-top: 1px solid #acbfbb;
+}
+.field10 .branch10 {
+  display: grid;
+  gap: 5px;
+  max-height: 210px;
+  overflow: auto;
+}
+.field10 .wire10 {
+  display: block;
+  height: 1px;
+  background: #187369;
+}
+.field10 .wire10.report10 {
+  height: 0;
+  border-top: 1px dashed #3b60a1;
+  background: none;
+}
+.field10 .lane10 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+.field10 .lane10 button {
+  font-size: 12px;
+}
+.field10 .measure10 {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.field10 .measure10 b {
+  font: 600 13px var(--digits84);
+  color: #116b65;
+}
+.field10 .measure10 span {
+  flex-basis: 100%;
+}
+.field10 .empty10 {
+  padding: 12px 0;
+  border-top: 1px solid #acbfbb;
+  font: 550 14px var(--face84);
+}
+#deviceNotes10 {
+  margin: 12px 0;
+}
+#deviceNotes10 summary {
+  cursor: pointer;
+}
+#deviceNotes10 .scroll {
+  max-height: 230px;
+  overflow: auto;
+}
+#history10:empty {
+  display: none;
+}
+#history10 {
+  margin-top: 12px;
+}
+#iot .item96 button {
+  max-width: 100%;
+  white-space: normal;
+}
+#iot .item96 .late96 {
+  color: #ffda8b;
+}
+#iot #pair96 {
+  font-size: 12px;
+}
+@media (max-width: 850px) {
+  .field10 .tree10 {
+    grid-template-columns: 1fr;
+  }
+  .field10 .wire10,
+  .field10 .wire10.report10 {
+    height: 14px;
+    width: 1px;
+    margin-left: 18px;
+    border-top: 0;
+    border-left: 1px solid #187369;
+  }
+  .field10 .wire10.report10 {
+    border-left: 1px dashed #3b60a1;
+  }
+}

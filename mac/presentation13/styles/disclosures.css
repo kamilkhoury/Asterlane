@@ -1,0 +1,49 @@
+/* Leave the entire native summary clickable. Align the mark to the first line
+   even when the title wraps or is replaced with a fresh reading. */
+details > summary {
+  --fold: polygon(34% 8%, 78% 50%, 34% 92%, 22% 80%, 53% 50%, 22% 20%);
+  list-style: none;
+  cursor: pointer;
+}
+details > summary::-webkit-details-marker { display: none }
+details > summary::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  clip-path: var(--fold);
+  pointer-events: none;
+  transform: rotate(0deg);
+}
+details[open] > summary::before { transform: rotate(90deg) }
+details > summary:dir(rtl)::before { transform: rotate(180deg) }
+details[open] > summary:dir(rtl)::before { transform: rotate(90deg) }
+
+html body details > summary:not(#items14 summary) {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding-block: 6px;
+  padding-inline: 30px 12px;
+  line-height: max(20px, 1.45em);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+details > summary:not(#items14 summary)::before {
+  position: absolute;
+  inset-inline-start: 9px;
+  top: .5lh;
+}
+html body details > summary:not(#items14 summary):is(:hover,:focus-visible) {
+  background-color: color-mix(in srgb, var(--action) 7%, transparent);
+}
+html body details > summary:focus-visible { outline-offset: -3px }
+
+/* Align with the border of padded overview cards, keeping their body inset. */
+#overview :is(#scales124,#coverage83) > summary { margin-inline: calc(-1 * var(--in)) }
+#overview :is(#loop70,#fab80) > summary { margin-inline: -12px }
+#overview #ops60 > summary { margin-inline: -13px; row-gap: 3px }
+#ops60 > summary :is(strong,span) { line-height: inherit }
+@media (prefers-reduced-motion: no-preference) {
+  details > summary::before { transition: transform 120ms ease-out }
+}

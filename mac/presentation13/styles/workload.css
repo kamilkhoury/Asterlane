@@ -1,0 +1,57 @@
+/* Decision summaries use the same measure grid for job, power and priority scopes. */
+.work109 {
+  min-width: 0;
+  padding: var(--pad);
+  margin-block: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.work109 > p { margin: 8px 0 0; color:var(--secondary); font-size:14px }
+.work109 p b, .work109 strong { color:var(--text) }
+.workCells109 {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));
+  gap:8px;
+}
+.work109 .spread + .workCells109 {margin-top:14px}
+.workCells109 > div {display:grid;align-content:start;gap:4px;padding:12px;border-radius:8px;background:var(--layer)}
+.workCells109 strong {font-size:clamp(18px,2vw,25px);letter-spacing:-.03em;line-height:1.2}
+.work109 small,.work109 span,#jobs .coverage109 {font-size:13px;color:var(--secondary);line-height:1.45}
+.workCells109 small {font-weight:620}
+.balanceMeter109 {display:grid;gap:4px;margin-block:12px}
+.balanceMeter109 span {display:block;height:7px;background:var(--layer);border-radius:4px;overflow:hidden}
+.balanceMeter109 i {display:block;height:100%;background:var(--action);border-radius:4px}
+.balanceMeter109 span + span i {background:var(--trace)}
+.powerTrace109 {display:block;width:100%;height:clamp(126px,15vh,182px);background:var(--layer);border-radius:8px;margin-block:10px}
+#path109 {display:grid;gap:4px;padding-block:12px;background:var(--layer)}
+#path109 strong {font-size:17px}
+#family109 {padding-block:8px}
+#familyList109 {min-width:0;max-width:100%}
+#jobs .coverage109 {display:block;font-size:12px}
+#jobs #list button.act46 {min-height:32px}
+#jobs #list tr:focus-within > td {background-color:var(--picked)}
+#jobs #list tr:not(:hover,:focus-within,.chosen) button.act46[tabindex="-1"] {visibility:hidden}
+#jobs #list .chosen {box-shadow:inset 3px 0 var(--action)}
+#jobs #list :focus-visible {outline-offset:-3px}
+#priorities #ranked > div[data-pid] {padding:12px;margin-block:8px;background:var(--layer);border-radius:8px}
+#priorities #changes:empty {display:none}
+@media(pointer:coarse) {
+  #jobs #list tr:not(:hover,:focus-within,.chosen) button.act46[tabindex="-1"] {visibility:visible}
+}
+@media(max-width:740px) {
+  .work109 {padding:12px}
+  .workCells109 {grid-template-columns:repeat(auto-fit,minmax(min(122px,100%),1fr))}
+  .workCells109 > div {padding:10px}
+}
+.prioritySummary {
+  margin-block:12px;
+  padding-inline-start:12px;
+  border-inline-start:3px solid var(--action);
+}
+.prioritySummary > strong {font-size:15px;line-height:1.4}
+.prioritySummary > div {display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+.prioritySummary b {color:var(--text);font-variant-numeric:tabular-nums}
+#observedPriority td:last-child {white-space:normal;min-width:14em;overflow-wrap:anywhere}

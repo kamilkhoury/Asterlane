@@ -1,30 +1,33 @@
-# Asterlane
+# Asterlane 1.0.0rc4 · build 129
 
-**Your Mac slowed down. What changed?** Asterlane brings the clues you’d usually piece together from Activity Monitor, Terminal and menu bar widgets into one timeline. See when activity spiked, which jobs are busy now and whether a transfer is still moving.
+**Your Mac slowed down. What changed?** Asterlane puts CPU, GPU, memory, disk, battery and network activity on one timeline. Follow a busy process without switching between Activity Monitor, Terminal and menu bar widgets. Check whether a slow transfer is receiving data, writing files or verifying what arrived.
 
-[First run](#first-run) · [Browser guide (PDF)](docs/Asterlane-Field-Guide.pdf) · [Clients and permissions](docs/delivery.md)
+[First run](#first-run) · [Mac guide](mac/README.md) · [Clients and permissions](docs/delivery.md)
 
-[![Asterlane for Mac showing 15 minutes of CPU, GPU, memory, disk, battery and network activity beside four running jobs.](docs/images/mac-129-overview.png)](docs/images/mac-129-overview.png)
+[![Asterlane for Mac showing 15 minutes of CPU, GPU, memory, disk, battery and network activity beside four running jobs.](docs/images/desktop.png)](docs/images/desktop.png)
 
-*Unified Mac preview · 1.0.0rc4 · build 129. The screenshots were captured in the app with sample workloads and readings. The [source available here](#first-run) is 1.0.0rc2, build 127. Its interface differs from this preview.*
+*Asterlane 1.0.0rc4 · build 129. The screenshots show the Mac app built from this source, with sample workloads and measurements.*
 
-[Open the compact widget screenshot](docs/images/mac-129-compact.png)
-
-## Public source preview · 1.0.0rc2 · build 127
-
-Asterlane is a local resource monitor with separate command-line tools for managed work. Inspect live measurements in a browser, trace busy jobs to their parents and follow activity across local interfaces. The dashboard cannot issue operating system commands.
+[View the compact Mac widget](docs/images/compact.png)
 
 ## First run
 
-Use Python 3.10 or later. On macOS or Linux, start in the project directory.
+For the full interface, [build and test the Mac desktop](docs/release.md#build-the-mac-desktop) from a clean checkout. The project publishes source only. Review [installation and upgrade safety](docs/delivery.md) before a normal launch.
+
+### Browser companion and command-line tools
+
+Use Python 3.10 or later. Start in a separate working copy if you also plan to build the Mac desktop. Installing with pip and creating a virtual environment add files that the desktop’s clean source check will reject. On macOS or Linux, copy the companion sources into a temporary directory first. The following examples use that directory.
 
 ```sh
+companion="$(mktemp -d)" || exit 1
+cp -R asterlane pyproject.toml README.md LICENSE "$companion/" || exit 1
+cd "$companion" || exit 1
 python3 -m venv .venv
 .venv/bin/python -m pip install .
 .venv/bin/asterlane
 ```
 
-On Windows, the basic monitor can be launched from PowerShell.
+On Windows, run these commands in a separate working copy from PowerShell.
 
 ```powershell
 py -3 -m venv .venv
@@ -32,7 +35,7 @@ py -3 -m venv .venv
 .\.venv\Scripts\asterlane.exe
 ```
 
-Installation requires a package index or a local wheel directory. The default monitor reads aggregate counters and does not need internet access. It opens a private browser session. Press Ctrl+C in the terminal to stop it. For a manual launch link, use `--no-browser` in an interactive terminal. Keep this link private. Reloading a tab after the link is cleared requires the original link or a new session.
+Installation requires a package index or a local wheel directory. The default monitor reads aggregate counters and does not need internet access. It opens the local dashboard in your default browser. Press Ctrl+C in the terminal to stop it. For a manual launch link, use `--no-browser` in an interactive terminal. Keep this link private. Reloading a tab after the link is cleared requires the original link or a new session.
 
 ## Navigation and scope
 
@@ -40,7 +43,7 @@ Choose a view in the sidebar or use the view selector in narrow windows. Overvie
 
 Start with aggregate readings. Check the host update time and compare a second sample before enabling individual providers. A working host feed says nothing about access to another source. Follow the setup message in its view to opt in. To revoke a provider, stop the monitor and omit its option on the next launch. Review any separately launched worker in its own terminal.
 
-The Apple Silicon standalone build starts its own aggregate monitor. Quit the app to stop it. Closing the window leaves the menu bar active. A separate developer build can accept the monitor options below through a private launcher. See [desktop setup](native/README.md).
+To use the full Mac interface, follow the [desktop guide](mac/README.md). No browser session link is passed to the native application.
 
 ## Follow a measurement
 
@@ -137,7 +140,7 @@ On supported Macs, `--graphics` adds the current maximum load across reporting G
 
 ### Mac desktop
 
-See [desktop setup](native/README.md) in the source distribution for the optional launcher-based Swift client. Build it from reviewed source. Start it with `python -m asterlane.desktop "$APP"` using the full path to the app bundle. The matching monitor runs with the window. The client supports display pinning, compact mode, a menu bar item and opt-in notifications.
+A matching Mac bundle can run its hidden check through `python -m asterlane.desktop "$APP" --self-test`. The launcher validates its identity and signature. It does not forward browser provider flags.
 
 ### Automatic admission and recovery
 
