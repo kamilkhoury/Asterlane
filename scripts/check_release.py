@@ -17,7 +17,7 @@ MEDIA = {
     "native/Asterlane.icns": b"icns",
     "docs/Asterlane-Field-Guide.pdf": b"%PDF-",
     **{f"docs/images/{name}.png": b"\x89PNG\r\n\x1a\n"
-       for name in ("traffic", "changed", "continuity")},
+       for name in ("traffic", "changed", "continuity", "mac-129-overview", "mac-129-compact")},
 }
 # A secondary check for accidental exports. Independently review inventory changes.
 SENSITIVE = re.compile(

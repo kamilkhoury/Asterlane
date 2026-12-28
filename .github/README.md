@@ -1,40 +1,33 @@
 # Asterlane
 
-**What changed when your computer slowed down?** Asterlane is a local system monitor for people who run demanding jobs. Compare CPU, memory, disk and network activity on one timeline before you interrupt a task.
+**Your Mac slowed down. What changed?** Asterlane brings the clues you’d usually piece together from Activity Monitor, Terminal and menu bar widgets into one timeline. See when activity spiked, which jobs are busy now and whether a transfer is still moving.
 
-[Get started](#get-started) · [Guide (PDF)](../docs/Asterlane-Field-Guide.pdf) · [Clients](../docs/delivery.md)
+[Get started](#get-started) · [Browser guide (PDF)](../docs/Asterlane-Field-Guide.pdf) · [Clients and permissions](../docs/delivery.md)
 
-[![Asterlane Overview with Network selected. Two bursts of incoming traffic line up with an increase in disk writes.](../docs/images/traffic.png)](../docs/images/traffic.png)
+[![Asterlane for Mac showing 15 minutes of CPU, GPU, memory, disk, battery and network activity beside four running jobs.](../docs/images/mac-129-overview.png)](../docs/images/mac-129-overview.png)
 
-*All screenshots show the Asterlane interface with fictional data.*
+*Unified Mac preview · 1.0.0rc4 · build 129. Both screenshots were captured in the app with sample workloads and readings. The [source available here](#get-started) is 1.0.0rc2, build 127. Its interface differs from this preview.*
 
-## Should you wait, investigate or start the next job?
+## Before you restart a job
 
-Imagine a large file copy has slowed to a crawl. In the example above, the computer is still receiving **28 MB/s** and sending **1.5 MB/s**. Disk writes rise with incoming traffic. That’s a reason to check the copy before restarting it. Other apps and local transfers count toward those totals too.
+In the example above, the CPU, GPU and disk peak together several times. Memory rises slowly. **Render** leads the current workload list at 85% of one core, while the whole CPU is at 26%. Those numbers answer different questions. Inspect the job before assuming it caused an earlier spike.
+
+<details>
+<summary><strong>See the compact Mac widget in dark mode</strong></summary>
+
+Keep an eye on memory pressure, GPU load, CPU and battery flow without covering your work. Switch to **Work**, **Traffic** or **Power** for a closer look.
+
+[![Compact Asterlane widget showing normal memory pressure, 7% GPU use and a battery gaining 12 watts.](../docs/images/mac-129-compact.png)](../docs/images/mac-129-compact.png)
+
+</details>
+
+## What you can check in the public preview
 
 | Your question | Where to look | What to check |
 |---|---|---|
 | Is the copy finished? | **Queue** and **Downloads** | Check the managed worker’s phase and the file’s last verification result. A file can stop growing while verification continues. |
 | Which job is busy now? | **Processes** and **System map** | With process details enabled, rank jobs by CPU or memory and follow the busiest job to its parent. A current process list can’t prove what caused an earlier spike. |
 | Will the next job fit? | **Continuity** and **Storage** | Enter the job size and the amount you want to keep free. See the estimated balance before allocating memory or copying files. |
-
-<details>
-<summary>See how to spot a file that changed after verification</summary>
-
-Both files are idle. **Downloads** flags a change in the text file while the CSV still matches its baseline. Compare the changed file with a trusted checksum before using it. The alert alone can’t tell you who edited it.
-
-[![Downloads showing a digest mismatch for review-notes.txt and a matching baseline for observations.csv.](../docs/images/changed.png)](../docs/images/changed.png)
-
-</details>
-
-<details>
-<summary>See why a 32 GiB job would exceed the memory budget</summary>
-
-The computer has 25.60 GiB available. Set aside 8 GiB and the job has 17.60 GiB to work with. **Continuity** shows a 14.40 GiB shortfall. Reducing the request to 16 GiB would leave 1.60 GiB beyond the reserve.
-
-[![Continuity showing a 32 GiB request, an 8 GiB reserve and a 14.40 GiB shortfall.](../docs/images/continuity.png)](../docs/images/continuity.png)
-
-</details>
 
 ## Get started
 

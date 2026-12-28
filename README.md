@@ -1,6 +1,16 @@
-# Asterlane 1.0.0rc2
+# Asterlane
 
-**Source preview · build 127.** See [delivery and permissions](docs/delivery.md) before selecting a client. The release checklist is [here](docs/release.md).
+**Your Mac slowed down. What changed?** Asterlane brings the clues you’d usually piece together from Activity Monitor, Terminal and menu bar widgets into one timeline. See when activity spiked, which jobs are busy now and whether a transfer is still moving.
+
+[First run](#first-run) · [Browser guide (PDF)](docs/Asterlane-Field-Guide.pdf) · [Clients and permissions](docs/delivery.md)
+
+[![Asterlane for Mac showing 15 minutes of CPU, GPU, memory, disk, battery and network activity beside four running jobs.](docs/images/mac-129-overview.png)](docs/images/mac-129-overview.png)
+
+*Unified Mac preview · 1.0.0rc4 · build 129. The screenshots were captured in the app with sample workloads and readings. The [source available here](#first-run) is 1.0.0rc2, build 127. Its interface differs from this preview.*
+
+[Open the compact widget screenshot](docs/images/mac-129-compact.png)
+
+## Public source preview · 1.0.0rc2 · build 127
 
 Asterlane is a local resource monitor with separate command-line tools for managed work. Inspect live measurements in a browser, trace busy jobs to their parents and follow activity across local interfaces. The dashboard cannot issue operating system commands.
 
