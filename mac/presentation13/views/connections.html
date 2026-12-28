@@ -16,6 +16,19 @@
     </div>
   </div>
   <div class="capture134" role="group" aria-label="Sampled network evidence" hidden></div>
+  <div role="group" id="monitor135" aria-label="Interface monitoring" hidden>
+    <div class="local135">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9a7 7 0 0 1 12-3l2 3M19 4v5h-5M19 15a7 7 0 0 1-12 3l-2-3M5 20v-5h5"/></svg>
+      <div><strong>Within this Mac</strong><small id="localValue135"></small></div>
+      <button type="button" id="localToggle135" aria-describedby="localValue135">Inspect for 30 s</button>
+    </div>
+    <div id="localNotice135" role="status"></div>
+    <details><summary>Interface details</summary>
+      <div id="interfaces135"></div>
+      <p id="cost135"></p>
+      <p>Link counters cover en interfaces. Socket changes exclude loopback and can include tunnels. Loopback shows bytes received on lo0, once per interval. Direct client events can overlap samples. Do not add these readings.</p>
+    </details>
+  </div>
   <small id="scope133"></small>
   <small id="capacity131"></small>
   <small id="receipts131"></small>

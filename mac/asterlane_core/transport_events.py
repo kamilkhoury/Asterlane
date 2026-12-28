@@ -14,6 +14,7 @@ import time
 
 from .connection_history import _permission, event
 from .transfer_origin import classify_name
+from .transport_delivery import DIRECT_SOURCES
 
 LIMIT = 256
 _lock = threading.Lock()
@@ -119,9 +120,10 @@ class _Flow:
         self.session = _session
         self.accepted = accepted
         self.response = False
+        self.released = False
         self.fields = None
         try:
-            if source not in ("Managed HTTPS", "Local inference") or not _allowed():
+            if source not in DIRECT_SOURCES or not _allowed():
                 return
             from .macos import usage
             token = usage(os.getpid())
@@ -181,9 +183,11 @@ class _Response(http.client.HTTPResponse):
         flow.response = True
 
     def _close_conn(self):
-        # http.client can relinquish the socket as soon as headers arrive.
-        # Its response file still owns the descriptor until the final read.
-        self._flow.finish(self._owner)
+        # A persistent client keeps the socket after a response ends. For a
+        # detached response the last readable descriptor belongs to this file.
+        self._flow.response = False
+        if self._flow.released:
+            self._flow.finish(self._owner)
         super()._close_conn()
 
 
@@ -214,8 +218,10 @@ class _Observed:
         self.response_class = partial(_Response, flow=flow)
 
     def close(self):
-        if self._flow and not self._flow.response:
-            self._flow.finish(self.sock)
+        if self._flow:
+            self._flow.released = True
+            if not self._flow.response:
+                self._flow.finish(self.sock)
         super().close()
 
 
@@ -231,6 +237,23 @@ class LocalConnection(_Observed, http.client.HTTPConnection):
         self.sock = sock
         flow.opened(sock)
         self.response_class = partial(_Response, flow=flow)
+
+
+class DeviceConnection(_Observed, http.client.HTTPSConnection):
+    source = "Paired device"
+
+
+class HubConnection(_Observed, http.client.HTTPSConnection):
+    source = "Home Assistant"
+
+    def __init__(self, host, port, *, address, context, timeout):
+        super().__init__(host, port, context=context, timeout=timeout)
+
+        def checked_address(_destination, *args, **kwargs):
+            # Dial only the validated LAN address. Keep host for TLS and HTTP.
+            return socket.create_connection((address, port), *args, **kwargs)
+
+        self._create_connection = checked_address
 
 
 class ManagedConnection(_Observed, http.client.HTTPSConnection):

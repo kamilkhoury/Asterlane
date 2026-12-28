@@ -260,7 +260,7 @@ extension Asterlane {
       }
     case "connections131":
       guard v.utf8.count <= 1024,
-            v == "close" || (win.isVisible && !win.isMiniaturized &&
+            v == "close" || v == "local-stop" || (win.isVisible && !win.isMiniaturized &&
               win.occlusionState.contains(.visible)) else { return }
       send(["op": op, "value": v])
     case "history130":
@@ -374,6 +374,11 @@ extension Asterlane {
         a.messageText = "Select 1 to 12 regular files."
         a.runModal()
       }
+    case "remember136", "destination136":
+      guard message.webView === web,
+        message.frameInfo.request.url?.standardizedFileURL == base.appendingPathComponent("index.html").standardizedFileURL
+      else { return }
+      destinationCommand136(op, v)
     case "tools110":
       if let r = Bundle.main.resourceURL {
         NSWorkspace.shared.activateFileViewerSelecting([

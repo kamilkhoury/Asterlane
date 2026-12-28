@@ -1,6 +1,5 @@
 """Local service announcements and one session-scoped Home Assistant connection."""
 
-import http.client
 import ipaddress
 import json
 import queue
@@ -11,6 +10,7 @@ import threading
 import time
 import urllib.parse
 import uuid
+from asterlane_core.transport_events import HubConnection
 from evidence93 import query
 
 KINDS = {
@@ -81,31 +81,29 @@ class Hub:
         self.ctx = ssl.create_default_context(cafile="/etc/ssl/cert.pem")
 
     def call(self, path, body=None):
-        h = http.client.HTTPSConnection(self.host, self.port, timeout=4, context=self.ctx)
+        h = HubConnection(self.host, self.port, address=self.ip, timeout=4, context=self.ctx)
         try:
-            # Connect to the checked address without re-resolving it. TLS verifies the entered host.
-            with socket.create_connection((self.ip, self.port), timeout=4) as sock:
-                h.sock = self.ctx.wrap_socket(sock, server_hostname=self.host)
-                h.auto_open = False
-                h.request(
-                    "GET" if body is None else "POST",
-                    "/api/" + path,
-                    None if body is None else json.dumps(body),
-                    {
-                        "Authorization": "Bearer " + self.token,
-                        "Content-Type": "application/json",
-                        "Connection": "close",
-                    },
-                )
-                r = h.getresponse()
-                if r.status in (401, 403):
-                    raise PermissionError
-                if r.status != 200:
-                    raise ValueError
-                raw = r.read(4194305)
-                if len(raw) > 4194304:
-                    raise ValueError
-                return json.loads(raw)
+            h.connect()
+            h.auto_open = False
+            h.request(
+                "GET" if body is None else "POST",
+                "/api/" + path,
+                None if body is None else json.dumps(body),
+                {
+                    "Authorization": "Bearer " + self.token,
+                    "Content-Type": "application/json",
+                    "Connection": "close",
+                },
+            )
+            r = h.getresponse()
+            if r.status in (401, 403):
+                raise PermissionError
+            if r.status != 200:
+                raise ValueError
+            raw = r.read(4194305)
+            if len(raw) > 4194304:
+                raise ValueError
+            return json.loads(raw)
         finally:
             h.close()
 

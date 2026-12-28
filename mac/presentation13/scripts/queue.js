@@ -165,6 +165,8 @@ function mini42(tiles, lead, top) {
     const ledger = s.downloads85?.ledger14
     content = miniLead() +
       peek('downloads', 'downloads', 'Transfer tasks', ledger ? ledgerSummary14(ledger) : 'Unavailable') +
+      (Array.isArray(ledger?.history) ? '<button class="peek" data-key="history136" onclick="showHistory136()">Download history<b>' +
+        ledger.history.length + ' records ↗</b></button>' : '') +
       (s.portable ? '' : '<button class="peek" data-key="connections131" aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this)">Connection history<b class="captureMini134">Inspect ↗</b></button>') +
       peek('free', 'storage', 'Free storage', spaceGB(s.local[1])) +
       peek('io', 'storage', 'Reads / writes', rate(s.read) + ' / ' + rate(s.write)) +

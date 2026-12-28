@@ -3,7 +3,6 @@
 import collections
 import concurrent.futures
 import hashlib
-import http.client
 import ipaddress
 import json
 import os
@@ -18,6 +17,7 @@ import tempfile
 from pathlib import Path
 import iot96
 import streams10
+from asterlane_core.transport_events import DeviceConnection
 
 
 def safe(s):
@@ -78,7 +78,7 @@ def call(p, old=None):
     # Pairing profile is the explicit trust anchor. No DNS, redirects or proxies.
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     ctx.load_verify_locations(cadata=p["cert"])
-    c = http.client.HTTPSConnection(p["ip"], p["port"], context=ctx, timeout=3)
+    c = DeviceConnection(p["ip"], p["port"], context=ctx, timeout=3)
     try:
         c.connect()
         c.auto_open = False

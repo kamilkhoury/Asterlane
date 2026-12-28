@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc9 · build 134
+# Asterlane desktop guide · 1.0.0rc11 · build 136
 
 ## Before you start
 
@@ -15,6 +15,26 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 136
+
+**Read a partial socket sample.** In Connection history, Socket only means macOS reported endpoints without byte counters. The record cannot establish a transfer. The gap filter includes partial samples and interruptions. Expand a row for its reason. Totals stay unknown across the missing measurement. Two consecutive usable samples restore the comparison.
+
+Choose **Downloads → History** to search up to 256 recent records from the last seven days. The compact shortcut opens the full history. Filter by source or outcome, or search for the model folder or drive. An observed file can be a local change. It does not prove a download finished.
+
+Choose **Remember destinations** on this Mac to keep future locations for supported managed downloads, verified copies, snapshots and observed file arrivals. This is optional. Paths and available hosts stay in private local records. Turn it off to remove those records. Existing model library receipts can locate recent model folders independently. History distinguishes the original worker drive from the catalog location when a model moved.
+
+Inspect the destination before revealing it in Finder. Asterlane checks the identity again and never opens the downloaded content. Reconnect an offline volume before retrying. Missing paths, independent browser activity, system services and encrypted transfers can lack a destination. Connection history remains separate.
+
+### Build 135
+
+**Inspect traffic on this Mac.** In Downloads or Network, open Connection history. Compact Traffic opens the same inspector. Expand Interface details for changes since the last reading on each en interface, including Ethernet and Wi-Fi where available. These are link counters. A socket can use a tunnel or a different route.
+
+Choose **Inspect for 30 s** for an optional loopback reading. The first sample establishes a baseline. Subsequent samples show bytes received on lo0 during each interval. Sending and receiving on this interface overlap, so the inspector counts only the receive side. Stop at any time. Closing the inspector ends the inspection. This feature uses counters on the existing sampling clock, with no packet capture or extra system permissions. Existing history can still contain sampled local sockets and direct client events.
+
+A queue backlog, stale sample, counter reset or permission loss ends the inspection. A read above 10 ms of thread CPU or 100 ms elapsed triggers 60 seconds of cooldown. Physical readings resume after cooldown. Start another local inspection explicitly. A missing link reading is unknown. CPU time measures physical counter collection. Loopback uses the overview’s existing interface snapshot and its own sample interval. It adds no network query.
+
+**Follow a direct connection.** Filter by connections in history. Local inference, managed HTTPS, the local broker, paired-device clients and Home Assistant can supply direct events with history enabled. Multiple responses may share one connection. These event records do not establish file receipt, identify every app or prove complete coverage. URLs, credentials and body contents are excluded. Before a downgrade, drain the history delivery queue. Keep pending data for a compatible reader if delivery is incomplete. Build 134 cannot replay the two new device source names.
 
 ### Build 134
 

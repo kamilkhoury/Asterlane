@@ -92,7 +92,7 @@ def https_handler(connection):
     return Handler(context=context)
 
 
-def fetch(item, notify=None, expected=None, *, connection=None):
+def fetch(item, notify=None, expected=None, *, connection=None, publication=None):
     url, digest, path = item
     if digest is None and not notify:
         raise ValueError("Missing SHA-256")
@@ -294,17 +294,30 @@ def fetch(item, notify=None, expected=None, *, connection=None):
                 else:
                     os.link(part, path)
                 published(ROOT, path, f, before, after, actual)
+                if publication is not None:
+                    publication.append((after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns))
             return path.stat().st_size
 
 
 def tracked(item):
     receipt = Receipt(ROOT)
+    publication = []
     try:
-        size = fetch(item, notify=receipt)
+        size = fetch(item, notify=receipt, publication=publication)
     except Exception:
         receipt(state="failed")
         raise
     receipt(state="complete", size=size, total=size)
+    if publication and receipt.last:
+        # Standalone Transfer107 kits may lack the optional desktop history package.
+        try:
+            from asterlane_core import destinations
+            from asterlane_core.transfer_ledger import identity
+            uid = identity("Managed CLI", (receipt.key, receipt.started))
+            host = urllib.parse.urlsplit(item[0]).hostname or ""
+            destinations.record(ROOT, uid, item[2], receipt.last[1], host, expected=publication[0])
+        except (ImportError, OSError, ValueError):
+            pass
     return size
 
 
@@ -335,4 +348,7 @@ def main(args):
 
 
 if __name__ == "__main__":
+    library = Path(__file__).resolve().parents[1]
+    if (library / "asterlane_core" / "destinations.py").is_file():
+        sys.path.append(str(library))
     main(sys.argv[1:])

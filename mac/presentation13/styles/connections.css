@@ -124,3 +124,26 @@
 .capture134[data-caution=true] strong {color:var(--amber)}
 #mini .peek .captureMini134 {flex:1 1 50%; font-variant-numeric:tabular-nums}
 #mini .peek:is([data-key="connections131"],[data-key="downloads"]) b {white-space:normal}
+
+#monitor135:not([hidden]) {
+  border:1px solid var(--edge); border-radius:10px; margin:8px 0; overflow-wrap:anywhere
+}
+#monitor135 .local135 {
+  display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center;
+  gap:6px 10px; padding:9px 12px
+}
+#monitor135 svg {
+  width:22px; height:22px; stroke:var(--action); stroke-width:1.7;
+  stroke-linejoin:round; stroke-linecap:round; fill:none
+}
+#monitor135 .local135 small {display:block; margin:1px 0 0}
+#monitor135 button {min-width:132px; white-space:normal}
+#monitor135 button[aria-pressed=true] {background:var(--picked); color:var(--action)}
+#monitor135 summary {padding:7px 12px; font-size:13px; cursor:pointer}
+#interfaces135 {display:flex; flex-wrap:wrap; gap:5px; padding:6px 12px}
+#interfaces135 span {background:var(--panel); border-radius:6px; padding:5px 8px; font-size:13px}
+#localNotice135:not(:empty) {padding:0 12px 8px; color:var(--secondary); font-size:13px}
+@media(max-width:540px) {
+  #monitor135 .local135 {grid-template-columns:22px minmax(0,1fr)}
+  #monitor135 button {grid-column:1/-1}
+}

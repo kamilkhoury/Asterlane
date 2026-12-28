@@ -17,6 +17,7 @@ from pathlib import Path
 
 from asterlane_core.transfer_ledger import Ledger, identity
 from asterlane_core.operations import OperationLog
+from asterlane_core.download_history import Directory
 
 
 def read(path, limit=1500000):
@@ -617,7 +618,8 @@ class Monitor:
         self.meters10 = {}
         self.model_owners = {}
         self.addr = {}
-        self.discovery = Discovery()
+        self.discovery = Discovery(root)
+        self.destinations136 = Directory(root)
         self.local = {}
         self.peers = []
         self.history = []
@@ -672,6 +674,11 @@ class Monitor:
             registered = dict(rows=[], errors=1)
         if registered["errors"]:
             flags.append("Some model reports unavailable")
+        if self.ledger.enabled:
+            try:
+                self.destinations136.refresh(t)
+            except (OSError, TypeError, ValueError, RecursionError):
+                flags.append("Local destinations unavailable")
         receipts, status = self.operations.scan(native, t) if self.ledger.enabled else ([], "Disabled")
         self.local = dict(
             operationReceipts=receipts, operationStatus=status, operationOverflow=native.get("endedOverflow", 0),

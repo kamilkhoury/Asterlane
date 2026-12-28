@@ -3,10 +3,90 @@ const groups14 = [
   ['active', 'Active', 'Current transfer tasks', 'M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5'],
   ['background', 'Background', 'System and application tasks', 'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4'],
   ['unattributed', 'Unattributed', 'Traffic observations · task unconfirmed', 'M3 12h4l3-8 4 16 3-8h4'],
-  ['history', 'History', 'Past outcomes · local record', 'M4 4v6h6M4 10a8 8 0 1 1 0 5M12 7v6l4 2'],
+  ['history', 'History', 'Download history · newest first', 'M4 4v6h6M4 10a8 8 0 1 1 0 5M12 7v6l4 2'],
   ['coverage', 'Coverage', 'Sources and limitations', 'M12 3l8 3v6q0 5-8 9-8-4-8-9V6zM8 12l3 3 5-6'],
 ]
 const view14 = { group: 'active', page: 0, term: '', size: 6 }
+let focusHistory136 = false
+function clearHistory136() {
+  for (const id of ['source136', 'outcome136', 'find85']) $(id).value = ''
+  view14.page = 0
+  downloads85()
+}
+function showHistory136() {
+  view14.group = 'history'
+  view14.page = 0
+  focusHistory136 = true
+  go('downloads')
+}
+for (const id of ['openHistory136','modelHistory136'])
+  $(id).insertAdjacentHTML('afterbegin', icon('history'))
+
+window.destinationFeedback136 = ({message}) => {
+  $('reply136').textContent = typeof message === 'string' ? message : 'Destination unavailable.'
+}
+function historyRequest136() {
+  const report = s?.downloads85?.ledger14
+  if (s?.portable || compact || tab !== 'downloads' || view14.group !== 'history' ||
+      $('transfers123').hidden || !fresh14(report?.ts)) {
+    window.destinationFeedback136({message:'Wait for a fresh local report.'})
+    return null
+  }
+  return report
+}
+$('remember136').onclick = () => {
+  const report = historyRequest136()
+  if (typeof report?.remember136 !== 'boolean') return
+  $('reply136').textContent = ''
+  send('remember136', report.remember136 ? 'off' : 'on')
+}
+$('items14').addEventListener('click', event => {
+  const button = event.target.closest('button[data-destination]')
+  if (!button) return
+  event.stopPropagation()
+  const report = historyRequest136()
+  if (!report) return
+  const id = button.dataset.destination
+  const matches = report.history.filter(row => row.id === id)
+  if (!/^[0-9a-f]{32}$/.test(id) || matches.length !== 1 || matches[0].location136 !== true) {
+    window.destinationFeedback136({message:'This record no longer has a unique destination.'})
+    return
+  }
+  $('reply136').textContent = ''
+  send('destination136', id)
+})
+
+function historyFilters136(report, current) {
+  const visible = view14.group === 'history'
+  $('historyTools136').hidden = !visible
+  if (!visible) return
+  const button = $('remember136')
+  button.hidden = s.portable || typeof report.remember136 !== 'boolean'
+  button.disabled = !current
+  button.setAttribute('aria-pressed', String(report.remember136 === true))
+  const retention = 'Up to 256 records over seven days. A signal ending does not confirm a saved file.'
+  const privacy = retention + (button.hidden ? '' :
+    report.remember136 ? ' Future destinations are kept privately on this Mac.' :
+    ' Destination recording is off by default. Turn it on to remember future locations locally.')
+  if ($('privacy136').textContent !== privacy) $('privacy136').textContent = privacy
+  for (const [id, field, label] of [['source136','source','All sources'], ['outcome136','state','All outcomes']]) {
+    const select = $(id), selected = select.value
+    const values = [...new Set([selected, ...report.history.map(row => row[field])].filter(Boolean))].sort()
+    const key = JSON.stringify(values)
+    if (select.dataset.options !== key) {
+      select.replaceChildren(new Option(label,''), ...values.map(v => new Option(v,v)))
+      select.value = selected
+      select.dataset.options = key
+    }
+  }
+}
+function driveLabel136(row) {
+  const drive = typeof row.drive136 === 'string' && /^Drive [12]$/.test(row.drive136) ? row.drive136 : ''
+  const folder = typeof row.modelKey136 === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_ .-]{0,199}$/.test(row.modelKey136)
+    ? row.modelKey136 : ''
+  return [drive,folder].filter(Boolean).join(' · ')
+}
+
 function fresh14(t, ttl = 18) {
   return !document.body.classList.contains('stale') &&
     Number.isFinite(t) && s.ts >= t && s.ts - t <= ttl
@@ -95,7 +175,7 @@ function record14(row, current, coverage) {
   const count = value => value < 1000 ? value + ' B' : bytes(value)
   const metric = pct != null ? meterPercent(pct) + '% ' + (fraction ? 'operation' : (row.domain || '').toLowerCase()) :
     live && Number.isFinite(row.rate) ? rate(row.rate, true) :
-    exact(row.bytes) ? count(row.bytes) + ' ' + (row.domain || '') : ''
+    exact(row.bytes) ? count(row.bytes) + ' ' + (row.domain || '') : history ? 'Size unknown' : ''
   const measured = !fraction && total
     ? [count(row.bytes) + ' / ' + count(row.total), live && row.rate > 0 ? rate(row.rate, true) : '']
         .filter(Boolean).join(' · ') : ''
@@ -103,6 +183,8 @@ function record14(row, current, coverage) {
   const verify = exact(row.verified) && total && row.verified <= row.total
     ? '<span class="verify109">Verified · ' + meterPercent(100 * row.verified / row.total) + '%</span>' : ''
   const when = t => Number.isFinite(t) && t > 0 ? new Date(t * 1000).toLocaleString() : 'Unavailable'
+  const destination = history && driveLabel136(row)
+  const located = history && row.location136 === true && /^[0-9a-f]{32}$/.test(row.id) && !s.portable
   const evidence = coverage ? [['Last report',when(row.ts)]] : [
     ['Evidence',row.reason || 'No additional evidence'], ['Start / first seen',when(row.start)],
     ['Last event',when(row.ts)], ['Measurement',row.domain || 'Unknown'],
@@ -115,11 +197,18 @@ function record14(row, current, coverage) {
     ...(exact(row.verified) ? [['Verified bytes',row.verified.toLocaleString() + ' B']] : []),
     ['PID',exact(row.pid) ? row.pid : 'Unknown'], ['Record',row.id],
   ]
-  return '<summary onclick="event.stopPropagation()">' + marker14(row, coverage) + '<span class="name14"><bdi>' + esc(row.name) + '</bdi><small>' +
-    esc(heading) + '</small></span><span class="state14"><b>' + esc(status) +
+  const date = history ? '<small class="date136">' + esc(when(row.ts)) + '</small>' : ''
+  const record = '<summary onclick="event.stopPropagation()">' + marker14(row, coverage) + '<span class="name14"><bdi>' + esc(row.name) + '</bdi><small>' +
+    esc(heading) + '</small>' + date + '</span><span class="state14"><b>' + esc(status) +
     '</b><small>' + esc(metric) + '</small>' + verify + '</span>' + track +
     (measured ? '<span class="amount14">' + esc(measured) + '</span>' : '') + '</summary><dl>' +
     evidence.map(([k,v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl>'
+  if (!history) return record
+  const location = destination || (located ? 'On this Mac or a mounted drive' : 'Destination unknown')
+  const action = located ? '<button type="button" aria-haspopup="dialog" data-destination="' + row.id +
+    '" aria-label="View destination for ' + esc(row.name) + '"' + (current ? '' : ' disabled') +
+    '>View destination</button>' : ''
+  return '<details>' + record + '</details><div class="place136"><small>' + esc(location) + '</small>' + action + '</div>'
 }
 // A command can finish between samples. Keep recent results above all transfer tabs.
 function commands133(report, term) {
@@ -180,14 +269,17 @@ function renderLedger14(d, term) {
   const report = d.ledger14
   const available = report && [report.rows, report.history, report.coverage].every(Array.isArray)
   commands133(available && !s.portable ? report : null, term)
+  $('openHistory136').hidden = $('modelHistory136').hidden = !available
   $('ledger14').hidden = !available
   if (!available) return
   const current = fresh14(report.ts)
   const coverage = view14.group === 'coverage'
   renderSensors14(coverage, term)
+  historyFilters136(report, current)
   const all = {active:[], background:[], unattributed:[], history:[], coverage:[]}
   for (const row of [...report.rows, ...report.history, ...report.coverage]) {
     const fields = [row.name,row.app,row.source,row.pid,row.detail,row.reason,row.state,row.id,row.confidence]
+    if (row.group === 'history') fields.push(driveLabel136(row))
     if (term && !fields.join(' ').toLowerCase().includes(term)) continue
     const group = row.group || 'coverage'
     if (Object.hasOwn(all, group)) all[group].push(row)
@@ -207,16 +299,21 @@ function renderLedger14(d, term) {
     report.truncated ? report.truncated + ' history entries omitted' : '',
     !report.persistent ? 'Session only' : ''].filter(Boolean).join(' · ')
   const {group, size} = view14
-  const rows = coverage || group === 'history' ? all[group] : orderedTransfers(all[group])
-  if (term !== view14.term) {
-    view14.term = term
+  const history = group === 'history'
+  const source = history ? $('source136').value : ''
+  const outcome = history ? $('outcome136').value : ''
+  const rows = history ? all.history.filter(row => (!source || row.source === source) && (!outcome || row.state === outcome))
+    .sort((a,b) => b.ts-a.ts || a.id.localeCompare(b.id)) : coverage ? all[group] : orderedTransfers(all[group])
+  const query = JSON.stringify([term,source,outcome])
+  if (query !== view14.term) {
+    view14.term = query
     view14.page = 0
   }
   view14.page = Math.max(0,Math.min(view14.page,Math.ceil(rows.length / size)-1))
   const box = $('items14')
   const prev = new Map([...box.children].map(node => [node.dataset.key, node]))
   const focus = box.contains(document.activeElement) ? document.activeElement : null
-  const focusedKey = focus?.closest('details')?.dataset.key
+  const focusedKey = focus?.closest('[data-key]')?.dataset.key
   if (focusedKey && view14.page === view14.renderedPage) {
     const index = rows.findIndex(row => group + ':' + (row.id || row.name) === focusedKey)
     if (index >= 0) view14.page = Math.floor(index / size)
@@ -230,7 +327,8 @@ function renderLedger14(d, term) {
     const occurrence = keys.get(identity) || 0
     keys.set(identity, occurrence + 1)
     const key = group + ':' + identity + (occurrence ? ':' + occurrence : '')
-    const node = prev.get(key) || document.createElement('details')
+    const node = prev.get(key) || document.createElement(history ? 'div' : 'details')
+    node.classList.toggle('record136',history)
     prev.delete(key)
     node.dataset.key = key
     node.classList.toggle('attention14', current && ['Unavailable', 'Partial', 'Disabled',
@@ -245,12 +343,17 @@ function renderLedger14(d, term) {
   if (focus && focus !== document.activeElement)
     (focus.isConnected ? focus : $('records14')).focus({preventScroll:true})
   $('empty14').hidden = !!rows.length
-  $('empty14').textContent = term ? 'No matching records in this section.' :
+  $('empty14').textContent = term || source || outcome ? 'No matching records in this section.' :
     !current ? 'Waiting for a fresh report.' : 'No records in this section.'
   $('paging14').hidden = rows.length <= size
   $('paging14').firstElementChild.disabled = !start
   $('paging14').lastElementChild.disabled = start + size >= rows.length
   $('range14').textContent = (start + 1) + '–' + Math.min(start + size, rows.length) + ' of ' + rows.length
+  if (focusHistory136 && !compact && history && tab === 'downloads') {
+    focusHistory136 = false
+    $('tab14-history').focus({preventScroll:true})
+    $('tabs14').scrollIntoView({block:'nearest'})
+  }
   const folders = d.discovery
   $('folders14').hidden = !coverage || !folders || s.portable === true
   if (folders) $('locations14').textContent = folders.roots + (folders.roots === 1 ? ' folder' : ' folders') + ' · direct children only · ' +

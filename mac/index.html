@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="sage"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"><title>Asterlane 1.0.0rc9</title>
+<!doctype html><html lang="en" class="sage"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"><title>Asterlane 1.0.0rc11</title>
 <style>
 :root {
   color-scheme: dark;
@@ -8682,6 +8682,45 @@ body.mini #head .brand span {
   #commandRows133 i {grid-area:1/3}
 }
 #commandRows133 .mark14 {width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+
+/* One history surface for saved files, model archives and observed outcomes. */
+#downloads .shortcut136:not([hidden]) {
+  display:inline-flex; align-items:center; gap:7px; min-height:34px;
+  color:var(--action); background:var(--picked); border-color:var(--action)
+}
+#downloads .shortcut136 svg { width:17px; height:17px }
+#downloads .shortcut136:hover { background:var(--layer) }
+#downloads #modelHistory136 { margin:10px 0 }
+#historyTools136 { padding:12px; background:var(--tint14); border-radius:10px; margin-bottom:10px }
+.filters136 { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px }
+.filters136 label {
+  min-width:0; flex:1 1 150px; display:grid; gap:4px; font-weight:600; font-size:12px;
+  color:var(--secondary)
+}
+.filters136 :is(select,button), .place136 button {
+  min-width:0; max-width:100%; min-height:34px; font-size:13px; line-height:1.3
+}
+.filters136 select { width:100%; text-overflow:ellipsis }
+#remember136[aria-pressed=true] { color:var(--action); background:var(--picked); border-color:var(--action) }
+#remember136::before {
+  display:inline-block; content:'○'; margin-right:6px; font-weight:700
+}
+#remember136[aria-pressed=true]::before { content:'✓' }
+#privacy136 { display:block; line-height:1.5; margin-top:9px }
+#reply136:not(:empty) { font-size:13px; margin-top:8px; font-weight:600; overflow-wrap:anywhere }
+.record136 {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(132px,24%); gap:12px;
+  align-items:baseline; border-top:1px solid var(--edge14)
+}
+#items14 .record136 details { border:0; min-width:0 }
+#items14 .record136 summary { padding-block:14px }
+#items14 .date136 { font-variant-numeric:tabular-nums; color:var(--secondary) }
+.place136 { display:grid; align-self:start; padding:12px 0; gap:6px; justify-items:end; text-align:right; overflow-wrap:anywhere }
+.place136 button { display:inline-flex; align-items:center; gap:6px; color:var(--action) }
+@container (max-width:760px) {
+  .record136 { display:block }
+  .place136 { display:flex; flex-wrap:wrap; text-align:left; align-items:center; justify-content:space-between; padding:0 8px 12px 8px }
+}
 #sensor14 {
   border: 1px solid var(--edge14);
   border-radius: 12px;
@@ -8712,13 +8751,13 @@ body.mini #head .brand span {
 </style>
 
 <button id="skipContent105" onclick="focusView()">Skip to active view</button>
-<div id="head"><header><button id="changeBrand111" class="brand" aria-haspopup="dialog" aria-label="What changed in Asterlane 1.0.0rc9 build 134" title="What changed in Asterlane 1.0.0rc9 · Build 134"><svg class="sig84" viewBox="0 0 64 64" color="#79dfc6" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M4.2 43.7 21.7 11A11.65 11.65 0 0 1 42.3 11L54 32.9Q48 30 41.1 31.4L33.6 16.6Q32 13.8 30.4 16.6L13.5 47.6Q12.9 49.1 14.8 48.7L41.3 40.4Q53.8 36.5 59 48.2L63 57.5H51.6L49.4 52.4Q48.1 49.4 44.4 50.5L18.1 58.5Q8.7 61.2 4.5 54.2Q1.3 49.5 4.2 43.7Z"/><circle class="seed" fill="#96c9ff" cx="32" cy="31.5" r="5.9"/><path class="absent84" d="M26 31.5H38" stroke="#ffc277" stroke-width="5" stroke-linecap="round"/></svg><span><svg xmlns="http://www.w3.org/2000/svg" class="letter84" viewBox="-1 -1 185 38" fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 31 13 6Q15 2 17 6L27 31 M8 21H22 M45 14C40 10 31 12 31 17S45 20 45 26S35 33 30 29 M54 6V25Q54 32 62 31 M50 13H62 M68 21H85C85 8 67 9 67 22Q68 36 84 29 M92 31V13 M92 21Q94 12 102 12 M109 4V31 M132 13V31 M132 22C132 8 115 10 115 22S132 35 132 22 M140 31V13 M140 20Q141 12 148 12Q156 12 156 20V31 M163 21H180C180 8 162 9 162 22Q163 36 179 29"/></svg></span><em>1.0.0rc9<br>134</em></button>
+<div id="head"><header><button id="changeBrand111" class="brand" aria-haspopup="dialog" aria-label="What changed in Asterlane 1.0.0rc11 build 136" title="What changed in Asterlane 1.0.0rc11 · Build 136"><svg class="sig84" viewBox="0 0 64 64" color="#79dfc6" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M4.2 43.7 21.7 11A11.65 11.65 0 0 1 42.3 11L54 32.9Q48 30 41.1 31.4L33.6 16.6Q32 13.8 30.4 16.6L13.5 47.6Q12.9 49.1 14.8 48.7L41.3 40.4Q53.8 36.5 59 48.2L63 57.5H51.6L49.4 52.4Q48.1 49.4 44.4 50.5L18.1 58.5Q8.7 61.2 4.5 54.2Q1.3 49.5 4.2 43.7Z"/><circle class="seed" fill="#96c9ff" cx="32" cy="31.5" r="5.9"/><path class="absent84" d="M26 31.5H38" stroke="#ffc277" stroke-width="5" stroke-linecap="round"/></svg><span><svg xmlns="http://www.w3.org/2000/svg" class="letter84" viewBox="-1 -1 185 38" fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 31 13 6Q15 2 17 6L27 31 M8 21H22 M45 14C40 10 31 12 31 17S45 20 45 26S35 33 30 29 M54 6V25Q54 32 62 31 M50 13H62 M68 21H85C85 8 67 9 67 22Q68 36 84 29 M92 31V13 M92 21Q94 12 102 12 M109 4V31 M132 13V31 M132 22C132 8 115 10 115 22S132 35 132 22 M140 31V13 M140 20Q141 12 148 12Q156 12 156 20V31 M163 21H180C180 8 162 9 162 22Q163 36 179 29"/></svg></span><em>1.0.0rc11<br>136</em></button>
 <button id="clock" aria-haspopup="dialog" title="Inspect this sample, workload evidence and collector costs"><span id="live">LIVE</span> <small id="stamp"></small></button><div class="row"><select id="jump86" hidden aria-label="Jump to section"></select><button hidden id="outboundList" aria-haspopup="dialog" aria-label="LuLu outbound rules" title="Review LuLu rules for new outbound connections across all apps and ports"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2 17 5v5q0 4-7 8-7-4-7-8V5Z"/><path d="M7 12l6-5m-4 0h4v4"/></svg>LuLu</button><button id="appearance101" onclick="theme101(!document.documentElement.classList.contains('sage'),true)"></button><button id="pin" title="Keep on top on this display. Unpin before moving to another display." onclick="send('pinWindow')">Pin</button><button id="compact" onclick="send('toggle')">Compact</button><button id="export" onclick="send('export')">Export</button><button id="exit" onclick="send('quit')">Quit</button></div></header>
 <div id="rail46"><button id="watts46" onclick="energy46()"></button><button id="manage46" onclick="panel46()">Processes</button></div>
 <div id="notice"></div><nav id="nav" aria-label="Views"></nav></div><div id="mini"><div id="miniTabs" role="group" aria-label="Compact views"><button onclick="miniPage=0;paint()">Overview</button><button onclick="miniPage=1;paint()">Work</button><button onclick="miniPage=2;paint()">Traffic</button><button onclick="miniPage=3;paint()">Power</button></div><button id="miniNote" onclick="go('signals')"></button><div id="miniBody"></div><button id="mJump" onclick="go('overview')">Full dashboard ↗</button></div>
 <dialog id="whatChanged111" aria-labelledby="changeTitle111">
   <div class="spread">
-    <div><small>Asterlane 1.0.0rc9 · Build 134</small><h2 id="changeTitle111">What changed</h2></div>
+    <div><small>Asterlane 1.0.0rc11 · Build 136</small><h2 id="changeTitle111">What changed</h2></div>
     <button id="closeChanges111">Close</button>
   </div>
   <div class="releaseSwitch" role="group" aria-label="Change source">
@@ -8728,6 +8767,10 @@ body.mini #head .brand span {
   <button id="openSample130" aria-haspopup="dialog">Inspect measurements</button>
   <div id="releasePanel111">
     <div id="buildNotes111">
+      <h3>Build 135 → 136</h3>
+      <p>Search recent transfers in Downloads. Inspect supported destinations and reveal an item in Finder. Remembering new file locations is optional and local to this Mac.</p>
+      <h3>Build 134 → 135</h3>
+      <p>Connection history separates Mac network interfaces from traffic inside this Mac. Inspect loopback for 30 seconds. Supported clients can report brief connections directly. No packet observer runs in the background.</p>
       <h3>Build 133 → 134</h3>
       <p>See when network counters change without a matching socket reading. Inspect both sampled activity and direct client totals by direction. The collector retries a lost connection. A short transfer can still end between readings.</p>
       <h3>Build 132 → 133</h3>
@@ -8871,6 +8914,19 @@ body.mini #head .brand span {
     </div>
   </div>
   <div class="capture134" role="group" aria-label="Sampled network evidence" hidden></div>
+  <div role="group" id="monitor135" aria-label="Interface monitoring" hidden>
+    <div class="local135">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 9a7 7 0 0 1 12-3l2 3M19 4v5h-5M19 15a7 7 0 0 1-12 3l-2-3M5 20v-5h5"/></svg>
+      <div><strong>Within this Mac</strong><small id="localValue135"></small></div>
+      <button type="button" id="localToggle135" aria-describedby="localValue135">Inspect for 30 s</button>
+    </div>
+    <div id="localNotice135" role="status"></div>
+    <details><summary>Interface details</summary>
+      <div id="interfaces135"></div>
+      <p id="cost135"></p>
+      <p>Link counters cover en interfaces. Socket changes exclude loopback and can include tunnels. Loopback shows bytes received on lo0, once per interval. Direct client events can overlap samples. Do not add these readings.</p>
+    </details>
+  </div>
   <small id="scope133"></small>
   <small id="capacity131"></small>
   <small id="receipts131"></small>
@@ -9168,6 +9224,7 @@ body.mini #head .brand span {
 
 <section id="storage"><div class="spread"><h1>Storage</h1><button onclick="send('folder')">Scan a folder</button></div><div id="planner95"><select id="drive42" aria-label="Volume" onchange="selectedVol=this.value;paint()"></select><label>Plan a copy · GB <input type="number" min="0" step="any" id="copy42" value="100" oninput="volumePlan()"></label><strong id="space42"></strong></div><div id="volumes"></div><div id="detail95"></div><div id="traffic"></div><button onclick="go('iot')">Sensors &amp; IoT ↗</button><div id="auditDisk"></div><div id="shares81" class="card"></div><div class="card"><h2>Where did the space go?</h2><p>Allocated sizes include shared APFS blocks. Deleting files may recover less space than shown. Skips symlinks and other mounted volumes. Hard links count once per scan. APFS clones can share blocks. A scan does not predict reclaimable space.</p><button onclick="go('queue')">See scan results →</button></div></section>
 <section id="downloads"><div class="spread"><h1>Downloads</h1>
+<button id="openHistory136" class="shortcut136" aria-controls="records14" onclick="showHistory136()" hidden>Download history</button>
 <div class="workspaces123" role="group" aria-label="Download workspace">
 <button id="transfers123Button" aria-pressed="true" aria-controls="transfers123" onclick="selectWorkspace123(false)">Transfers</button>
 <button id="integrity123Button" aria-pressed="false" aria-controls="integrity123" onclick="selectWorkspace123(true)">Integrity</button>
@@ -9182,6 +9239,16 @@ body.mini #head .brand span {
 <div id="tabs14" role="tablist" aria-label="Download sections"></div>
 <div id="records14" role="tabpanel" tabindex="0">
 <div class="spread ledgerHead"><strong id="group14"></strong><small id="health14"></small></div>
+<div id="historyTools136" hidden>
+  <div class="filters136">
+    <label>Source<select id="source136" onchange="downloads85()"><option value="">All sources</option></select></label>
+    <label>Outcome<select id="outcome136" onchange="downloads85()"><option value="">All outcomes</option></select></label>
+    <button id="clear136" onclick="clearHistory136()">Clear filters</button>
+    <button id="remember136" aria-pressed="false" aria-describedby="privacy136" hidden>Remember destinations</button>
+  </div>
+  <small id="privacy136"></small>
+  <div id="reply136" role="status" aria-atomic="true"></div>
+</div>
 <div id="sensor14" role="region" aria-label="Asterlane Sensors" hidden>
   <div class="sensorHead">
     <svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -9231,7 +9298,7 @@ body.mini #head .brand span {
 </div>
 <div class="card unit85"><div class="spread"><h2>Received by process</h2><button id="receivers131">Show receiving connections ↑</button></div><div id="inboundSummary"></div><details><summary onclick="event.stopPropagation()">Recent receivers · last 2 minutes</summary><p>Includes local traffic, streaming and shared services. Short-lived processes between samples can be missed. Search by process or PID above. See Live connections above for observed peers.</p><div style="overflow:auto;max-height:320px" id="inboundRows"></div></details></div><div class="spread bar106"><small id="time106"></small></div><div class="card unit85" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><b>Session policy</b>
 <button onclick="send('band110','Auto')">Auto</button><button onclick="send('band110','Conserve')">Conserve</button><button onclick="send('band110','Observe')">Observe</button>
-<button style="margin-left:auto" onclick="send('link110')">HTTPS download</button><button onclick="send('files111')">Verified copy</button><button onclick="send('tools110')">Terminal tools</button></div><div class="card unit85"><div class="spread"><b>Native transfers</b><button onclick="send('updates120')">Software Update ↗</button></div><div id="native120"></div><p role="status" id="resumeStatus120"></p><small>Duplicate task names are hidden. Only paused tasks that publish resume support in this Mac’s Downloads folder appear here. Other transfers remain in their owning app. Use HTTPS download or Verified copy to manage new work.</small></div><div class="card unit85" id="rec113"></div><div id="bandwidth107"></div><div id="timeline111"><div class="spread"><b>Managed HTTP · payload</b><button id="release111" onclick="pinned111=null;last111=null;timeline111(s.bandwidth107)">Live</button></div><small id="scale111">Waiting for samples</small><div class="plot111" id="plot111" tabindex="0" role="group" aria-label="Payload samples. Arrow keys inspect, Escape returns to live."></div><div id="read111"></div><small>Hover to inspect · click to hold · Esc for live. Each column is a sample. Link rates include NAS traffic.</small></div><div id="mirror85"></div><details id="done106" class="card unit85" hidden><summary onclick="event.stopPropagation()" id="title106"></summary><div id="past106"></div></details><div id="browser85"></div><div id="app91" class="card"><div class="spread"><h2>Traffic by application category</h2><select id="kind91" aria-label="Traffic source" onchange="app91()"><option value="">All processes</option><option>Command line</option><option>Browser / WebKit</option><option>Package manager</option><option>File service</option><option>Update helper</option><option>Application / service</option><option>External</option><option>Local / private</option><option>Kernel</option></select></div><p>Observed network activity on this Mac. Categories use executable names. Short connections may escape sampling. Traffic alone cannot establish a file transfer or update.</p><div class="flows91" id="flows91"></div></div><details id="log88" class="card" ontoggle="downloadHistory88()"><summary onclick="event.stopPropagation()">Download history · last seven days</summary><p>One reading per observed minute. Configured model mirrors include verification events reconstructed from saved receipts. Checks cover the current pass. Totals reflect partial files still on disk. A disappearance does not prove completion.</p><select id="day88" aria-label="Download history interval" onchange="$('entries88').scrollTop=0;downloadHistory88()"><option value="0">0–24 hours ago</option><option value="1">24–48 hours ago</option><option value="2">48–72 hours ago</option><option value="3">72–96 hours ago</option><option value="4">96–120 hours ago</option><option value="5">120–144 hours ago</option><option value="6">144–168 hours ago</option></select><div class="scroll" id="entries88"></div></details><div id="remote85"></div></div>
+<button style="margin-left:auto" onclick="send('link110')">HTTPS download</button><button onclick="send('files111')">Verified copy</button><button onclick="send('tools110')">Terminal tools</button></div><div class="card unit85"><div class="spread"><b>Native transfers</b><button onclick="send('updates120')">Software Update ↗</button></div><div id="native120"></div><p role="status" id="resumeStatus120"></p><small>Duplicate task names are hidden. Only paused tasks that publish resume support in this Mac’s Downloads folder appear here. Other transfers remain in their owning app. Use HTTPS download or Verified copy to manage new work.</small></div><div class="card unit85" id="rec113"></div><div id="bandwidth107"></div><div id="timeline111"><div class="spread"><b>Managed HTTP · payload</b><button id="release111" onclick="pinned111=null;last111=null;timeline111(s.bandwidth107)">Live</button></div><small id="scale111">Waiting for samples</small><div class="plot111" id="plot111" tabindex="0" role="group" aria-label="Payload samples. Arrow keys inspect, Escape returns to live."></div><div id="read111"></div><small>Hover to inspect · click to hold · Esc for live. Each column is a sample. Link rates include NAS traffic.</small></div><div id="mirror85"></div><details id="done106" class="card unit85" hidden><summary onclick="event.stopPropagation()" id="title106"></summary><button id="modelHistory136" class="shortcut136" onclick="showHistory136()" aria-controls="records14" hidden>All download history</button><div id="past106"></div></details><div id="browser85"></div><div id="app91" class="card"><div class="spread"><h2>Traffic by application category</h2><select id="kind91" aria-label="Traffic source" onchange="app91()"><option value="">All processes</option><option>Command line</option><option>Browser / WebKit</option><option>Package manager</option><option>File service</option><option>Update helper</option><option>Application / service</option><option>External</option><option>Local / private</option><option>Kernel</option></select></div><p>Observed network activity on this Mac. Categories use executable names. Short connections may escape sampling. Traffic alone cannot establish a file transfer or update.</p><div class="flows91" id="flows91"></div></div><details id="log88" class="card" ontoggle="downloadHistory88()"><summary onclick="event.stopPropagation()">Transfer readings · last seven days</summary><p>One reading per observed minute. Configured model mirrors include verification events reconstructed from saved receipts. Checks cover the current pass. Totals reflect partial files still on disk. A disappearance does not prove completion.</p><select id="day88" aria-label="Transfer readings interval" onchange="$('entries88').scrollTop=0;downloadHistory88()"><option value="0">0–24 hours ago</option><option value="1">24–48 hours ago</option><option value="2">48–72 hours ago</option><option value="3">72–96 hours ago</option><option value="4">96–120 hours ago</option><option value="5">120–144 hours ago</option><option value="6">144–168 hours ago</option></select><div class="scroll" id="entries88"></div></details><div id="remote85"></div></div>
 <div id="integrity123" role="region" aria-labelledby="integrity123Button" hidden>
 <p id="noCoverage123" hidden>Integrity data unavailable. Automatic checks need the local Asterlane monitor.</p>
 <div class="card" id="watch86" hidden></div><details id="desk105" class="card">
@@ -10914,7 +10981,7 @@ function fresh(ingesting = false) {
   const expired = previousInference &&
     (previousInference.rate !== output.rate || previousInference.status !== output.status)
   previousInference = output
-  $('changeBrand111').title = 'What changed in Asterlane 1.0.0rc9 · Build 134 · ' +
+  $('changeBrand111').title = 'What changed in Asterlane 1.0.0rc11 · Build 136 · ' +
     (stale ? 'Readings stale' : 'Receiving readings')
   $('live').textContent = stale ? 'STALE' : 'LIVE'
   // Ingestion already schedules one paint, including the board, downloads and header.
@@ -18699,6 +18766,8 @@ function mini42(tiles, lead, top) {
     const ledger = s.downloads85?.ledger14
     content = miniLead() +
       peek('downloads', 'downloads', 'Transfer tasks', ledger ? ledgerSummary14(ledger) : 'Unavailable') +
+      (Array.isArray(ledger?.history) ? '<button class="peek" data-key="history136" onclick="showHistory136()">Download history<b>' +
+        ledger.history.length + ' records ↗</b></button>' : '') +
       (s.portable ? '' : '<button class="peek" data-key="connections131" aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this)">Connection history<b class="captureMini134">Inspect ↗</b></button>') +
       peek('free', 'storage', 'Free storage', spaceGB(s.local[1])) +
       peek('io', 'storage', 'Reads / writes', rate(s.read) + ' / ' + rate(s.write)) +
@@ -21217,10 +21286,90 @@ const groups14 = [
   ['active', 'Active', 'Current transfer tasks', 'M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5'],
   ['background', 'Background', 'System and application tasks', 'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4'],
   ['unattributed', 'Unattributed', 'Traffic observations · task unconfirmed', 'M3 12h4l3-8 4 16 3-8h4'],
-  ['history', 'History', 'Past outcomes · local record', 'M4 4v6h6M4 10a8 8 0 1 1 0 5M12 7v6l4 2'],
+  ['history', 'History', 'Download history · newest first', 'M4 4v6h6M4 10a8 8 0 1 1 0 5M12 7v6l4 2'],
   ['coverage', 'Coverage', 'Sources and limitations', 'M12 3l8 3v6q0 5-8 9-8-4-8-9V6zM8 12l3 3 5-6'],
 ]
 const view14 = { group: 'active', page: 0, term: '', size: 6 }
+let focusHistory136 = false
+function clearHistory136() {
+  for (const id of ['source136', 'outcome136', 'find85']) $(id).value = ''
+  view14.page = 0
+  downloads85()
+}
+function showHistory136() {
+  view14.group = 'history'
+  view14.page = 0
+  focusHistory136 = true
+  go('downloads')
+}
+for (const id of ['openHistory136','modelHistory136'])
+  $(id).insertAdjacentHTML('afterbegin', icon('history'))
+
+window.destinationFeedback136 = ({message}) => {
+  $('reply136').textContent = typeof message === 'string' ? message : 'Destination unavailable.'
+}
+function historyRequest136() {
+  const report = s?.downloads85?.ledger14
+  if (s?.portable || compact || tab !== 'downloads' || view14.group !== 'history' ||
+      $('transfers123').hidden || !fresh14(report?.ts)) {
+    window.destinationFeedback136({message:'Wait for a fresh local report.'})
+    return null
+  }
+  return report
+}
+$('remember136').onclick = () => {
+  const report = historyRequest136()
+  if (typeof report?.remember136 !== 'boolean') return
+  $('reply136').textContent = ''
+  send('remember136', report.remember136 ? 'off' : 'on')
+}
+$('items14').addEventListener('click', event => {
+  const button = event.target.closest('button[data-destination]')
+  if (!button) return
+  event.stopPropagation()
+  const report = historyRequest136()
+  if (!report) return
+  const id = button.dataset.destination
+  const matches = report.history.filter(row => row.id === id)
+  if (!/^[0-9a-f]{32}$/.test(id) || matches.length !== 1 || matches[0].location136 !== true) {
+    window.destinationFeedback136({message:'This record no longer has a unique destination.'})
+    return
+  }
+  $('reply136').textContent = ''
+  send('destination136', id)
+})
+
+function historyFilters136(report, current) {
+  const visible = view14.group === 'history'
+  $('historyTools136').hidden = !visible
+  if (!visible) return
+  const button = $('remember136')
+  button.hidden = s.portable || typeof report.remember136 !== 'boolean'
+  button.disabled = !current
+  button.setAttribute('aria-pressed', String(report.remember136 === true))
+  const retention = 'Up to 256 records over seven days. A signal ending does not confirm a saved file.'
+  const privacy = retention + (button.hidden ? '' :
+    report.remember136 ? ' Future destinations are kept privately on this Mac.' :
+    ' Destination recording is off by default. Turn it on to remember future locations locally.')
+  if ($('privacy136').textContent !== privacy) $('privacy136').textContent = privacy
+  for (const [id, field, label] of [['source136','source','All sources'], ['outcome136','state','All outcomes']]) {
+    const select = $(id), selected = select.value
+    const values = [...new Set([selected, ...report.history.map(row => row[field])].filter(Boolean))].sort()
+    const key = JSON.stringify(values)
+    if (select.dataset.options !== key) {
+      select.replaceChildren(new Option(label,''), ...values.map(v => new Option(v,v)))
+      select.value = selected
+      select.dataset.options = key
+    }
+  }
+}
+function driveLabel136(row) {
+  const drive = typeof row.drive136 === 'string' && /^Drive [12]$/.test(row.drive136) ? row.drive136 : ''
+  const folder = typeof row.modelKey136 === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_ .-]{0,199}$/.test(row.modelKey136)
+    ? row.modelKey136 : ''
+  return [drive,folder].filter(Boolean).join(' · ')
+}
+
 function fresh14(t, ttl = 18) {
   return !document.body.classList.contains('stale') &&
     Number.isFinite(t) && s.ts >= t && s.ts - t <= ttl
@@ -21309,7 +21458,7 @@ function record14(row, current, coverage) {
   const count = value => value < 1000 ? value + ' B' : bytes(value)
   const metric = pct != null ? meterPercent(pct) + '% ' + (fraction ? 'operation' : (row.domain || '').toLowerCase()) :
     live && Number.isFinite(row.rate) ? rate(row.rate, true) :
-    exact(row.bytes) ? count(row.bytes) + ' ' + (row.domain || '') : ''
+    exact(row.bytes) ? count(row.bytes) + ' ' + (row.domain || '') : history ? 'Size unknown' : ''
   const measured = !fraction && total
     ? [count(row.bytes) + ' / ' + count(row.total), live && row.rate > 0 ? rate(row.rate, true) : '']
         .filter(Boolean).join(' · ') : ''
@@ -21317,6 +21466,8 @@ function record14(row, current, coverage) {
   const verify = exact(row.verified) && total && row.verified <= row.total
     ? '<span class="verify109">Verified · ' + meterPercent(100 * row.verified / row.total) + '%</span>' : ''
   const when = t => Number.isFinite(t) && t > 0 ? new Date(t * 1000).toLocaleString() : 'Unavailable'
+  const destination = history && driveLabel136(row)
+  const located = history && row.location136 === true && /^[0-9a-f]{32}$/.test(row.id) && !s.portable
   const evidence = coverage ? [['Last report',when(row.ts)]] : [
     ['Evidence',row.reason || 'No additional evidence'], ['Start / first seen',when(row.start)],
     ['Last event',when(row.ts)], ['Measurement',row.domain || 'Unknown'],
@@ -21329,11 +21480,18 @@ function record14(row, current, coverage) {
     ...(exact(row.verified) ? [['Verified bytes',row.verified.toLocaleString() + ' B']] : []),
     ['PID',exact(row.pid) ? row.pid : 'Unknown'], ['Record',row.id],
   ]
-  return '<summary onclick="event.stopPropagation()">' + marker14(row, coverage) + '<span class="name14"><bdi>' + esc(row.name) + '</bdi><small>' +
-    esc(heading) + '</small></span><span class="state14"><b>' + esc(status) +
+  const date = history ? '<small class="date136">' + esc(when(row.ts)) + '</small>' : ''
+  const record = '<summary onclick="event.stopPropagation()">' + marker14(row, coverage) + '<span class="name14"><bdi>' + esc(row.name) + '</bdi><small>' +
+    esc(heading) + '</small>' + date + '</span><span class="state14"><b>' + esc(status) +
     '</b><small>' + esc(metric) + '</small>' + verify + '</span>' + track +
     (measured ? '<span class="amount14">' + esc(measured) + '</span>' : '') + '</summary><dl>' +
     evidence.map(([k,v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl>'
+  if (!history) return record
+  const location = destination || (located ? 'On this Mac or a mounted drive' : 'Destination unknown')
+  const action = located ? '<button type="button" aria-haspopup="dialog" data-destination="' + row.id +
+    '" aria-label="View destination for ' + esc(row.name) + '"' + (current ? '' : ' disabled') +
+    '>View destination</button>' : ''
+  return '<details>' + record + '</details><div class="place136"><small>' + esc(location) + '</small>' + action + '</div>'
 }
 // A command can finish between samples. Keep recent results above all transfer tabs.
 function commands133(report, term) {
@@ -21394,14 +21552,17 @@ function renderLedger14(d, term) {
   const report = d.ledger14
   const available = report && [report.rows, report.history, report.coverage].every(Array.isArray)
   commands133(available && !s.portable ? report : null, term)
+  $('openHistory136').hidden = $('modelHistory136').hidden = !available
   $('ledger14').hidden = !available
   if (!available) return
   const current = fresh14(report.ts)
   const coverage = view14.group === 'coverage'
   renderSensors14(coverage, term)
+  historyFilters136(report, current)
   const all = {active:[], background:[], unattributed:[], history:[], coverage:[]}
   for (const row of [...report.rows, ...report.history, ...report.coverage]) {
     const fields = [row.name,row.app,row.source,row.pid,row.detail,row.reason,row.state,row.id,row.confidence]
+    if (row.group === 'history') fields.push(driveLabel136(row))
     if (term && !fields.join(' ').toLowerCase().includes(term)) continue
     const group = row.group || 'coverage'
     if (Object.hasOwn(all, group)) all[group].push(row)
@@ -21421,16 +21582,21 @@ function renderLedger14(d, term) {
     report.truncated ? report.truncated + ' history entries omitted' : '',
     !report.persistent ? 'Session only' : ''].filter(Boolean).join(' · ')
   const {group, size} = view14
-  const rows = coverage || group === 'history' ? all[group] : orderedTransfers(all[group])
-  if (term !== view14.term) {
-    view14.term = term
+  const history = group === 'history'
+  const source = history ? $('source136').value : ''
+  const outcome = history ? $('outcome136').value : ''
+  const rows = history ? all.history.filter(row => (!source || row.source === source) && (!outcome || row.state === outcome))
+    .sort((a,b) => b.ts-a.ts || a.id.localeCompare(b.id)) : coverage ? all[group] : orderedTransfers(all[group])
+  const query = JSON.stringify([term,source,outcome])
+  if (query !== view14.term) {
+    view14.term = query
     view14.page = 0
   }
   view14.page = Math.max(0,Math.min(view14.page,Math.ceil(rows.length / size)-1))
   const box = $('items14')
   const prev = new Map([...box.children].map(node => [node.dataset.key, node]))
   const focus = box.contains(document.activeElement) ? document.activeElement : null
-  const focusedKey = focus?.closest('details')?.dataset.key
+  const focusedKey = focus?.closest('[data-key]')?.dataset.key
   if (focusedKey && view14.page === view14.renderedPage) {
     const index = rows.findIndex(row => group + ':' + (row.id || row.name) === focusedKey)
     if (index >= 0) view14.page = Math.floor(index / size)
@@ -21444,7 +21610,8 @@ function renderLedger14(d, term) {
     const occurrence = keys.get(identity) || 0
     keys.set(identity, occurrence + 1)
     const key = group + ':' + identity + (occurrence ? ':' + occurrence : '')
-    const node = prev.get(key) || document.createElement('details')
+    const node = prev.get(key) || document.createElement(history ? 'div' : 'details')
+    node.classList.toggle('record136',history)
     prev.delete(key)
     node.dataset.key = key
     node.classList.toggle('attention14', current && ['Unavailable', 'Partial', 'Disabled',
@@ -21459,12 +21626,17 @@ function renderLedger14(d, term) {
   if (focus && focus !== document.activeElement)
     (focus.isConnected ? focus : $('records14')).focus({preventScroll:true})
   $('empty14').hidden = !!rows.length
-  $('empty14').textContent = term ? 'No matching records in this section.' :
+  $('empty14').textContent = term || source || outcome ? 'No matching records in this section.' :
     !current ? 'Waiting for a fresh report.' : 'No records in this section.'
   $('paging14').hidden = rows.length <= size
   $('paging14').firstElementChild.disabled = !start
   $('paging14').lastElementChild.disabled = start + size >= rows.length
   $('range14').textContent = (start + 1) + '–' + Math.min(start + size, rows.length) + ' of ' + rows.length
+  if (focusHistory136 && !compact && history && tab === 'downloads') {
+    focusHistory136 = false
+    $('tab14-history').focus({preventScroll:true})
+    $('tabs14').scrollIntoView({block:'nearest'})
+  }
   const folders = d.discovery
   $('folders14').hidden = !coverage || !folders || s.portable === true
   if (folders) $('locations14').textContent = folders.roots + (folders.roots === 1 ? ' folder' : ' folders') + ' · direct children only · ' +
@@ -22030,7 +22202,7 @@ function downloads85() {
   )
   $('done106').hidden = !done.length
   $('title106').textContent =
-    'Completed · ' +
+    'Completed model archives · ' +
     done.reduce((n, [x]) => n + x.repos.length, 0) +
     ' repositories　·　' +
     done.map(([x, n]) => n + ' · ' + date106(x.ts)).join(' · ')
@@ -28064,6 +28236,29 @@ html body.mini #sample130 { font-size:13px }
 .capture134[data-caution=true] strong {color:var(--amber)}
 #mini .peek .captureMini134 {flex:1 1 50%; font-variant-numeric:tabular-nums}
 #mini .peek:is([data-key="connections131"],[data-key="downloads"]) b {white-space:normal}
+
+#monitor135:not([hidden]) {
+  border:1px solid var(--edge); border-radius:10px; margin:8px 0; overflow-wrap:anywhere
+}
+#monitor135 .local135 {
+  display:grid; grid-template-columns:22px minmax(0,1fr) auto; align-items:center;
+  gap:6px 10px; padding:9px 12px
+}
+#monitor135 svg {
+  width:22px; height:22px; stroke:var(--action); stroke-width:1.7;
+  stroke-linejoin:round; stroke-linecap:round; fill:none
+}
+#monitor135 .local135 small {display:block; margin:1px 0 0}
+#monitor135 button {min-width:132px; white-space:normal}
+#monitor135 button[aria-pressed=true] {background:var(--picked); color:var(--action)}
+#monitor135 summary {padding:7px 12px; font-size:13px; cursor:pointer}
+#interfaces135 {display:flex; flex-wrap:wrap; gap:5px; padding:6px 12px}
+#interfaces135 span {background:var(--panel); border-radius:6px; padding:5px 8px; font-size:13px}
+#localNotice135:not(:empty) {padding:0 12px 8px; color:var(--secondary); font-size:13px}
+@media(max-width:540px) {
+  #monitor135 .local135 {grid-template-columns:22px minmax(0,1fr)}
+  #monitor135 button {grid-column:1/-1}
+}
 /* Leave the entire native summary clickable. Align the mark to the first line
    even when the title wraps or is replaced with a fresh reading. */
 details > summary {
@@ -29019,12 +29214,13 @@ const historyConnections131 = (() => {
 
   function entry(r, index) {
     const receipt = r.kind === 'receipt', gap = r.kind === 'gap'
+    const partial = gap && /^(Partial socket sample · |[0-9]+ ambiguous or incomplete rows$)/.test(r.reason)
     const terminal = r.kind === 'close' || r.kind === 'failed'
     const sent = r.deltaTx > 0, received = r.deltaRx > 0
     const direct = phases.has(r.kind), start = r.kind === 'operation', residual = r.kind === 'residual', advisory = r.kind === 'review'
     const reported = r.kind === 'connect' && r.reason === 'curl reported peer'
-    const label = reported ? 'curl peer' : direct ? phases.get(r.kind) : residual ? 'Process only' : advisory ? 'Past review' : receipt ? 'Task receipt' : gap ? 'Coverage gap' :
-      r.kind === 'baseline' ? 'First reading' : r.kind === 'reset' ? 'Counter reset' :
+    const label = reported ? 'curl peer' : direct ? phases.get(r.kind) : residual ? 'Process only' : advisory ? 'Past review' : receipt ? 'Task receipt' : partial ? 'Partial sample' : gap ? 'Coverage gap' :
+      r.kind === 'baseline' ? (r.rx == null && r.tx == null ? 'Socket only' : 'First reading') : r.kind === 'reset' ? 'Counter reset' :
       sent && received ? 'Both directions' : sent && r.deltaRx === 0 ? 'Sent only' :
       received && r.deltaTx === 0 ? 'Received only' : sent ? 'Sent' : received ? 'Received' : 'Observation'
     const pid = r.pid == null ? '' : ' · PID ' + r.pid
@@ -29246,6 +29442,79 @@ const historyConnections131 = (() => {
     const node = document.querySelector('.captureMini134')
     if (node && node.textContent !== compactText) node.textContent = compactText
   }
+  let localExpiry, pendingLocal, localReply
+  const localButton = $('localToggle135')
+  const localNotice = $('localNotice135')
+  localButton.onclick = () => {
+    if (pendingLocal || localButton.disabled) return
+    const stop = localButton.getAttribute('aria-pressed') === 'true'
+    pendingLocal = {stop}
+    localReply = setTimeout(() => {
+      if (!pendingLocal) return
+      pendingLocal = null
+      localNotice.textContent = 'No confirmation received. Check the latest inspection status.'
+    },6500)
+    localNotice.textContent = stop ? 'Stopping inspection…' : 'Requesting inspection…'
+    send('connections131', stop ? 'local-stop' : 'local-start')
+  }
+
+  function inspection(info, current) {
+    clearTimeout(localExpiry)
+    const m = info?.monitor
+    const panel = $('monitor135')
+    panel.hidden = !m
+    if (!m) {
+      localButton.setAttribute('aria-pressed','false')
+      pendingLocal = null
+      for (const id of ['localNotice135','localValue135','interfaces135','cost135']) $(id).textContent = ''
+      return ''
+    }
+    const now = Date.now()/1000
+    const active = !!m.active && Number.isFinite(m.ends) && m.ends > now && m.ends-now <= 31
+    const r = m.sample
+    const dated = active && Number.isFinite(r?.ts) && r.ts <= now && now-r.ts < 18 &&
+      Number.isFinite(r.seconds) && r.seconds > 0 && r.seconds < 18
+    const note = {
+      off:'Connection history permission changed.', gap:'Stopped after a sampling gap.',
+      reset:'Counters reset. Start a new inspection.', cost:'Counter read exceeded its time budget.',
+      busy:'Sampling paused to protect the history queue.', unavailable:'Interface counters unavailable.',
+      ended:'Inspection ended.'
+    }
+    const state = active ? 'Inspecting until ' + time(m.ends) : m.active ? 'Inspection expired.' : note[m.state] || ''
+    const value = active ? dated ? amount(r.rx) + ' received in ' + num(r.seconds,1,' s') :
+      'Waiting for paired readings' : 'Loopback · on demand'
+    if ($('localValue135').textContent !== value) $('localValue135').textContent = value
+    localButton.setAttribute('aria-pressed',String(!!active))
+    localButton.textContent = active ? 'Stop inspection' : 'Inspect for 30 s'
+    localButton.disabled = !active && (!current || m.retryIn > 0)
+    if (pendingLocal && !!active !== pendingLocal.stop) {
+      clearTimeout(localReply)
+      pendingLocal = null
+    }
+    const message = state + (m.retryIn > 0 ? ' Cooling down.' : '')
+    if (!pendingLocal && localNotice.textContent !== message) localNotice.textContent = message
+    const links = current ? (info.coverage.interfaces || []) : []
+    const list = $('interfaces135')
+    const signature = JSON.stringify(links)
+    if (list.dataset.snapshot !== signature || !list.childElementCount) {
+      list.dataset.snapshot = signature
+      const items = links.map(row => {
+        const item = document.createElement('span')
+        item.textContent = row.name + '  ↓ ' + amount(row.rx) + '  ↑ ' + amount(row.tx)
+        return item
+      })
+      list.replaceChildren(...(items.length ? items : ['No fresh link measurements']))
+    }
+    $('cost135').textContent = 'Packet capture off · Physical counter CPU time ' +
+      (current && Number.isFinite(m.costMs) ? num(m.costMs,3,' ms') : 'unavailable')
+    if (active) {
+      const until = dated ? Math.min(m.ends,r.ts+18) : m.ends
+      localExpiry = setTimeout(() => comparison(info,false), Math.ceil((until-now)*1000)+1)
+    }
+    return active ? ' · Loopback ' + (dated ? amount(r.rx) : 'sampling') :
+      m.retryIn > 0 ? ' · Counter cooldown' : ''
+  }
+
   function comparison(info, portable) {
     clearTimeout(comparisonExpiry)
     const c = info.coverage
@@ -29263,19 +29532,20 @@ const historyConnections131 = (() => {
     const tcp = current ? count(c.tcpSeen) : 'Unknown'
     const mismatch = current && [c.unmatchedRx && 'received', c.unmatchedTx && 'sent'].filter(Boolean).join(' + ')
     const cue = mismatch ? 'Link bytes ' + mismatch + ' · no matching socket change' : ''
-    compactText = state + when + (current ? ' · New TCP pairs ' + tcp : '') + (cue ? ' · ' + cue : '') + ' ↗'
+    const local = inspection(available ? info : null, current)
+    compactText = state + when + local + (current ? ' · New TCP pairs ' + tcp : '') + (cue ? ' · ' + cue : '') + ' ↗'
     showCompact()
     if (current) {
-      comparisonExpiry = setTimeout(() => comparison({state:info.state, coverage:c},false), Math.ceil((18-age)*1000))
+      comparisonExpiry = setTimeout(() => comparison({state:info.state, coverage:c, monitor:info.monitor},false), Math.ceil((18-age)*1000))
     }
     const delta = (label, rx, tx) => '<span role="group" aria-label="' + label + ' · received ' + amount(rx) +
       ' · sent ' + amount(tx) + '">' + label + '<b aria-hidden="true"><span>↓ ' + amount(rx) +
       '</span><i> · </i><span>↑ ' + amount(tx) + '</span></b></span>'
-    const caption = cue || 'Brief connections can go unseen'
+    const caption = (cue || 'Brief connections can go unseen') + local
     const content = '<span><strong>' + state + when + '</strong>' +
       (current ? num(c.seconds,1,' s') + ' · ' : '') + caption + '</span>' +
       (current ? '<span>New TCP pairs<b>' + tcp + '</b></span>' +
-        delta('Links',c.linkRx,c.linkTx) + delta('Sockets',c.socketRx,c.socketTx) : '')
+        delta('Links',c.linkRx,c.linkTx) + delta('Non-loopback sockets',c.socketRx,c.socketTx) : '')
     for (const node of surfaces) {
       node.hidden = portable || (!available && dialog.contains(node))
       node.dataset.caution = String(partial || !!cue || expired)
@@ -29295,7 +29565,7 @@ const historyConnections131 = (() => {
     $('coverage131').textContent = frame.portable ? 'Available on the Mac supervisor only.' :
       info.state === 'off' ? 'Off · see Connection history in the Mac guide to opt in.' :
       disabled ? 'Local history unavailable. Check the Mac guide for setup.' :
-      quantity(info.count, 'record') + ' · ' + quantity(info.gaps, 'gap') + ' · ' + count(info.dropped) + (info.dropped === 1 ? ' batch dropped' : ' batches dropped')
+      quantity(info.count, 'record') + ' · ' + quantity(info.gaps, 'coverage notice') + ' · ' + count(info.dropped) + (info.dropped === 1 ? ' batch dropped' : ' batches dropped')
     $('capacity131').textContent = disabled ? '' : 'Estimated history at current intake · ' + projected(info.projectedSeconds)
     $('bounds131').textContent = disabled ? '' : 'Last sample ' + time(info.ts) + '. Local retention up to ' + count(info.retentionDays) +
       ' days or ' + count(info.maxRows) + ' rows, whichever comes first. Oldest record ' + time(info.oldest) + '.'
@@ -29372,6 +29642,9 @@ const historyConnections131 = (() => {
     $('traceLabel131').textContent = $('tools131').textContent = $('receipts131').textContent = ''
     $('query131').reset()
     coverage(null, true)
+    clearTimeout(localReply)
+    send('connections131','local-stop')
+    pendingLocal = null
     $('limits131').open = false
     $('riskRows131').replaceChildren()
     $('coverage131').textContent = $('capacity131').textContent = $('bounds131').textContent = ''

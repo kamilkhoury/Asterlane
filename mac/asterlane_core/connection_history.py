@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 from .behavior import Behavior
+from .monitoring import Monitor
 from .network_coverage import compare
 from .history_read import Inspector, Intake, unavailable
 from .operations import require_history as _permission
@@ -116,11 +117,19 @@ def _side(text, version):
     return str(addr), int(number)
 
 
-def parse(raw, births):
+def parse(raw, births, *, reasons=None, unmeasured=None):
     """Filter before enqueue. Neither nettop text nor arbitrary process names leave this call."""
-    rows, duplicates = {}, set()
+    rows, duplicates, malformed = {}, set(), set()
     owner = None
+    missing = {} if unmeasured is None else unmeasured
     omitted = 0
+
+    def reject(reason, count=1):
+        nonlocal omitted
+        omitted += count
+        if reasons is not None:
+            reasons[reason] = reasons.get(reason, 0) + count
+
     for line in raw.splitlines():
         label, *fields = line.rsplit(",", 3)
         if "<->" not in label:
@@ -142,29 +151,54 @@ def parse(raw, births):
         destination = pair.rpartition("<->")[2].strip()
         if "*" in destination or destination.endswith((":0", ".0")):
             continue
-        if not owner or len(fields) != 3 or len(rows) >= 2048:
-            omitted += 1
+        if not owner or len(fields) != 3:
+            reject("owner" if not owner else "columns")
             continue
         try:
             local, peer = pair.split("<->")
             src, port = _side(local, int(mode[-1]))
             dst, remote = _side(peer, int(mode[-1]))
+        except ValueError:
+            reject("endpoints")
+            continue
+        pid, birth, app, source, tool = owner
+        key = pid, birth, mode[:3].upper(), port, dst, remote, src
+        # An extra row can invalidate a retained identity even at capacity.
+        if key in duplicates:
+            reject("duplicate")
+            continue
+        if key in malformed:
+            malformed.remove(key)
+            duplicates.add(key)
+            reject("duplicate", 2)
+            continue
+        if key in rows or key in missing:
+            duplicates.add(key)
+            rows.pop(key, None)
+            missing.pop(key, None)
+            reject("duplicate", 2)
+            continue
+        if len(rows) + len(missing) + len(duplicates) + len(malformed) >= 2048:
+            reject("limit")
+            continue
+        if not fields[0].strip() and not fields[1].strip():
+            # A short-lived socket may exist without totals. Retain its identity
+            # only for private history and never use it to calculate byte deltas.
+            missing[key] = (None, None, app, source, tool)
+            continue
+        try:
             rx, tx = int(fields[0]), int(fields[1])
             if not _number(rx) or not _number(tx):
                 raise ValueError()
         except ValueError:
-            omitted += 1
+            malformed.add(key)
             continue
-        pid, birth, app, source, tool = owner
-        key = pid, birth, mode[:3].upper(), port, dst, remote, src
-        if key in rows:
-            duplicates.add(key)
-            omitted += 1
-        else:
-            rows[key] = (rx, tx, app, source, tool)
-    for key in duplicates:
-        rows.pop(key)
-    return rows, omitted + len(duplicates)
+        rows[key] = (rx, tx, app, source, tool)
+    if malformed:
+        reject("invalid counters", len(malformed))
+    if missing:
+        reject("no counters", len(missing))
+    return rows, omitted
 
 
 def event(ts, kind, **kwargs):
@@ -364,6 +398,7 @@ class ConnectionHistory:
         self.closed = threading.Event()
         self.status = dict(state="waiting", ts=None, count=0, oldest=None, gaps=0)
         self.dropped = 0
+        self.monitor = Monitor(self.root)
         self.outbox = TransportDelivery(self.root)
         self.query = None
         self.until = 0
@@ -382,20 +417,25 @@ class ConnectionHistory:
 
     def observe(self, raw, births, ts, now, *, cursor=None, seed=None, links=None):
         try:
-            rows, omitted = parse(raw, births)
+            reasons, unmeasured = {}, {}
+            rows, omitted = parse(raw, births, reasons=reasons, unmeasured=unmeasured)
             prior = None
             if seed is not None and cursor:
                 buffered, _ = parse(seed[0], seed[1])
                 # parse() removes ambiguous tuples. Unrelated malformed rows
                 # must not invalidate a matched pair of unambiguous counters.
                 prior = (buffered, seed[2], seed[3])
-            self._put(("sample", ts, now, rows, omitted, cursor, prior, links))
+            self._put(("sample", ts, now, rows, omitted, cursor, prior, links, reasons, unmeasured))
             return rows, omitted
         except (ValueError, TypeError, AttributeError, OverflowError):
             self._put(("gap", ts))
             return {}, 1
 
+    def link_sample(self, clock):
+        return self.monitor.sample(clock, self.closed.is_set() or self.work.qsize() >= 8)
+
     def unavailable(self):
+        self.monitor.stop("gap")
         self._put(("gap", int(time.time())))
 
     def attribute(self, ts, births, origins):
@@ -438,6 +478,13 @@ class ConnectionHistory:
                 self.delivery.defer()
 
     def request(self, value):
+        if value == "local-start":
+            if not self.closed.is_set():
+                self.monitor.start()
+            return
+        if value == "local-stop":
+            self.monitor.stop()
+            return
         self.query = None
         if value == "close":
             self.reader.result = None
@@ -462,6 +509,7 @@ class ConnectionHistory:
 
     def view(self, now):
         out = dict(self.status, retentionDays=DAYS, maxRows=LIMIT, dropped=self.dropped)
+        out["monitor"] = self.monitor.view()
         out["transportDelivery"] = self.outbox.view()
         out["receiptDelivery"] = self.delivery.view()
         if out["ts"] and not 0 <= now - out["ts"] <= 18:
@@ -474,6 +522,7 @@ class ConnectionHistory:
         return out
 
     def close(self):
+        self.monitor.stop()
         self.outbox.seal()
         self.closed.set()
         self.worker.join(timeout=1.2)
@@ -527,7 +576,7 @@ class ConnectionHistory:
                     changed = False
                     with db:
                         if op == "sample":
-                            _, ts, clock, rows, skipped, cursor, seed, links = task
+                            _, ts, clock, rows, skipped, cursor, seed, links, reasons, unmeasured = task
                             if cursor:
                                 epoch, seq = cursor
                                 last = db.execute("SELECT epoch,seq FROM sample_cursor WHERE slot=1").fetchone()
@@ -544,9 +593,10 @@ class ConnectionHistory:
                             dt = clock - previous
                             missing = self.dropped - missed
                             continuity = bool(previous and 0 < dt <= 18 and 0 < ts - stamp <= 18 and not missing)
+                            incomplete = bool(skipped or (continuity and last_skipped))
                             coverage = compare(ts, dt if continuity and abs(dt - (ts - stamp)) <= 2 else 0,
                                                "independent" if cursor else "local",
-                                               last_links, links, old, rows, skipped or last_skipped)
+                                               last_links, links, old, rows, incomplete)
                             db.execute("INSERT OR REPLACE INTO coverage_latest VALUES(1,?,?,?,?)",
                                        (ts, coverage["state"], coverage["unmatchedRx"], coverage["unmatchedTx"]))
                             if previous and not continuity:
@@ -554,7 +604,11 @@ class ConnectionHistory:
                             elif not previous and self.status["count"]:
                                 db.execute(INSERT, event(ts, "gap", reason="Collector resumed"))
                             if skipped:
-                                db.execute(INSERT, event(ts, "gap", reason=f"{skipped} ambiguous or incomplete rows"))
+                                detail = ", ".join(f"{n} {k}" for k, n in sorted(reasons.items()))
+                                db.execute(INSERT, event(ts, "gap", reason="Partial socket sample · " + detail))
+                                for _, row in observations(ts, {}, unmeasured, 0):
+                                    row["reason"] = "Socket observed without byte counters"
+                                    db.execute(INSERT, row)
                             # The detector reads only earlier rows. Never train on
                             # the observation currently being evaluated.
                             try:
@@ -601,11 +655,13 @@ class ConnectionHistory:
                         self.delivery.committed(batch)
                     if op == "sample":
                         last_links, last_skipped = links, skipped
+                        if missing or (previous and not continuity):
+                            self.monitor.stop("gap")
                         self.status["coverage"] = coverage
-                        self.status["analysis"] = None if skipped or missing else analysis
+                        self.status["analysis"] = None if incomplete or missing else analysis
                         previous_reviews = reviews
                         old, previous, stamp, missed = rows, clock, ts, self.dropped
-                        partial = skipped or missing or any(not k[1] or k[1].startswith("ps-") for k in rows)
+                        partial = incomplete or missing or any(not k[1] or k[1].startswith("ps-") for k in rows)
                         self.status.update(state="partial" if partial else "observing", ts=ts)
                     elif op == "gap":
                         previous_reviews = {}

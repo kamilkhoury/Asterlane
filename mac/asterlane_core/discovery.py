@@ -6,6 +6,9 @@ from pathlib import Path
 
 import adaptive112
 
+from . import destinations
+from .transfer_ledger import identity as transfer_id
+
 
 PARTIAL = {
     ".part": "Firefox or another client",
@@ -42,7 +45,8 @@ def safari_payload(parent, name):
 
 
 class Discovery:
-    def __init__(self):
+    def __init__(self, root=None):
+        self.root = root
         self.known = {}
         self.recent = {}
         self.rates = {}
@@ -82,6 +86,8 @@ class Discovery:
         skipped = checked = 0
         truncated = native.get("publisherCount", 0) > 1024
         partials, rates, known, recent = [], {}, {}, {}
+        locations = []
+        remember = destinations.enabled(self.root)
         for index, (folder, expected) in enumerate(folders):
             location = f"Folder {index}" if index else "Downloads"
             try:
@@ -152,6 +158,11 @@ class Discovery:
                     if old and old[:3] == (name, size, mtime):
                         continue
                     phase = "created" if not old else "renamed" if old[0] != name else "modified"
+                    if (remember and phase in ("created", "renamed") and not name.startswith(".")
+                            and len(locations) < destinations.LIMIT):
+                        expected = (*key[0], size, mtime)
+                        locations.append((transfer_id("File observation", str(key)),
+                                          folder / name, int(now), expected))
                     events[key] = dict(id=str(key), location=location, name=label(name),
                                        size=size, ts=int(now), phase=phase, ambiguous=False)
                 if complete:
@@ -163,6 +174,8 @@ class Discovery:
                 truncated = True
                 events = dict(sorted(events.items(), key=lambda kv: -kv[1]["ts"])[:512])
             recent[scope] = events
+        if locations:
+            destinations.observed(self.root, locations)
         self.known, self.recent, self.rates = known, recent, rates
         rows = [row for events in recent.values() for row in events.values()]
         for (idx, name), owners in publishers.items():

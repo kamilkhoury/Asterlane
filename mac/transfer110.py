@@ -6,7 +6,7 @@ from pathlib import Path
 from threading import Lock
 from urllib.parse import urlsplit
 from Transfer107 import download
-from asterlane_core import transport_events
+from asterlane_core import destinations, transport_events
 from asterlane_core.transfer_ledger import identity as transfer_id
 from bandwidth107 import atomic, ROOT
 import time
@@ -79,9 +79,14 @@ def submit(url, dest, durable=False, root=ROOT, attempt=0, expected=None):
             if durable and identity(p) != parent:
                 raise ValueError("Destination changed")
             operation = transfer_id("Managed HTTPS", row["id113"])
+            publication = []
             n = download.fetch((url, None, p), progress, parent if durable else None,
+                               publication=publication,
                                connection=partial(transport_events.ManagedConnection, operation=operation))
-            progress(state="Saved", size=n, end=int(time.time()))
+            end = int(time.time())
+            progress(state="Saved", size=n, end=end)
+            if publication:
+                destinations.record(root, operation, p, end, u.hostname, expected=publication[0])
             if durable:
                 ticket.unlink(missing_ok=True)
         except Exception as e:

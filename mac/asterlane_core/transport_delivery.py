@@ -13,6 +13,7 @@ import time
 from .operations import LIFETIME, labels, require_history
 from .transfer_origin import KINDS, TOOLS
 
+DIRECT_SOURCES = ("Managed HTTPS", "Local inference", "Paired device", "Home Assistant")
 LIMIT = 2048
 MAX_BYTES = 2 * 1024 * 1024
 TOKEN = re.compile("[0-9a-f]{32}")
@@ -81,7 +82,7 @@ def _clean(item, now):
         else:
             allowed.update(("parent", "flow_id", "proto", "local", "peer", "port", "remote"))
             if (kind not in REASONS or row.get("app", "Asterlane") != "Asterlane"
-                    or row.get("source") not in (None, "Managed HTTPS", "Local inference")
+                    or row.get("source") not in (None, *DIRECT_SOURCES)
                     or row.get("proto", "TCP") != "TCP"):
                 raise ValueError()
             if "parent" in row and (row["source"] != "Managed HTTPS" or not TOKEN.fullmatch(row["parent"])):

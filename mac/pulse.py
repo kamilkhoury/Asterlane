@@ -511,11 +511,15 @@ def work():
                         if q["kind"] not in ("Snapshot", "Verified copy"):
                             q.update(size=0, checked=0)
                 elif q["state"] == "Done":
+                    q["end"] = int(time.time())
                     q.pop("error", None)
                     q["phase"] = "Verified" if q.get("digest") else "Complete"
                 event(q["kind"] + " · " + q["state"] + " · " + key)
                 iters.pop(key, None)
                 persist()
+            if q["state"] == "Done" and q["kind"] in ("Verified copy", "Snapshot") and q.get("dest"):
+                uid = downloads85.identity("File queue", (q["id"], q["since"]))
+                destinations.record(D, uid, q["dest"], q["end"])
         budget = lastSample.get("chargePlan", {}).get("percent", 100)
         if 0 < budget < 100:
             delay = max(delay, min(2, (time.monotonic() - tick) * (100 / budget - 1)))
@@ -787,6 +791,7 @@ import registry113
 from asterlane_core import attribution, sensors
 from Transfer107 import receipts14
 import downloads85
+from asterlane_core import destinations
 import sentinel86
 import bandwidth107
 import transfer110
@@ -985,7 +990,7 @@ def run():
         values = dict(
             cpu=fetch("cpu", ticks),
             disk=fetch("disk", disk124.capture),
-            network=fetch("net", network),
+            network=fetch("net", connections.monitor.overview if connections else network),
             swapIn=s.get("swapIn"),
             swapOut=s.get("swapOut"),
         )
@@ -1451,6 +1456,12 @@ def run():
             display = dict(display, connections131=history_page or {"state": "unavailable"})
         else:
             display = dict(display, connections131={"state": connection_state})
+        # Keep destination controls local, after publication of redacted snapshots.
+        if download_frame.ledger.enabled:
+            local = fetch("Download locations", lambda: download_frame.destinations136.enrich(
+                s["downloads85"], t))
+            if local:
+                display = dict(display, downloads85=local)
         cadence = 2 if visible else 5
         display["cost130"] = budget.snapshot(timings, cadence)
         encoding = time.monotonic()

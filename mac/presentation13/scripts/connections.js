@@ -85,12 +85,13 @@ const historyConnections131 = (() => {
 
   function entry(r, index) {
     const receipt = r.kind === 'receipt', gap = r.kind === 'gap'
+    const partial = gap && /^(Partial socket sample · |[0-9]+ ambiguous or incomplete rows$)/.test(r.reason)
     const terminal = r.kind === 'close' || r.kind === 'failed'
     const sent = r.deltaTx > 0, received = r.deltaRx > 0
     const direct = phases.has(r.kind), start = r.kind === 'operation', residual = r.kind === 'residual', advisory = r.kind === 'review'
     const reported = r.kind === 'connect' && r.reason === 'curl reported peer'
-    const label = reported ? 'curl peer' : direct ? phases.get(r.kind) : residual ? 'Process only' : advisory ? 'Past review' : receipt ? 'Task receipt' : gap ? 'Coverage gap' :
-      r.kind === 'baseline' ? 'First reading' : r.kind === 'reset' ? 'Counter reset' :
+    const label = reported ? 'curl peer' : direct ? phases.get(r.kind) : residual ? 'Process only' : advisory ? 'Past review' : receipt ? 'Task receipt' : partial ? 'Partial sample' : gap ? 'Coverage gap' :
+      r.kind === 'baseline' ? (r.rx == null && r.tx == null ? 'Socket only' : 'First reading') : r.kind === 'reset' ? 'Counter reset' :
       sent && received ? 'Both directions' : sent && r.deltaRx === 0 ? 'Sent only' :
       received && r.deltaTx === 0 ? 'Received only' : sent ? 'Sent' : received ? 'Received' : 'Observation'
     const pid = r.pid == null ? '' : ' · PID ' + r.pid
@@ -312,6 +313,79 @@ const historyConnections131 = (() => {
     const node = document.querySelector('.captureMini134')
     if (node && node.textContent !== compactText) node.textContent = compactText
   }
+  let localExpiry, pendingLocal, localReply
+  const localButton = $('localToggle135')
+  const localNotice = $('localNotice135')
+  localButton.onclick = () => {
+    if (pendingLocal || localButton.disabled) return
+    const stop = localButton.getAttribute('aria-pressed') === 'true'
+    pendingLocal = {stop}
+    localReply = setTimeout(() => {
+      if (!pendingLocal) return
+      pendingLocal = null
+      localNotice.textContent = 'No confirmation received. Check the latest inspection status.'
+    },6500)
+    localNotice.textContent = stop ? 'Stopping inspection…' : 'Requesting inspection…'
+    send('connections131', stop ? 'local-stop' : 'local-start')
+  }
+
+  function inspection(info, current) {
+    clearTimeout(localExpiry)
+    const m = info?.monitor
+    const panel = $('monitor135')
+    panel.hidden = !m
+    if (!m) {
+      localButton.setAttribute('aria-pressed','false')
+      pendingLocal = null
+      for (const id of ['localNotice135','localValue135','interfaces135','cost135']) $(id).textContent = ''
+      return ''
+    }
+    const now = Date.now()/1000
+    const active = !!m.active && Number.isFinite(m.ends) && m.ends > now && m.ends-now <= 31
+    const r = m.sample
+    const dated = active && Number.isFinite(r?.ts) && r.ts <= now && now-r.ts < 18 &&
+      Number.isFinite(r.seconds) && r.seconds > 0 && r.seconds < 18
+    const note = {
+      off:'Connection history permission changed.', gap:'Stopped after a sampling gap.',
+      reset:'Counters reset. Start a new inspection.', cost:'Counter read exceeded its time budget.',
+      busy:'Sampling paused to protect the history queue.', unavailable:'Interface counters unavailable.',
+      ended:'Inspection ended.'
+    }
+    const state = active ? 'Inspecting until ' + time(m.ends) : m.active ? 'Inspection expired.' : note[m.state] || ''
+    const value = active ? dated ? amount(r.rx) + ' received in ' + num(r.seconds,1,' s') :
+      'Waiting for paired readings' : 'Loopback · on demand'
+    if ($('localValue135').textContent !== value) $('localValue135').textContent = value
+    localButton.setAttribute('aria-pressed',String(!!active))
+    localButton.textContent = active ? 'Stop inspection' : 'Inspect for 30 s'
+    localButton.disabled = !active && (!current || m.retryIn > 0)
+    if (pendingLocal && !!active !== pendingLocal.stop) {
+      clearTimeout(localReply)
+      pendingLocal = null
+    }
+    const message = state + (m.retryIn > 0 ? ' Cooling down.' : '')
+    if (!pendingLocal && localNotice.textContent !== message) localNotice.textContent = message
+    const links = current ? (info.coverage.interfaces || []) : []
+    const list = $('interfaces135')
+    const signature = JSON.stringify(links)
+    if (list.dataset.snapshot !== signature || !list.childElementCount) {
+      list.dataset.snapshot = signature
+      const items = links.map(row => {
+        const item = document.createElement('span')
+        item.textContent = row.name + '  ↓ ' + amount(row.rx) + '  ↑ ' + amount(row.tx)
+        return item
+      })
+      list.replaceChildren(...(items.length ? items : ['No fresh link measurements']))
+    }
+    $('cost135').textContent = 'Packet capture off · Physical counter CPU time ' +
+      (current && Number.isFinite(m.costMs) ? num(m.costMs,3,' ms') : 'unavailable')
+    if (active) {
+      const until = dated ? Math.min(m.ends,r.ts+18) : m.ends
+      localExpiry = setTimeout(() => comparison(info,false), Math.ceil((until-now)*1000)+1)
+    }
+    return active ? ' · Loopback ' + (dated ? amount(r.rx) : 'sampling') :
+      m.retryIn > 0 ? ' · Counter cooldown' : ''
+  }
+
   function comparison(info, portable) {
     clearTimeout(comparisonExpiry)
     const c = info.coverage
@@ -329,19 +403,20 @@ const historyConnections131 = (() => {
     const tcp = current ? count(c.tcpSeen) : 'Unknown'
     const mismatch = current && [c.unmatchedRx && 'received', c.unmatchedTx && 'sent'].filter(Boolean).join(' + ')
     const cue = mismatch ? 'Link bytes ' + mismatch + ' · no matching socket change' : ''
-    compactText = state + when + (current ? ' · New TCP pairs ' + tcp : '') + (cue ? ' · ' + cue : '') + ' ↗'
+    const local = inspection(available ? info : null, current)
+    compactText = state + when + local + (current ? ' · New TCP pairs ' + tcp : '') + (cue ? ' · ' + cue : '') + ' ↗'
     showCompact()
     if (current) {
-      comparisonExpiry = setTimeout(() => comparison({state:info.state, coverage:c},false), Math.ceil((18-age)*1000))
+      comparisonExpiry = setTimeout(() => comparison({state:info.state, coverage:c, monitor:info.monitor},false), Math.ceil((18-age)*1000))
     }
     const delta = (label, rx, tx) => '<span role="group" aria-label="' + label + ' · received ' + amount(rx) +
       ' · sent ' + amount(tx) + '">' + label + '<b aria-hidden="true"><span>↓ ' + amount(rx) +
       '</span><i> · </i><span>↑ ' + amount(tx) + '</span></b></span>'
-    const caption = cue || 'Brief connections can go unseen'
+    const caption = (cue || 'Brief connections can go unseen') + local
     const content = '<span><strong>' + state + when + '</strong>' +
       (current ? num(c.seconds,1,' s') + ' · ' : '') + caption + '</span>' +
       (current ? '<span>New TCP pairs<b>' + tcp + '</b></span>' +
-        delta('Links',c.linkRx,c.linkTx) + delta('Sockets',c.socketRx,c.socketTx) : '')
+        delta('Links',c.linkRx,c.linkTx) + delta('Non-loopback sockets',c.socketRx,c.socketTx) : '')
     for (const node of surfaces) {
       node.hidden = portable || (!available && dialog.contains(node))
       node.dataset.caution = String(partial || !!cue || expired)
@@ -361,7 +436,7 @@ const historyConnections131 = (() => {
     $('coverage131').textContent = frame.portable ? 'Available on the Mac supervisor only.' :
       info.state === 'off' ? 'Off · see Connection history in the Mac guide to opt in.' :
       disabled ? 'Local history unavailable. Check the Mac guide for setup.' :
-      quantity(info.count, 'record') + ' · ' + quantity(info.gaps, 'gap') + ' · ' + count(info.dropped) + (info.dropped === 1 ? ' batch dropped' : ' batches dropped')
+      quantity(info.count, 'record') + ' · ' + quantity(info.gaps, 'coverage notice') + ' · ' + count(info.dropped) + (info.dropped === 1 ? ' batch dropped' : ' batches dropped')
     $('capacity131').textContent = disabled ? '' : 'Estimated history at current intake · ' + projected(info.projectedSeconds)
     $('bounds131').textContent = disabled ? '' : 'Last sample ' + time(info.ts) + '. Local retention up to ' + count(info.retentionDays) +
       ' days or ' + count(info.maxRows) + ' rows, whichever comes first. Oldest record ' + time(info.oldest) + '.'
@@ -438,6 +513,9 @@ const historyConnections131 = (() => {
     $('traceLabel131').textContent = $('tools131').textContent = $('receipts131').textContent = ''
     $('query131').reset()
     coverage(null, true)
+    clearTimeout(localReply)
+    send('connections131','local-stop')
+    pendingLocal = null
     $('limits131').open = false
     $('riskRows131').replaceChildren()
     $('coverage131').textContent = $('capacity131').textContent = $('bounds131').textContent = ''

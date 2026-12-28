@@ -482,7 +482,7 @@ function downloads85() {
   )
   $('done106').hidden = !done.length
   $('title106').textContent =
-    'Completed · ' +
+    'Completed model archives · ' +
     done.reduce((n, [x]) => n + x.repos.length, 0) +
     ' repositories　·　' +
     done.map(([x, n]) => n + ' · ' + date106(x.ts)).join(' · ')

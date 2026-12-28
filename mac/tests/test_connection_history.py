@@ -127,3 +127,47 @@ class ConnectionHistoryTests(unittest.TestCase):
             page = w.view(self.t)["page"]
             self.assertEqual({row["port"] for row in page["rows"]}, ports)
             self.assertEqual(len(page["rows"]), len(ports))
+
+    def test_absent_counters_preserve_endpoint_without_inventing_bytes(self):
+        raw = "curl.51,1,1,\ntcp6 [2001:db8::1]:52204<->[2001:db8::2]:443,,,\n"
+        good = raw.replace(",,,", ",15,19,")
+        w = self.worker()
+        for i, entry in enumerate((good, raw, good, good.replace(",15,", ",20,"))):
+            stamp = self.t + i * 5
+            w.observe(entry + sample(100+i, 8), {51:"42"}, stamp, 100+5*i)
+            limit = time.monotonic()+2
+            while w.status["ts"] != stamp and time.monotonic() < limit:
+                time.sleep(.01)
+            self.assertEqual(w.status["ts"], stamp)
+            self.assertEqual(w.status["state"], "partial" if i in (1,2) else "observing")
+        self.assertTrue(w.close())
+        rows = self.read()
+        self.assertEqual([r["reason"] for r in rows if r["kind"]=="gap"],
+                         ["Partial socket sample · 1 no counters"])
+        v6 = [r for r in rows if r["local"]=="2001:db8::1"]
+        self.assertEqual([r["kind"] for r in v6], ["baseline","baseline","activity"])
+        self.assertIsNone(v6[1]["rx"])
+        self.assertIsNone(v6[1]["tx"])
+        self.assertEqual(v6[2]["deltaRx"], 5)
+        self.assertTrue(any(r["deltaRx"] == 3 for r in rows))
+
+    def test_partial_reason_and_duplicate_at_capacity(self):
+        rows = "".join(sample(10, 2, local=20000+i) for i in range(2048))
+        reasons, missing = {}, {}
+        good, total = ledger.parse(rows + sample(1, 2) + sample(2,3,local=20000)*2, {51:"42"},
+                                   reasons=reasons, unmeasured=missing)
+        self.assertEqual((len(good), total, missing), (2047, 4, {}))
+        self.assertEqual(reasons, {"limit":1,"duplicate":3})
+        self.assertFalse(any(k[3]==20000 for k in good))
+        reasons.clear()
+        entries = sample("", "") + sample(4,8) + sample(-1, 6, local=20001)
+        self.assertEqual(ledger.parse(entries,{51:"42"},reasons=reasons,unmeasured=missing), ({},3))
+        self.assertEqual(reasons, {"duplicate":2, "invalid counters":1})
+        self.assertFalse(missing)
+
+    def test_duplicate_counter_order(self):
+        valid, invalid = sample(4, 8), sample(-1, 2)
+        for raw in (valid + invalid, invalid + valid):
+            reasons = {}
+            self.assertEqual(ledger.parse(raw, {51:"42"}, reasons=reasons), ({}, 2))
+            self.assertEqual(reasons, {"duplicate": 2})

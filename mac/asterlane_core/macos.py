@@ -303,7 +303,22 @@ def process_rows(model_root, last, dt, observations=None, priorities=None):
     return rows, now, meta
 
 
-def network(*, timeout=3):
+def _loopback(fields):
+    from .link_counters import Counters
+    if len(fields) not in (10, 11):
+        return None
+    link = re.fullmatch(r"<Link#([0-9]{1,10})>", fields[2])
+    raw = fields[-5], fields[-2]
+    if not link or not all(re.fullmatch(r"[0-9]{1,20}", v) for v in raw):
+        return None
+    index = int(link[1])
+    values = tuple(map(int, raw))
+    if 0 < index <= 0x7fffffff and max(values) < 2**64:
+        return Counters(values, index)
+    return None
+
+
+def network(*, timeout=3, loopback=None):
     d = {}
     lines = cmd("/usr/sbin/netstat", "-ibn", timeout=timeout).splitlines()
     if not lines or lines[0].split() != (
@@ -313,6 +328,9 @@ def network(*, timeout=3):
     # Point-to-point interfaces can omit Address. The seven counters stay aligned.
     for line in lines[1:]:
         a = line.split()
+        if (loopback is not None and len(a) >= 3 and a[0].rstrip("*") == "lo0"
+                and a[2].startswith("<Link")):
+            loopback(_loopback(a))
         if (
             len(a) in (10, 11)
             and a[2].startswith("<Link")
