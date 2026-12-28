@@ -60,6 +60,7 @@ class MountCache:
     def __init__(self):
         self.request = None
         self.next_check = 0
+        self.observed = (0, {})
         self.result = (0, {})
 
     def _refresh(self):
@@ -69,11 +70,28 @@ class MountCache:
             data = {}
         self.result = (time.monotonic(), data)
 
-    def match(self, observations):
+    def paths(self, addresses, stamp):
+        """Private mount-to-interface evidence, independent of displayed receiver ranks."""
+        now = time.monotonic()
+        seen, endpoints = self.observed
+        at, mounts = self.result
+        age = time.time() - stamp
+        expires = min(seen + 9, at + 20, now + 25 - age)
+        if not 0 <= age < 25 or not max(seen, at) <= now < expires:
+            return {}, now
+        paths = {}
+        for peer, names in mounts.items():
+            links = {addresses.get(ip) for ip in endpoints.get(peer, ())} or {None}
+            for name in names:
+                paths.setdefault(name, set()).update(links)
+        return paths, expires
+
+    def match(self, observations, sockets=None, observed=0):
         if sys.platform != 'darwin':
             return {}
         peers = {row[4] for row, detail in observations if candidate(row[0], detail)}
-        if not peers:
+        self.observed = observed, sockets or {}
+        if not peers and not sockets:
             return {}
         now = time.monotonic()
         if now >= self.next_check and not (self.request and self.request.is_alive()):

@@ -21,12 +21,54 @@ def power_evidence(power):
             and -100 <= delta <= 100 and (watts == 0 or current * watts > 0))
 
 
-def _path(sample, view, mount, wall):
+def _channel(sample, view, mounts, wall, paths):
+    """Associate the entire shared budget with exactly one current SMB adapter."""
+    unknown = dict(view, uncertain=True)
+    seen = set()
+    for mount in mounts:
+        routes = paths.get(mount)
+        if not routes:
+            return unknown
+        seen.update(routes)
+    if len(seen) != 1:
+        return unknown
+    name = seen.pop()
+    radio = sample.get("radio") or {}
+    adapter = (radio.get("adapters") or {}).get(name)
+    link = (sample.get("links") or {}).get(name)
+    if (not name or not name.startswith("en") or not name[2:].isdigit()
+            or not adapter or adapter[1] != "active" or not link
+            or not 0 <= wall - radio.get("stamp", 0) < 120):
+        return unknown
+    rx, tx = link
+    if not all(_number(n) and n >= 0 for n in (rx, tx)):
+        return unknown
+    speed = adapter[2]
+    wifi = radio.get("wifi") or {}
+    wireless = name == wifi.get("name")
+    if wireless:
+        cost = (sample.get("costs94") or {}).get("wireless") or {}
+        rate = wifi.get("speed")
+        if (not 0 <= wall - wifi.get("stamp", 0) < 6 or not _number(rate) or rate <= 0
+                or cost.get("available") is not True or cost.get("wifi") is not True
+                or cost.get("expensive") is not False or cost.get("constrained") is not False):
+            return unknown
+        # A transmit PHY rate is only a planning hint. Reserve airtime and let measured
+        # link load, file service time, competing transfers and power lower the limit.
+        speed = rate * .5
+    if not _number(speed) or speed <= 0:
+        return unknown
+    return dict(view, route=name, speed=speed, rx=rx, tx=tx, wireless=wireless)
+
+
+def _path(sample, view, mount, wall, paths=None):
     """Use observed SMB attribution when available. Never combine interface counters."""
     if not mount:
         return view
     seen = set()
     mounts = set(mount) if isinstance(mount, tuple) else {mount}
+    if paths is not None:
+        return _channel(sample, view, mounts, wall, paths)
     observed = set()
     for row in (sample.get("downloads85") or {}).get("connections", ()):
         proof = row.get("smb124")
@@ -133,17 +175,25 @@ class ReadBudget:
                           next=ceil(self.slow_until - now), clock="NAS review")
         return result
 
-    def observe(self, sample, stage, now=None, wall=None):
+    def observe(self, sample, stage, now=None, wall=None, *, paths=None):
         now = monotonic() if now is None else now
         wall = time() if wall is None else wall
         target, _ = self.current(now)
         info = _status()
         physical = BASE
         try:
-            view = _path(sample, sample["bandwidth107"], self.mount, wall)
+            evidence_expiry = inf
+            routes = None
+            if self.mount and paths is not None:
+                routes, evidence_expiry = paths
+                if now >= evidence_expiry:
+                    routes = {}
+            view = _path(sample, sample["bandwidth107"], self.mount, wall, routes)
             physical = _physical(view)
             stamp = view["ts"]
-            route = (view["route"], view["speed"], view.get("uncertain", False))
+            # Wi-Fi rate adaptation does not change the interface identity.
+            route = (view["route"], "wifi" if view.get("wireless") else view["speed"],
+                     view.get("uncertain", False))
             if not _number(stamp) or not 0 <= wall - stamp < 6 or not route[0]:
                 raise ValueError
             if (now >= self.decision[0] or self.route != route or self.stamp is None
@@ -155,7 +205,7 @@ class ReadBudget:
             if self._snapshot[2]["stage"] != stage or now < self._snapshot[0]:
                 self.charge.clear()
             ceiling, reason, info["release"] = self._ceiling(sample, view, stage, wall, target, now, info)
-        except (TypeError, ValueError, KeyError, AttributeError, OverflowError):
+        except (TypeError, ValueError, IndexError, KeyError, AttributeError, OverflowError):
             self.decision = (0, min(target, BASE, physical), "Missing telemetry")
             self._snapshot = (now, self.decision, _status())
             self.route = None
@@ -180,6 +230,10 @@ class ReadBudget:
         if info["age"] is not None:
             # Battery freshness includes the 100-second boundary. Network expiry does not.
             expiry = min(expiry, nextafter(now + (100 - info["age"]), inf))
+        if routes is not None and not view.get("uncertain"):
+            expiry = min(expiry, evidence_expiry)
+            medium = "Wi-Fi estimate" if view["wireless"] else "link rate"
+            info["release"] += f' SMB on {view["route"]} · {medium}.'
         self.decision = (expiry, target, reason)
         self._snapshot = (now, self.decision, info)
 

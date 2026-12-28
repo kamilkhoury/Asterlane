@@ -15,6 +15,7 @@ final class Asterlane: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
   var ready = false, mini = false, exiting = false, held = false, alerted = false, latest: Data?,
     lastTick = Date.distantPast
   let liveCheck = LiveCheck()
+  let shareReconnect = ShareReconnect()
   let radio10 = Radio10()
   let base = Bundle.main.resourceURL!
   let path94 = NWPathMonitor()
@@ -137,6 +138,7 @@ final class Asterlane: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
         NSLog("Login registration failed %ld", (error as NSError).code)
       }
     }
+    shareReconnect.start(actions)
     actions.addItem(withTitle: loginTitle122(), action: #selector(login122(_:)), keyEquivalent: "")
       .target = self
     actions.addItem(.separator())
@@ -235,6 +237,7 @@ final class Asterlane: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
   }
   func applicationWillTerminate(_ note: Notification) {
     exiting = true
+    shareReconnect.stop()
     path94.cancel()
     radio94.cancel()
     recovery.restorePauses()
@@ -312,6 +315,7 @@ final class Asterlane: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
 
 }
 signal(SIGPIPE, SIG_IGN)
+if let code = ShareProfile.command(Array(CommandLine.arguments.dropFirst())) { exit(code) }
 if CommandLine.arguments.contains("--self-test") { BundleCheck.run() }
 if CommandLine.arguments.contains("--radio-check") {
   Radio10.hardwareCheck()

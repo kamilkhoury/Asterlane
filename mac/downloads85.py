@@ -650,11 +650,11 @@ class Monitor:
             glm = None
             flags.append("Mirror report unreadable")
         if t - self.prev >= 20:
-            self.prev = t
             try:
                 self.addr = interfaces()
             except Exception:
                 self.addr = {}
+            self.prev = t
         peers = read(self.root / "download-peers.json", 250000)
         self.peers = (
             peers.get("rows", [])[:64]

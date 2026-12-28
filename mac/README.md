@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc11 · build 136
+# Asterlane desktop guide · 1.0.0rc12 · build 137
 
 ## Before you start
 
@@ -15,6 +15,22 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 137
+
+**Reconnect approved shares.** First connect your shares in Finder. The primary verification share must already be bound and have its matching public key. From the folder containing the app, substitute the exact mounted paths for these examples. Use a private network and a local server name ending in .local. The Mac must already be able to connect without a password prompt.
+
+```sh
+app="Asterlane.app/Contents/MacOS/Asterlane"
+"$app" --remember-shares /Volumes/Primary /Volumes/Archive
+"$app" --check-shares
+```
+
+The desktop checks for absent shares while running, including after launch and wake. The saved profile stays on this Mac. A different network, an occupied path or unavailable credentials can prevent a connection. Reconnect in Finder and check again. Asterlane never ejects a volume to test it. Use the app menu to pause reconnection, or run `"$app" --forget-shares` to remove the preference. Reconnection does not expand your verification scope.
+
+**Resume a verification.** During normal checks, the Mac periodically saves a small signed record of the SHA-256 working state for eligible large files. The file contents stay at the source. A durable restart point is distinct from a completed verification. After interruption the last uncommitted block may be reread. Changed file identity, an invalid or expired record, an explicit fresh review or unsupported system state can require a new read. A file is verified only after the whole digest and final identity checks succeed. Preserve the private application support folder.
+
+**Read the speed limit.** A confirmed SMB channel can use a different adapter from the default route. Estimates guide scheduling. They are independent of the actual file read rate. Missing or conflicting measurements, battery protection and competing work still constrain verification. A connected drive can be waiting for capacity.
 
 ### Build 136
 

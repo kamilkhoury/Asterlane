@@ -15,6 +15,7 @@ from pathlib import Path
 from asterlane_core.verification_scope import PRIMARY, nas_lane, catalog_health
 from asterlane_core.verification import MIB, ReadBudget, ReadWindow
 from asterlane_core.pacing_history import PacingHistory
+from asterlane_core.resumable_digest import INTERVAL, RestartPoint
 from asterlane_core.verification_accounting import Coverage, annotate
 
 
@@ -122,6 +123,9 @@ class Book:
         self.stamp = None
         self.verify()
 
+    def sign(self, message):
+        return base64.b64encode(ssl("dgst", "-sha256", "-sign", self.key, data=message)).decode()
+
     def signature(self, msg, sig):
         with tempfile.NamedTemporaryFile(dir=self.dir) as f:
             f.write(base64.b64decode(sig, validate=True))
@@ -209,7 +213,7 @@ class Book:
             at=int(time.time()),
             digest=sha(encode(changes)),
         )
-        sig = base64.b64encode(ssl("dgst", "-sha256", "-sign", self.key, data=encode(msg))).decode()
+        sig = self.sign(encode(msg))
         record = [msg, changes, sig]
         with self.log.open("ab") as f:
             f.write(encode(record) + b"\n")
@@ -302,14 +306,21 @@ def partial(name):
     )
 
 
-def digest(p, identity, wait, speed):
-    h = hashlib.sha256()
+def digest(p, identity, wait, speed, *, restart=None, restored=None):
     with open(
         p, "rb", opener=lambda path, flags: os.open(path, flags | os.O_NOFOLLOW | os.O_NONBLOCK)
     ) as f:
         require(meta(os.fstat(f.fileno())) == identity, "Unstable input")
+        h, pos = restart.begin() if restart else (hashlib.sha256(), 0)
+        if pos:
+            f.seek(pos)
+            if restored:
+                restored(pos)
         while data := f.read(getattr(wait, "block_size", MIB)):
             h.update(data)
+            pos += len(data)
+            if restart:
+                restart.save(h, pos)
             if wait(len(data) / speed):
                 raise InterruptedError
         require(meta(os.fstat(f.fileno())) == identity, "Input changed during reading")
@@ -1660,7 +1671,8 @@ class Live(Monitor):
                 start = time.monotonic()
                 last = start
                 batch = {}
-                read = 0
+                checkpoints = []
+                read = settled = 0
                 while not self.low and len(batch) < 2000 and time.monotonic() - start < 8:
                     with self.lock:
                         if not lane.get("todo") or self.fail:
@@ -1715,6 +1727,13 @@ class Live(Monitor):
                         checkingMove=bool(priority == -1 and not old.get("hash")),
                     )
 
+                    resumed = 0
+
+                    def restored(pos):
+                        nonlocal resumed, previous
+                        resumed = previous = pos
+                        lane.update(reading=pos, reason="Resuming from a signed checkpoint")
+
                     block_start = file_start
                     window = ReadWindow(file_start)
 
@@ -1732,7 +1751,7 @@ class Live(Monitor):
                                 deadline = None
                             requested = self.read_budget.current(now)
                             if requested[0] > 0 and deadline is None:
-                                pause.block_size = max(4096, min(MIB, int(requested[0] * MIB / 4)))
+                                pause.block_size = max(4096, min(MIB, int(requested[0] * MIB / 4))) // 64 * 64
                                 return requested
                             lane.update(_pace=None, _rate=None, _advanced=-5)
                             if self.fail or self.stop.wait(.25):
@@ -1769,7 +1788,7 @@ class Live(Monitor):
                             measured = (amount - previous) / (t - last)
                             rate = measured if rate is None or t - last >= 5 else .7 * rate + .3 * measured
                             previous = amount
-                            lane.update(speed=round(amount / elapsed), tick=int(time.time()), _rate=round(rate))
+                            lane.update(speed=round((amount - resumed) / elapsed), tick=int(time.time()), _rate=round(rate))
                             last = t
                         # Count this block’s I/O and hashing once. Never bank idle time.
                         delay = dt
@@ -1793,12 +1812,21 @@ class Live(Monitor):
                     try:
                         if nas:
                             budget()
-                        value = digest(path, m, pause, limit)
+                        checkpoint = None
+                        if size > INTERVAL and priority != -1 and m[6]:
+                            binding = self.shares[name].binding if nas else str(self.roots[name])
+                            checkpoint = RestartPoint(
+                                self.book, name, size, [binding, k, m, generation, expected, old]
+                            )
+                        value = digest(path, m, pause, limit, restart=checkpoint, restored=restored)
+                        if checkpoint:
+                            checkpoints.append(checkpoint)
                     except InterruptedError:
                         return
                     except (OSError, ValueError):
                         lane.update(reading=0, state="Waiting")
                         continue
+                    settled += size - resumed
                     at = int(time.time())
                     batch[k] = comparison(old, m, value, expected, at)
                     if generation:
@@ -1822,10 +1850,10 @@ class Live(Monitor):
                                 batch[key] = dict(active, at=value["at"], rehash=value.get("rehash"))
                         self.focus86.difference_update(batch)
                         self.commit(batch)
+                        for checkpoint in checkpoints:
+                            checkpoint.clear()
                         coverage = lane["_coverage"]
                         coverage.committed(batch, self.generation)
-                        settled = sum((entry.get("observedMeta") or entry["meta"])[0]
-                                      for entry in batch.values())
                         lane["_commits"] = (*lane.get("_commits", ())[-11:], (time.monotonic(), settled))
                         lane.update(
                             _summary=coverage.publish(),

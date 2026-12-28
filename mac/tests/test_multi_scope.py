@@ -179,3 +179,86 @@ class MultiShareTests(TestCase):
             self.assertEqual(bool(book.card_approvals), publisher != "unknown")
             evidence.observe_card(book, self.lane + "/00 Model Cards.html", row)
             self.assertFalse(any(k.startswith(self.lane) for k in book.card_approvals))
+
+
+class ChannelPacingTests(TestCase):
+    def setUp(self):
+        from asterlane_core.verification import ReadBudget
+
+        self.budget = ReadBudget(("Store",))
+        self.routes = {"Store": {"en1"}}
+        self.wifi = dict(name="en1", speed=400)
+        self.cost = dict(wifi=True, available=True, constrained=False, expensive=False)
+        self.view = dict(mode="Auto", enabled=True, route="en2", rx=0, tx=0,
+                         speed=1000, ssh=0, external=0, active=0)
+        self.sample = dict(
+            bandwidth107=self.view, cpu=24, pressure="Normal", thermal="Nominal",
+            power=dict(stamp=99, ac=True), links={"en1": [0, 0], "en2": [0, 0]},
+            radio=dict(stamp=99, adapters={"en1": ["Wi-Fi", "active", None],
+                                          "en2": ["Ethernet", "active", 1000]}, wifi=self.wifi),
+            costs94=dict(wireless=self.cost))
+
+    def tick(self, t, stage=0, age=0):
+        self.view["ts"] = t
+        self.wifi["stamp"] = t - age
+        self.budget.observe(self.sample, stage, now=t, wall=t, paths=(self.routes, t + 5))
+        return self.budget.current(t)[0]
+
+    def test_unranked_idle_channel(self):
+        from asterlane_core.smb_sessions import MountCache
+        from universal import flows
+
+        cache = MountCache()
+        raw = ("kernel_task.0,1,2,\n"
+               "tcp4 192.0.2.1:51234<->192.0.2.2:445,0,0,\n"
+               "app.42,1,2,\n"
+               "tcp4 192.0.2.3:51234<->192.0.2.2:445,0,0,")
+        smb, top = {}, []
+        flows(raw, {}, 5, endpoints=top, details=[], smb=smb)
+        self.assertEqual(top, [])
+        cache.next_check = 200
+        cache.result = 99, {"192.0.2.2": ["Store"]}
+        with patch("asterlane_core.smb_sessions.time.monotonic", return_value=100), \
+                patch("asterlane_core.smb_sessions.time.time", return_value=100):
+            self.assertEqual(cache.match(top, smb, 99), {})
+            self.assertEqual(cache.paths({"192.0.2.1": "en1"}, 99), (self.routes, 108))
+            self.assertFalse(cache.paths({}, 75)[0])
+            cache.observed = 91, smb
+            self.assertFalse(cache.paths({}, 99)[0])
+            cache.observed, cache.result = (99, smb), (80, cache.result[1])
+            self.assertFalse(cache.paths({}, 99)[0])
+
+    def test_wireless_route_uses_its_own_fresh_counters(self):
+        self.assertEqual(self.tick(100), 8)
+        self.wifi["speed"] = 450
+        self.assertEqual(self.tick(104), 12)
+        self.assertIn("en1", self.budget.explain(104)["release"])
+        self.assertEqual(self.tick(108), 18)
+        self.sample["links"]["en1"] = [30_000_000, 0]
+        self.assertEqual(self.tick(110), 0)
+
+    def test_stale_or_ambiguous_links_yield(self):
+        self.tick(100)
+        self.assertGreater(self.tick(104), 8)
+        self.assertLessEqual(self.budget.current(109)[0], 8)
+        self.assertLessEqual(self.tick(110, age=6), 8)
+        self.assertIn("unconfirmed", self.budget.current(110)[1])
+        self.routes["Store"].add("en2")
+        self.assertLessEqual(self.tick(114), 8)
+        self.routes["Store"] = {"en1"}
+        self.cost["expensive"] = True
+        self.assertLessEqual(self.tick(118), 8)
+        self.cost["expensive"] = False
+        self.assertLessEqual(self.tick(120), 8)
+        self.assertGreater(self.tick(124), 8)
+
+    def test_workload_and_power_limits_remain_authoritative(self):
+        self.tick(100)
+        self.assertGreater(self.tick(104), 8)
+        self.view["ssh"] = 80_000
+        self.assertLessEqual(self.tick(106), 8)
+        for t in range(108, 124, 2):
+            self.assertLessEqual(self.tick(t), 6.25)
+        self.view["ssh"] = 0
+        self.assertLessEqual(self.tick(124, stage=3), 8)
+        self.assertEqual(self.budget.current(124)[1], "Checkpoint protection")

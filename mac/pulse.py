@@ -1358,7 +1358,8 @@ def run():
             or {}
         )
         if monitor86:
-            monitor86.read_budget.observe(s, stage)
+            paths = engine.traffic.mounts.paths(download_frame.addr, download_frame.prev)
+            monitor86.read_budget.observe(s, stage, paths=paths)
             if integrity_frame is not None and not integrity_frame.get("error"):
                 integrity_frame["pacing125"] = fetch(
                     "Verification pacing", lambda: monitor86.pacing(integrity_frame)
