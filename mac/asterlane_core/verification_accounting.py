@@ -2,6 +2,8 @@
 
 from math import ceil
 
+from .verification_scope import nas_lane
+
 MODEL_LIMIT = 32
 QUEUE_LIMIT = 4096
 CATEGORIES = ("verified", "first", "renew", "other", "review")
@@ -9,7 +11,9 @@ PENDING = ("first", "renew", "other")
 
 
 def model_name(key):
-    if not key.startswith(("Drive 1/", "Local weights/")) or not key.endswith(".safetensors"):
+    if not key.endswith(".safetensors") or not (
+        key.startswith("Local weights/") or nas_lane(key.partition("/")[0])
+    ):
         return None
     parts = key.split("/", 2)
     if len(parts) == 3 and parts[1].isprintable() and len(parts[1]) <= 100:

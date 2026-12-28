@@ -1,10 +1,13 @@
 """Public link service. Store a private restart ticket only when explicitly requested."""
 
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 from threading import Lock
 from urllib.parse import urlsplit
 from Transfer107 import download
+from asterlane_core import transport_events
+from asterlane_core.transfer_ledger import identity as transfer_id
 from bandwidth107 import atomic, ROOT
 import time
 import os
@@ -75,7 +78,9 @@ def submit(url, dest, durable=False, root=ROOT, attempt=0, expected=None):
             progress(state="Connecting")
             if durable and identity(p) != parent:
                 raise ValueError("Destination changed")
-            n = download.fetch((url, None, p), progress, parent if durable else None)
+            operation = transfer_id("Managed HTTPS", row["id113"])
+            n = download.fetch((url, None, p), progress, parent if durable else None,
+                               connection=partial(transport_events.ManagedConnection, operation=operation))
             progress(state="Saved", size=n, end=int(time.time()))
             if durable:
                 ticket.unlink(missing_ok=True)

@@ -1,0 +1,60 @@
+<dialog id="connections131" aria-labelledby="historyTitle131">
+  <div class="top131"><h2 id="historyTitle131">Connection history</h2><button id="close131">Close</button></div>
+  <div id="coverage131"></div>
+  <div id="signals133" role="group" aria-label="Local observation and delivery" hidden>
+    <div>
+      <span><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 10h4l2-7 4 14 2-7h4"/></svg>Socket samples</span>
+      <strong id="sample133"></strong>
+    </div>
+    <div>
+      <span><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 5h14v11H3zM6 2h8M6 10l3 3 5-5"/></svg>Event records</span>
+      <strong id="saved133"></strong>
+    </div>
+    <div>
+      <span><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M3 4h14M3 10h8M3 16h7"/><circle cx="15" cy="14" r="3"/></svg>Delivery queue</span>
+      <strong id="queue133"></strong>
+    </div>
+  </div>
+  <small id="scope133"></small>
+  <small id="capacity131"></small>
+  <small id="receipts131"></small>
+  <div role="region" id="risk131" aria-label="Live outbound review" hidden>
+    <strong id="riskState131"></strong>
+    <small id="riskSummary131"></small>
+    <small id="tools131"></small>
+    <div id="riskRows131"></div>
+    <button id="allReviews131" hidden>Browse all saved reviews</button>
+  </div>
+  <details id="limits131">
+    <summary>Coverage and limits</summary>
+    <p id="bounds131"></p>
+    <p id="delivery133"></p>
+    <p>Event counts cover this collector session. A single connection can produce multiple records. Short connections in other apps can pass between samples. A queue can be empty even when coverage is incomplete.</p>
+    <p>Failed attempts can recover. Refused receipts leave holes in history. These counts apply to this run. Capacity is an estimate and changes with activity.</p>
+    <p>Rows show direct events, sampled activity, outbound reviews or receipts on this Mac in reverse order of creation. A connection can span many samples. Short connections may escape sampling. Shared services may obscure the original app. Source labels such as Git identify observed tools only. A resource name requires a matching transfer receipt. Traffic alone cannot establish a file, repository or completion.</p>
+    <p>Sent and received count byte changes between matched observations. Direction does not identify who initiated the connection. A first reading or reset has no measured change. Open a row to see exact counters or review a matching live process. Process controls can affect every connection of that process.</p>
+    <p>Direct records distinguish attempts, successful connections, failures and local closure. Socket totals can include headers and encryption overhead. They may overlap sampled bytes. A closed socket does not establish receipt by a peer. Process-only records mean the process total changed without a visible peer. They can overlap other evidence. Never add them to socket totals. A command exit or file publisher event does not verify a file.</p>
+    <p>Outbound review needs 16 prior observations for a tool and sustained unusual sending to an unfamiliar public address. Each of at least three intervals over 15 seconds must reach 128 KiB/s and four times the prior 95th percentile, with over twice as many bytes sent as received. A backup can qualify. This is a reason to inspect, not proof of an intrusion. Only an explicitly guarded launch can be deferred. Ready means the tool has a baseline and recent matching activity. A review can defer a new guarded launch. Existing work continues.</p>
+  </details>
+  <div id="trace131" hidden>
+    <strong id="traceLabel131"></strong>
+    <button id="back131">Back to history</button>
+  </div>
+  <form id="query131" autocomplete="off">
+    <input type="search" id="search131" aria-label="Search app, PID, address or port" placeholder="App, PID, address or port" maxlength="64" autocorrect="off" autocapitalize="off" spellcheck="false">
+    <select aria-label="Evidence filter" id="kind131">
+      <option value="all">All evidence</option><option value="git">Git</option>
+      <option value="received">Received bytes</option><option value="sent">Sent bytes</option><option value="both">Both directions</option><option value="activity">Activity</option>
+      <option value="baseline">First readings</option><option value="receipt">Receipts</option>
+      <option value="operation">Command starts</option><option value="attempt">Connection attempts</option>
+      <option value="connect">Direct connections</option><option value="close">Socket closures</option><option value="failed">Failed connections</option><option value="residual">Process only</option>
+      <option value="review">Outbound reviews</option><option value="reset">Resets</option><option value="gap">Gaps</option>
+    </select>
+    <button type="submit">Search</button>
+  </form>
+  <div id="paging131">
+    <button id="latest131">Latest</button><button id="newer131">Newer</button><button id="older131">Older</button>
+  </div>
+  <p id="status131" role="status"></p>
+  <div id="rows131"></div>
+</dialog>

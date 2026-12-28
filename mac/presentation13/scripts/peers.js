@@ -164,10 +164,70 @@ function ports() {
     drives() +
     '</div>'
 }
+// A selected archive and the responding service can be different models.
+function modelChecks130(sample, current) {
+  const report = sample.board121?.preflight
+  const capacity = sample.continuity?.budget
+  const budget = current && Number.isFinite(capacity) && capacity >= 0 ? capacity : null
+  const budgetRow = ['RAM beyond reserve', budget === null ? 'Unknown' : gb(budget)]
+  if (!report)
+    return card(
+      'Archive inspection',
+      detail(...budgetRow) +
+        '<p>To inspect a local archive without loading it, use <code>agent121.py preflight PATH --share</code>. Only the last shared summary appears here.</p>',
+    )
+  const enough =
+    budget === null || !Number.isFinite(report.weightBytes) ? 'Capacity unknown'
+      : budget < report.weightBytes ? 'Weights exceed current budget' : 'Runtime overhead unknown'
+  const gguf = report.format === 'GGUF'
+  return card(
+    'Last archive inspection',
+    details([
+      ['Inspected', when(report.at)],
+      ['Weight files', report.shards + ' · ' + gb(report.weightBytes)],
+      ['Container', report.format],
+      ['Architecture hint', report.architecture],
+      ['Tokenizer', report.tokenizer ? 'File present' : gguf ? 'Embedded data unchecked' : 'File missing'],
+      ['Receipt metadata', report.receipt ? report.revision + ' · linked' : 'Not supplied'],
+      ['Component report', report.components ? 'Sample rows matched' : 'Not supplied'],
+      ['llama.cpp', gguf ? 'Architecture check required' : 'Native format needs another loader'],
+      budgetRow,
+      ['Full residency estimate', enough],
+      ['Cache and buffers', 'Unmeasured'],
+      ['Archive generation', 'Unverified'],
+    ]) +
+      '<p>File sizes exclude runtime memory. This snapshot does not rehash weights or prove that the service below uses this archive.</p>',
+  )
+}
+
+function serviceTimings130(board, current) {
+  const last = board?.ai?.response
+  const phases = last?.phases
+  const ms = (value) => Number.isFinite(value) && value >= 0 ? num(value, 1, ' ms') : 'Unreported'
+  const listener = !current ? 'Stale'
+    : ({ listening: 'Listening', disabled: 'Advice off', unavailable: 'Unavailable' })[board?.ai?.health] || 'Unknown'
+  return card(
+    'Local assistance server',
+    details([
+      ['Listener', listener],
+      ['Last valid reply this session', last ? when(last.at) : 'No observation'],
+      ['Server queue', ms(phases?.queueMs)],
+      ['Prompt prefill', ms(phases?.prefillMs)],
+      ['First token', ms(phases?.firstTokenMs)],
+      ['Decode', ms(phases?.decodeMs)],
+      ['Client elapsed', ms(last?.ms)],
+    ]) +
+      '<p>Timings apply to one successful assistance request. Phases may overlap. Other clients and their averages are separate.</p>' +
+      `<button onclick="go('assistance')">Open local assistance ↗</button>`,
+  )
+}
+
 function records() {
   let c = s.clients,
-    rec = s.speed.records || {}
-  $('inferenceStats').innerHTML =
+    rec = s.speed?.records || {},
+    current = current85()
+  mount84('inferenceStats',
+    '<div class="pair">' + modelChecks130(s, current) + serviceTimings130(s.board121, current) + '</div>' +
     '<div class="card stack"><div class="spread"><h2>Who is using local inference?</h2>' +
     badge(s.diagnosis.states.wait || s.diagnosis.states.overlap || (c == null ? 'gray' : 'green')) +
     '</div>' +
@@ -237,7 +297,8 @@ function records() {
           '</div>',
       )
       .join('') +
-    '<p>Generation and prompt averages use server token counts divided by logged seconds. Bursts use the sample mean. P95 is the 95th percentile of reported rates. Records show observation time when available, then worker, elapsed time and task. Timings include all clients and can include interrupted runs.</p>'
+    '<p>Generation and prompt averages use server token counts divided by logged seconds. Bursts use the sample mean. P95 is the 95th percentile of reported rates. Records show observation time when available, then worker, elapsed time and task. Timings include all clients and can include interrupted runs.</p>',
+  )
 }
 function hardware() {
   const h = s.hw,

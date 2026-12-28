@@ -109,7 +109,8 @@ function assistance122() {
     'last122',
     (a.storage === false ? 'History unavailable. Showing this session only. ' : '') +
       'Last attempt · ' +
-      when(a.lastAttempt),
+      when(a.lastAttempt) +
+      (a.response ? ' · Last successful reply this session ' + when(a.response.at) : ''),
   )
   const speed = (n) => (Number.isFinite(n) ? count(+n.toFixed(2)) + ' tok/s' : '—')
   const avg = (n) => (Number.isFinite(n) ? count(+n.toFixed(1)) : '—')
@@ -146,6 +147,7 @@ function assistance122() {
       .join(''),
   )
   const rows = (a.recent || []).slice(0, 12)
+
   const test = rows.find((x) => x.source === 'test')
   show(
     'result122',
@@ -181,7 +183,7 @@ function assistance122() {
           '</time><b>' +
           esc(
             x.source === 'test'
-              ? 'Health test'
+              ? 'Inference test'
               : x.source === 'automatic'
                 ? 'Automatic · ' + (x.kind || 'incident')
                 : 'Local request',

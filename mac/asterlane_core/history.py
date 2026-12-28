@@ -1,6 +1,9 @@
 """Local aggregate history. Each sampler owns its cache and connection."""
 
 import json
+import sqlite3
+import threading
+from contextlib import closing
 from pathlib import Path
 
 import downloads85
@@ -239,6 +242,170 @@ def _compact(db, t):
     db.execute("DELETE FROM sample" + excess, cutoff)
 
 
+# Buckets are a view over the original records, never a replacement for them.
+# A gap is an explicit missing measurement or a break longer than the live
+# trace's 8 second tolerance. Never connect across an unobserved interval.
+GAP = 8
+CHARTS = tuple(sorted((MEASUREMENTS - {"ac"}) | {"ramUsed"}))
+
+
+def _range(db, lower, upper):
+    # Use one SQLite read snapshot while compaction moves rows. The hot
+    # version wins if an update overlaps an already archived second.
+    query = """
+        SELECT t, substr(CAST(v AS BLOB),1,8193), 0 AS hot
+          FROM sample_cold116 WHERE t BETWEEN ? AND ?
+        UNION ALL
+        SELECT t, substr(CAST(v AS BLOB),1,8193), 1
+          FROM sample WHERE t BETWEEN ? AND ?
+        ORDER BY t,hot"""
+    rows = {t: raw for t, raw, _ in db.execute(query, (lower, upper) * 2) if type(t) is int}
+    return [(ts, _point(rows[ts]) or {}) for ts in sorted(rows)]
+
+
+def _bucket(rows):
+    if not rows:
+        return None
+    points, stats = {}, {}
+    for key in CHARTS:
+        values = [(i, at, p[key]) for i, (at, p) in enumerate(rows) if p.get(key) is not None]
+        if not values:
+            continue
+        low = min(values, key=lambda x: x[2])
+        high = max(values, key=lambda x: x[2])
+        first, last = values[0], values[-1]
+        seconds = gaps = 0
+        cuts = []
+        for (i, a, _), (j, b, _) in zip(values, values[1:]):
+            if j != i + 1 or b - a > GAP:
+                gaps += 1
+                cuts.append(b)
+            else:
+                seconds += b - a
+        stats[key] = dict(min=low[2], minAt=low[1], max=high[2], maxAt=high[1],
+                          count=len(values), total=sum(v for _, _, v in values),
+                          first=first[1], last=last[1], gaps=gaps, seconds=seconds)
+        before = None
+        for idx, at, value in sorted({first, low, high, last}):
+            # Preserve the calibration that accompanied each observed extremum.
+            point = points.setdefault(at, {})
+            point[key] = value
+            source = rows[idx][1]
+            for field in ("band", "passive", "handoff", "overlap"):
+                if field in source:
+                    point[field] = source[field]
+            if key == "ramUsed":
+                for field in ("ram", "ramGuard", "pressure"):
+                    point[field] = source.get(field)
+            if before is not None and any(before < gap <= at for gap in cuts):
+                point.setdefault("cuts", []).append(key)
+            before = at
+    return rows[0][0], rows[-1], len(rows), stats, sorted(points.items())
+
+
+def _join(buckets, start, end):
+    totals, points, data = {}, {}, []
+    count = 0
+    for first, row, n, stats, extrema in buckets:
+        # Only boundary cut markers are mutable, never mutate a cached bucket.
+        count += n
+        data.append(list(row))
+        cuts = set()
+        for key, cur in stats.items():
+            prev = totals.get(key)
+            if prev is None:
+                totals[key] = dict(cur)
+                continue
+            distance = cur["first"] - prev["last"]
+            if prev["last"] != data[-2][0] or cur["first"] != first or distance > GAP:
+                cuts.add(key)
+                prev["gaps"] += 1
+            else:
+                prev["seconds"] += distance
+            for m in ("count", "total", "gaps", "seconds"):
+                prev[m] += cur[m]
+            for m, compare in (("min", min), ("max", max)):
+                if compare(prev[m], cur[m]) != prev[m]:
+                    prev[m], prev[m+"At"] = cur[m], cur[m+"At"]
+            prev["last"] = cur["last"]
+        if cuts:
+            updated = []
+            for at, point in extrema:
+                boundary = sorted(k for k in cuts if stats[k]["first"] == at)
+                if boundary:
+                    point = dict(point, cuts=point.get("cuts", []) + boundary)
+                updated.append([at, point])
+            extrema = updated
+        points[row[0]] = extrema
+    for summary in totals.values():
+        summary["mean"] = summary.pop("total") / summary["count"]
+    return data, dict(asOf=end, start=start, status="ready", count=count, metrics=totals, points=points)
+
+
+class Window:
+    """Read complete buckets once. Recheck both boundaries and late overlap rows."""
+
+    def __init__(self):
+        self.cache = {}
+        self.last = 0
+
+    def read(self, db, span, end, cancelled=lambda: False):
+        seconds = WINDOWS[span]
+        start, width = end - seconds, seconds // 160
+        buckets, fresh = [], {}
+        if self.last > end:
+            self.cache.clear()
+        for i in range(start // width, end // width + 1):
+            if cancelled():
+                return None
+            key = max(start, i * width), min(end, (i + 1) * width - 1)
+            if key in self.cache and key[1] < self.last - 30:
+                bucket = self.cache[key]
+            else:
+                bucket = _bucket(_range(db, *key))
+            fresh[key] = bucket
+            if bucket:
+                buckets.append(bucket)
+        self.cache, self.last = fresh, end
+        return _join(buckets, start, end)
+
+
+class HistoryReader:
+    """Bounded background read of local SQLite history. No writes or commands."""
+
+    def __init__(self, path, stop):
+        self.path = Path(path).as_uri() + "?mode=ro"
+        self.stop = stop
+        self.span = ""
+        self.pending = False
+        self.completed = None
+        self.window = Window()
+
+    def request(self, span, t):
+        self.span = span
+        if self.pending:
+            return
+        self.pending = True
+
+        def read():
+            try:
+                with closing(sqlite3.connect(self.path, uri=True, timeout=0.1)) as conn:
+                    conn.execute("PRAGMA query_only=ON")
+                    result = self.window.read(conn, span, t, lambda: self.stop.is_set() or self.span != span)
+                    if result:
+                        self.completed = (span, t, *result)
+            except (OSError, sqlite3.Error, ValueError, TypeError, OverflowError):
+                self.completed = (span, t, [], dict(status="unavailable", asOf=t))
+            finally:
+                self.pending = False
+
+        try:
+            threading.Thread(target=read, name="History reader", daemon=True).start()
+        except RuntimeError:
+            self.pending = False
+            self.completed = (span, t, [], dict(status="unavailable", asOf=t))
+
+
 class History:
     def __init__(self, db, *, stop=None):
         self.delayed = None
@@ -249,6 +416,10 @@ class History:
         self.last = self.pruned = 0
         self.span = ""
         self.data = []
+        self.summary = {}
+        self.window = Window()
+        path = db.execute("PRAGMA database_list").fetchone()[2]
+        self.reader = HistoryReader(path, stop) if path and stop else None
 
     def record(self, s, requested):
         portable = requested == "6 min"
@@ -288,12 +459,16 @@ class History:
                 "WHERE t BETWEEN ? AND ? ORDER BY t DESC LIMIT 180", (t - seconds, t)
             )
             return [[stamp, p] for stamp, raw in rows if (p := _point(raw)) is not None][::-1]
-        if requested != self.span or not 0 <= t - self.last < 10:
-            rows = self.db.execute(
-                "SELECT t,substr(CAST(v AS BLOB),1,8193) FROM sample WHERE t IN (SELECT MAX(t) FROM sample "
-                "WHERE t BETWEEN ? AND ? GROUP BY t/?) ORDER BY t",
-                (t - seconds, t, seconds // 160),
-            )
-            data = [[stamp, p] for stamp, raw in rows if (p := _point(raw)) is not None]
-            self.data, self.span, self.last = data, requested, t
+        if self.reader:
+            result = self.reader.completed
+            if result and result[0] == requested and result[1] <= t:
+                self.span, self.last, self.data, self.summary = result
+            elif self.span != requested or t < self.last:
+                self.span, self.last, self.data, self.summary = requested, 0, [], dict(status="loading")
+            if not self.last or t - self.last >= 10:
+                self.reader.request(requested, t)
+        elif requested != self.span or not 0 <= t - self.last < 10:
+            self.data, self.summary = self.window.read(db, requested, t)
+            self.span, self.last = requested, t
+        s["history130"] = self.summary
         return self.data

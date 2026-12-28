@@ -57,7 +57,7 @@ function draw105() {
   const rows = (d?.rows || []).filter(
     (x) =>
       (x[4] ? 'reopen' : x[2] === 'Missing' ? 'deleteConfirmed' : 'acknowledge') === r.mode &&
-      [x[1], x[2], x[4], x[7]].join(' ').toLowerCase().includes(q),
+      [scopedPath130(w, x[1]), x[1], x[2], x[4], x[7]].join(' ').toLowerCase().includes(q),
   )
   const available = new Set(rows.map((x) => x[0]))
   if ([...r.ids].some((id) => !available.has(id))) {
@@ -68,7 +68,7 @@ function draw105() {
   const selected = r.ids.size
   const visible = r.preview ? rows.filter((x) => r.ids.has(x[0])) : rows.slice(0, 500)
   r.available = visible.map((x) => x[0])
-  const events = (d?.history || []).filter((a) => a.join(' ').toLowerCase().includes(q))
+  const events = (d?.history || []).filter((a) => [...a, scopedPath130(w, a[2])].join(' ').toLowerCase().includes(q))
   const label = {
     deleteConfirmed: 'Confirm intentional deletion',
     acknowledge: 'Acknowledge change',
@@ -123,7 +123,7 @@ function draw105() {
             ' · ' +
             esc(reason) +
             '</small><div>' +
-            esc(k) +
+            esc(scopedPath130(w, k)) +
             '</div></article>',
         )
         .join('')
@@ -135,7 +135,7 @@ function draw105() {
               ? ''
               : '<input type="checkbox" value="' + esc(id) + '" ' + (r.ids.has(id) ? 'checked' : '') + '>') +
             '<strong>' +
-            esc(k) +
+            esc(scopedPath130(w, k)) +
             '</strong></label><small>' +
             esc(closed || state) +
             ' · ' +
@@ -206,7 +206,7 @@ function watch86() {
   const rows = w.rows || []
   const saved87 = $('watch86').querySelector('.scroll')?.scrollTop || 0
   const all = (w.lanes || []).map(x => x.accounting)
-  const covered = !w.error && !w.off?.length && all.length && all.every(validCounts123)
+  const covered = currentIntegrity123(w) && !w.error && !w.off?.length && all.length && all.every(validCounts123)
   const sum = key => all.reduce((total, row) => total + row[key], 0)
   mount84(
     'watch86',
@@ -284,7 +284,7 @@ function watch86() {
       (w.error
         ? '<p>Integrity check stopped. Preserve the journal and compare the public fingerprint against an independent copy before recovery.</p>'
         : '') +
-      (w.off?.length ? '<p>Waiting for full coverage · ' + esc(w.off.join(', ')) + '</p>' : '') +
+      (w.off?.length ? '<p>Waiting for full coverage · ' + esc(w.off.map(key => scopedPath130(w, key)).join(', ')) + '</p>' : '') +
       (rows.length
         ? '<div class="scroll"><table><thead><tr><th>Review · ' +
           rows.length +
@@ -292,7 +292,7 @@ function watch86() {
           rows
             .map(
               ([k, state, t]) =>
-                '<tr><td>' + esc(k) + '</td><td>' + esc(state) + '</td><td>' + esc(when(t)) + '</td></tr>',
+                '<tr><td>' + esc(scopedPath130(w, k)) + '</td><td>' + esc(state) + '</td><td>' + esc(when(t)) + '</td></tr>',
             )
             .join('') +
           '</tbody></table></div><p>Restore the original from a trusted copy and recheck. Keep intentional revisions under new names. No automatic deletion.</p>'
@@ -301,7 +301,7 @@ function watch86() {
       esc(w.seq) +
       ' commits　·　' +
       esc(
-        w.anchor
+        w.anchor && currentIntegrity123(w) && Date.now() / 1000 - w.anchor < 360
           ? 'External checkpoint · commit ' + (w.tip || '—') + ' checked ' + stamp(w.anchor)
           : 'No current external checkpoint',
       ) +
@@ -399,7 +399,7 @@ function readTiming(w, lane) {
       : 'Waiting for a fresh reading'
   }
   if (lane.reading === lane.size) return 'Bytes read · awaiting verification'
-  const adaptive = lane.name === 'Drive 1' && Number.isFinite(lane.paceMiB) && lane.paceMiB > 0
+  const adaptive = remoteLane130(lane) && Number.isFinite(lane.paceMiB) && lane.paceMiB > 0
   const reason = typeof lane.paceReason === 'string' ? lane.paceReason.trim().slice(0, 100) : ''
   const policy = adaptive && !Object.hasOwn(w, 'pacing125') ? ' · Target ' + lane.paceMiB + ' MiB/s' + (reason ? ' · ' + reason : '') : ''
   if (!(Number.isFinite(lane.readSeconds) && lane.readSeconds >= 0)) return 'Measuring speed' + policy
@@ -413,10 +413,10 @@ function readTiming(w, lane) {
 // Show the last applied file limit alongside the controller's next decision.
 // Battery evidence comes from distinct sensor updates, never from redraws.
 function pacing125(w, lane, interactive) {
-  if (!lane || lane.name !== 'Drive 1' || !Object.hasOwn(w, 'pacing125')) return ''
+  if (!lane || !remoteLane130(lane) || !Object.hasOwn(w, 'pacing125')) return ''
   const p = w.pacing125
-  const title = '<div class="pacing125" role="group" aria-label="Verification pacing" data-key="pacing">' +
-    '<div class="spread"><b>' + icon('signals') + 'Verification pacing</b>'
+  const title = '<div class="pacing125" role="group" aria-label="Verification pacing" data-key="pacing-' + esc(lane.name) + '">' +
+    '<div class="spread"><b>' + icon('signals') + 'Verification pacing' + (interactive ? '' : ' · ' + esc(laneLabel(lane))) + '</b>'
   const status = text => title + '</div><small>' + text + '</small></div>'
   if (w.error || !currentIntegrity123(w) || lane.off) return status('Awaiting current reader data')
   if (w.state === 'Deferred') return status('Verification paused to protect active work')

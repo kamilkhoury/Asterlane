@@ -76,24 +76,78 @@ function flowLink119(action, value, slot = value) {
   return '<button class="flow119" type="button" data-label="' + esc(slot) + '" data-action="' + action +
     '" aria-label="' + esc(value + ' · ' + label) + '"' + (action === 'remote' ? ' aria-haspopup="dialog"' : '') + '>' + esc(value) + '</button>'
 }
-function receiving119(flows, filter) {
+// Direction refers to attributed bytes. A request and a response can
+// contribute to both filters without creating a second connection.
+let direction131 = 'all'
+const directions131 = [...$('direction131').querySelectorAll('button')]
+function choose131(button) {
+  direction131 = button.value
+  for (const b of directions131) b.setAttribute('aria-pressed', b === button)
+  downloads85()
+  const box = $('flows85').querySelector('.scroll')
+  if (box) box.scrollTop = 0
+}
+for (const button of directions131) button.onclick = () => choose131(button)
+$('receivers131').onclick = () => {
+  const receiving = directions131[1]
+  choose131(receiving)
+  receiving.focus({preventScroll:true})
+  $('live131').scrollIntoView({block:'start'})
+}
+function liveConnections131(report) {
+  return ['observing','partial'].includes(report?.state) && recent119(report) && Array.isArray(report.rows)
+}
+function receiving119(report, filter) {
   const box = $('flows85')
   const previous = box.querySelector('.scroll')
   const left = previous?.scrollLeft || 0, top = previous?.scrollTop || 0
-  const cells = x => [x.pid === 0 && x.smb124 ? 'Kernel · SMB endpoint' : x.app, x.pid, x.network, x.via, x.ip, x.remote, rate52(x.rx), rate52(x.tx)]
+  const fresh = liveConnections131(report)
+  const count = n => Number.isSafeInteger(n) && n >= 0 ? n.toLocaleString() : '?'
+  for (const b of directions131) {
+    const counter = b.querySelector('b')
+    const value = fresh ? count(report[b.value === 'all' ? 'active' : b.value]) : '?'
+    if (counter.textContent !== value) counter.textContent = value
+  }
+  const status = $('liveCoverage131')
+  if (!fresh) {
+    status.textContent = report?.state === 'waiting' ? 'Waiting for paired socket readings' :
+      report?.state === 'unavailable' || !report ? 'Socket counters unavailable' : 'Sample expired'
+    mount84('flows85','')
+    return
+  }
+  const speed = n => !Number.isFinite(n) || n < 0 ? 'Unknown' :
+    n > 0 && n < 1 ? '<1 B/s' : rate(n,true)
+  const cells = x => [x.pid === 0 && x.smb124 ? 'Kernel · SMB endpoint' : x.app, x.pid, x.network, x.via, x.ip, x.remote, speed(x.rx), speed(x.tx)]
   const actions = ['process','process','network','via','ip','remote','inspect','inspect']
-  const rows = orderedTransfers(flows.filter(x => filter(cells(x))), key119)
-  mount84('flows85',
-    '<div class="card unit85"><div class="spread"><h2>Receiving connections</h2><small>' +
-    rows.length + ' / ' + flows.length + '</small></div>' +
-    '<p>Open an app or PID in the system map. Choose a remote IP to inspect its registration, a local IP for the network map, or a rate for the sample. Up to 60 streams receiving at least 1 KiB/s.</p>' +
-    (rows.length ? '<div class="scroll"><table><thead><tr>' +
-      ['Application','PID','Network','Interface','Local IP','Remote IP','Receive','Send']
-        .map(label => '<th scope="col">' + label + '</th>').join('') + '</tr></thead><tbody>' +
-      rows.map(x => flowRow119(x) + cells(x).map((v,i) => '<td>' +
-        flowLink119(actions[i], v, i) + '</td>').join('') + '</tr>').join('') +
-      '</tbody></table></div>' : '<p>' + (flows.length ? 'No matches' :
-        'No attributed receiving streams in this sample.') + '</p>') + '</div>')
+  const matches = x => {
+    const rx = Number.isSafeInteger(x.deltaRx) && x.deltaRx > 0
+    const tx = Number.isSafeInteger(x.deltaTx) && x.deltaTx > 0
+    return direction131 === 'both' ? rx && tx : direction131 === 'sending' ? tx :
+      direction131 === 'receiving' ? rx : rx || tx
+  }
+  const rows = orderedTransfers(report.rows.filter(x => x?.ts === report.ts && matches(x) &&
+    filter([...cells(x),x.source,x.tool,...(x.sockets || []).flatMap(p=>[p.protocol,p.localPort,p.remotePort])])),key119)
+  status.textContent = [report.state === 'partial' && 'Partial coverage',
+    new Date(report.ts*1000).toLocaleTimeString(), report.seconds > 0 && num(report.seconds,2,' s sample'),
+    rows.length + ' shown · counts before search', report.hidden && count(report.hidden) + ' beyond display limit',
+    report.missing && count(report.missing) + ' unidentified', report.resets && count(report.resets) + ' resets',
+    report.coarse && count(report.coarse) + ' approximate start times',
+    report.baselines && count(report.baselines) + ' first readings', report.omitted && count(report.omitted) + ' omitted'
+  ].filter(Boolean).join(' · ')
+  const cell = (x,v,i) => {
+    const socket = x.sockets?.[0]
+    const note = i === 0 ? x.source : i === 4 ? socket?.localPort : i === 5 ? socket?.remotePort :
+      i > 5 ? count(i === 6 ? x.deltaRx : x.deltaTx) + ' B' : ''
+    return '<td>' + flowLink119(actions[i], v, i) + (note ?
+      '<small>' + esc((i === 4 || i === 5 ? socket.protocol + ' · ' : '') + note) + '</small>' : '') + '</td>'
+  }
+  const empty = report.active == null ? 'Waiting for comparable samples.' :
+    report.active === 0 ? 'No measured byte changes in this sample.' : 'No matching activity among displayed connections.'
+  mount84('flows85', rows.length ? '<div class="scroll"><table aria-label="Live connections"><thead><tr>' +
+    ['Application','PID','Network','Interface','Local IP','Remote IP','↓ Receive','↑ Send']
+      .map(label => '<th scope="col">' + label + '</th>').join('') + '</tr></thead><tbody>' +
+    rows.map(x => flowRow119(x) + cells(x).map((v,i) => cell(x,v,i)).join('') + '</tr>').join('') +
+    '</tbody></table></div>' : '<p>' + empty + '</p>')
   const scroller = box.querySelector('.scroll')
   if (scroller) { scroller.scrollLeft = left; scroller.scrollTop = top }
 }
@@ -357,8 +411,8 @@ function lookupReason119(x) {
       r.pid === x.pid && r.birth === x.birth && r.fd === x.fd && r.local === x.ip && r.peer === x.remote &&
       r.proto === p.protocol && r.port === p.localPort && r.remote === p.remotePort)) return 'Socket no longer current.'
   } else if (route119.owner === 'flows85') {
-    if (!s.downloads85?.connections?.some(r => recent119(r) && r.pid === x.pid && r.app === x.app &&
-      r.remote === x.remote && r.ip === x.ip && r.birth === x.birth && r.via === x.via))
+    const report = s.downloads85?.live131
+    if (!liveConnections131(report) || !report.rows.some(r => recent119(r) && key119(r) === key119(x)))
       return 'Peer no longer visible. Select a current connection.'
   } else {
     const peer = s.network90?.current91

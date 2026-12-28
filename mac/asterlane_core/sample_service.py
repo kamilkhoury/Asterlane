@@ -1,0 +1,238 @@
+"""A short, memory-only handover for the existing five-second macOS sampler."""
+
+from collections import deque
+from contextlib import closing
+import ctypes
+import fcntl
+import json
+import os
+from pathlib import Path
+import secrets
+import select
+import socket
+import sqlite3
+import stat
+import struct
+import subprocess
+import sys
+import time
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from asterlane_core.operations import require_history
+from asterlane_core.private_files import private_file
+
+VERSION = "samples133"
+LIMIT = 1024 * 1024
+GRACE = 35
+INTERVAL = 5
+
+
+def collect():
+    from universal import traffic
+    from asterlane_core.attribution import births
+
+    raw = subprocess.check_output(
+        ["/usr/bin/nettop", "-L", "1", "-n", "-x", "-J", "bytes_in,bytes_out"],
+        timeout=5, stderr=subprocess.DEVNULL, text=True, errors="replace")
+    clock = time.monotonic()
+    return raw, births(traffic(raw)), int(time.time()), clock
+
+
+def peer(sock):
+    uid, gid = ctypes.c_uint(), ctypes.c_uint()
+    if ctypes.CDLL(None).getpeereid(sock.fileno(), ctypes.byref(uid), ctypes.byref(gid)) or uid.value != os.getuid():
+        raise PermissionError()
+
+
+def path(root):
+    return root / (VERSION + ".sock")
+
+
+def serve(root):
+    os.umask(0o077)
+    grant = require_history(root)
+    target = path(root)
+    with private_file(root / (VERSION + ".lock")) as lock, socket.socket(socket.AF_UNIX) as server:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        try:
+            old = target.lstat()
+            if old.st_uid != os.getuid() or not stat.S_ISSOCK(old.st_mode):
+                raise PermissionError()
+            target.unlink()
+        except FileNotFoundError:
+            pass
+        server.bind(str(target))
+        try:
+            server.listen(1)
+            epoch = secrets.token_hex(16)
+            frames = deque(maxlen=8)
+            due, expires = 0, time.monotonic() + GRACE
+            seq = 0
+            client = None
+            while time.monotonic() < expires and require_history(root) == grant:
+                if time.monotonic() >= due:
+                    seq += 1
+                    try:
+                        data = collect()
+                        packet = json.dumps([epoch, seq, data], separators=(",", ":")).encode()
+                    except (OSError, subprocess.SubprocessError, ValueError, OverflowError):
+                        packet = b""
+                    if require_history(root) != grant:
+                        break
+                    if not packet or len(packet) > LIMIT:
+                        packet = json.dumps([epoch, seq, None]).encode()
+                    frames.append(struct.pack("!I", len(packet)) + packet)
+                    due = time.monotonic() + INTERVAL
+                    if client is not None:
+                        try:
+                            client.sendall(frames[-1])
+                            expires = due + GRACE
+                        except OSError:
+                            client.close()
+                            client = None
+                watched = [client] if client is not None else [server]
+                if not select.select(watched, [], [], min(.5, max(0, due-time.monotonic())))[0]:
+                    continue
+                if client is not None:
+                    client.close()
+                    client = None
+                    continue
+                client, _ = server.accept()
+                try:
+                    client.settimeout(.6)
+                    peer(client)
+                    if require_history(root) != grant:
+                        break
+                    for frame in frames:
+                        client.sendall(frame)
+                    expires = time.monotonic() + GRACE
+                except OSError:
+                    client.close()
+                    client = None
+        finally:
+            target.unlink(missing_ok=True)
+
+
+def _connect(root):
+    require_history(root)
+    target = path(root)
+    st = target.lstat()
+    if not stat.S_ISSOCK(st.st_mode) or st.st_uid != os.getuid() or st.st_mode & 0o077:
+        raise PermissionError()
+    sock = socket.socket(socket.AF_UNIX)
+    try:
+        sock.settimeout(1)
+        sock.connect(str(target))
+        peer(sock)
+        return sock
+    except BaseException:
+        sock.close()
+        raise
+
+
+def attach(root):
+    require_history(root)
+    if len(os.fsencode(path(root))) >= 104:
+        raise OSError("Collector path too long")
+    try:
+        return _connect(root)
+    except (FileNotFoundError, ConnectionRefusedError):
+        child = subprocess.Popen([sys.executable, "-IB", str(Path(__file__).resolve()), str(root)],
+                                 start_new_session=True, stdin=subprocess.DEVNULL,
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(40):
+            time.sleep(.05)
+            try:
+                return _connect(root)
+            except (FileNotFoundError, ConnectionRefusedError):
+                if child.poll() is not None:
+                    break
+        raise OSError("Collector unavailable")
+
+
+def _read(sock, size, stop):
+    data = bytearray()
+    deadline = time.monotonic() + 13
+    while len(data) < size:
+        if stop.is_set() or time.monotonic() >= deadline:
+            raise TimeoutError()
+        if select.select([sock], [], [], .4)[0]:
+            chunk = sock.recv(size - len(data))
+            if not chunk:
+                raise EOFError()
+            data.extend(chunk)
+    return data
+
+
+def committed(root):
+    from asterlane_core.history_read import snapshot
+
+    try:
+        with snapshot(root) as db:
+            row = db.execute("SELECT epoch,seq FROM sample_cursor WHERE slot=1").fetchone()
+            return tuple(row) if row else None
+    except (OSError, sqlite3.Error):
+        return None
+
+
+def frames(root, stop):
+    """Return fresh observations and replay only after an exact committed sample."""
+    grant = require_history(root)
+    last = committed(root)
+    with closing(attach(root)) as sock:
+        previous = None
+        while not stop.is_set():
+            size, = struct.unpack("!I", _read(sock, 4, stop))
+            if not 0 < size <= LIMIT:
+                raise ValueError()
+            epoch, seq, data = json.loads(_read(sock, size, stop))
+            if (require_history(root) != grant or not isinstance(epoch, str) or len(epoch) != 32
+                    or type(seq) is not int or seq <= 0):
+                raise ValueError()
+            if last and last[0] == epoch and seq < last[1]:
+                continue
+            if not data:
+                previous = None
+                yield None
+                continue
+            raw, tokens, stamp, clock = data
+            if (not isinstance(raw, str) or not isinstance(tokens, dict) or type(stamp) is not int
+                    or type(clock) not in (float, int)):
+                raise ValueError()
+            if not (0 <= time.monotonic()-clock <= 17 and 0 <= time.time()-stamp <= 18):
+                previous = None
+                continue
+            item = raw, {int(k): v for k,v in tokens.items()}, stamp, clock
+            if last == (epoch, seq):
+                previous = item
+                continue
+            yield item, (epoch, seq), previous
+            previous = None
+
+
+def stream(history, stop):
+    if history is not None:
+        try:
+            for sample in frames(history.root, stop):
+                history.status["collector"] = "independent" if sample else "unavailable"
+                yield sample
+            return
+        except (OSError, ValueError, TypeError, EOFError, RecursionError):
+            if stop.is_set():
+                return
+            history.status["collector"] = "unavailable"
+            yield None
+    while not stop.is_set():
+        if history is not None:
+            history.status["collector"] = "local"
+        try:
+            yield collect(), None, None
+        except (OSError, subprocess.SubprocessError):
+            yield None
+        stop.wait(INTERVAL)
+
+
+if __name__ == "__main__":
+    serve(Path(sys.argv[1]))

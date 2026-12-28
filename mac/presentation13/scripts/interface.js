@@ -7,7 +7,7 @@ const viewSections = {
   history: ['historyTrace:Timeline', 'archive:Records', 'events:Events'],
   jobs: ['mix84:Top groups', 'list:Workloads', 'inspect:Selection'],
   inference: ['decode84:Performance', 'inferenceStats:Clients', 'routing:Routing', 'inferenceBody:Runtime'],
-  downloads: ['ledger14:Records', 'mirror85:Models', 'bandwidth107:Bandwidth', 'watch86:Coverage', 'desk105:Decisions', 'receipt85:Manual checks', 'flows85:Connections'],
+  downloads: ['ledger14:Records', 'mirror85:Models', 'bandwidth107:Bandwidth', 'watch86:Coverage', 'desk105:Decisions', 'receipt85:Manual checks', 'live131:Connections'],
   queue: ['queue84:Stages', 'policy:Pacing', 'queueBody:Work'],
   priorities: ['decision:Active policy', 'ranked:Candidates', 'changes:Changes'],
   system: ['chip120:Compute', 'groups120:Inventory', 'machine80:Topology', 'equipment:Components', 'energy:Power'],

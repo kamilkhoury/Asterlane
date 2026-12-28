@@ -511,6 +511,11 @@ function paintCore() {
   } else if (tab === 'iot') {
     sensors95()
   } else if (tab === 'queue') {
+    const order = s.dispatch130
+    $('dispatch130').textContent = !order || !current85() ? 'Waiting for a current dispatch reading' :
+      !order.count ? 'No pending dispatch' : order.limited ? 'Long queue · preview unavailable' :
+      'Eligibility ranking · ' + (order.order.join(' → ') || 'Held') + ' · ' +
+        order.waiting + ' waiting over 15 min · ' + order.duplicates + ' repeated pairs · order may change'
     $('fileActivity').textContent =
       s.journalFailure ||
       s.events.find((x) => /blocked|Queue full|Added|Done|Error/.test(x[1]))?.[1] ||
@@ -626,7 +631,7 @@ function paintCore() {
             [Math.min(...v), Math.max(...v), v.at(-1)].map((x) => fmt(x)).join(' / '),
           )
         : '') +
-      '<p>Local samples for up to seven days. Trends use the last reading per bucket and can miss short peaks. Refreshes about every ten seconds.</p>'
+      (a.length ? '<p>' + esc(historyDetail130(a, fmt)) + '</p>' : '')
     $('events').innerHTML = details(s.events.map(([t, m]) => [stamp(t), m]))
   }
 }

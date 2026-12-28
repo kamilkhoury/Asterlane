@@ -109,9 +109,70 @@ function go(name, workspace) {
   window.scrollTo(0, 0)
   if (s) paint()
 }
+// One cursor per WebKit document. Invalid or dropped patches restore only the
+// graph. A missing history frame must never suppress current incident state.
+let cursor130 = null, retry130 = 0
+function restoreHistory130(frame) {
+  const patch = frame.historyWire
+  if (!patch) {
+    cursor130 = null
+    return
+  }
+  delete frame.historyWire
+  const fail = () => {
+    frame.history = []
+    frame.history130 = { status: 'recovering' }
+    cursor130 = null
+    if (performance.now() >= retry130) {
+      retry130 = performance.now() + 2000
+      send('history130', 'reset')
+    }
+  }
+  const last = cursor130
+  const validTime = t => Number.isSafeInteger(t) && t >= 0 && t <= frame.ts
+  const same = last && last.epoch === patch.epoch && frame.range === last.range
+  if (!/^[0-9a-f]{16}$/.test(patch.epoch) ||
+      !Number.isSafeInteger(patch.seq) || patch.seq < 1 ||
+      !Number.isInteger(patch.size) || patch.size < 1 || patch.size > 180) return fail()
+  if (same && patch.seq === last.seq && patch.size === last.data.length) {
+    frame.history = last.data
+    frame.history130 = last.meta
+    return
+  }
+  if (patch.full !== true && (!same || patch.base !== last.seq || patch.seq !== last.seq + 1)) return fail()
+  if ((same && patch.seq < last.seq) || !Array.isArray(patch.rows) || patch.rows.length > 180 ||
+      !Array.isArray(patch.remove) || patch.remove.length > 180 ||
+      !validTime(frame.history130?.asOf) || frame.history130.status !== 'ready') return fail()
+  const rows = patch.full ? new Map() : new Map(last.rows)
+  for (const t of patch.remove) if (!rows.delete(t)) return fail()
+  for (const row of patch.rows) {
+    if (!Array.isArray(row) || row.length !== 3 || !validTime(row[0]) ||
+        !row[1] || typeof row[1] !== 'object' || !Array.isArray(row[2]) ||
+        !row[2].every(p => Array.isArray(p) && validTime(p[0]) && p[0] <= row[0] && p[1] &&
+          typeof p[1] === 'object' && (p[1].cuts == null || Array.isArray(p[1].cuts)))) return fail()
+    rows.set(row[0], row)
+  }
+  if (rows.size !== patch.size) return fail()
+  const ordered = [...rows.values()].sort((a,b) => a[0] - b[0])
+  const meta = frame.history130
+  if (!Array.isArray(meta.columns) || meta.columns.join(',') !== 'min,minAt,max,maxAt,count,mean,gaps,seconds,first,last' ||
+      !meta.metrics || typeof meta.metrics !== 'object') return fail()
+  for (const [k, values] of Object.entries(meta.metrics)) {
+    if (!Array.isArray(values) || values.length !== meta.columns.length || !values.every(Number.isFinite)) return fail()
+    meta.metrics[k] = Object.fromEntries(meta.columns.map((name, i) => [name, values[i]]))
+  }
+  delete meta.columns
+  meta.points = Object.fromEntries(ordered.map(([t,,p]) => [t,p]))
+  frame.history = ordered.map(([t,p]) => [t,p])
+  cursor130 = {epoch:patch.epoch,seq:patch.seq,range:frame.range,meta,rows,data:frame.history}
+  retry130 = 0
+}
+
 function ingest83(data, pin, mini) {
   s = JSON.parse(new TextDecoder().decode(decode85(data)))
+  restoreHistory130(s)
   compact = mini
+  historyConnections131.observe(s)
   $('outboundList').hidden = !outboundAvailable()
   if (mini) window.closeSockets125?.()
   document.body.classList.toggle('mini', mini)

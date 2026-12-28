@@ -164,7 +164,8 @@ function mini42(tiles, lead, top) {
   } else if (miniPage === 2) {
     const ledger = s.downloads85?.ledger14
     content = miniLead() +
-      peek('downloads', 'downloads', 'Tracked transfers', ledger ? ledgerSummary14(ledger) : 'Unavailable') +
+      peek('downloads', 'downloads', 'Transfer tasks', ledger ? ledgerSummary14(ledger) : 'Unavailable') +
+      (s.portable ? '' : '<button class="peek" data-key="connections131" aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this)">Connection history<b>Inspect ↗</b></button>') +
       peek('free', 'storage', 'Free storage', spaceGB(s.local[1])) +
       peek('io', 'storage', 'Reads / writes', rate(s.read) + ' / ' + rate(s.write)) +
       peek('lan', 'network', 'Ethernet ↓ / ↑', rate52(s.lanRx) + ' / ' + rate52(s.lanTx)) +

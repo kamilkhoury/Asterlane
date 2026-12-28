@@ -122,6 +122,8 @@ function seriesRow116(at) {
   if (seriesSource116 !== s.history) {
     seriesSource116 = s.history
     series116 = new Map(s.history)
+    for (const points of Object.values(s.history130?.points || {}))
+      for (const [t, row] of points) if (!series116.has(t)) series116.set(t, row)
   }
   return series116?.get(at)
 }

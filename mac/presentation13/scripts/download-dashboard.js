@@ -3,7 +3,7 @@ function downloads85() {
     m = d.mirror,
     b = d.browser || [],
     peer = orderedTransfers(d.peers || [], x => x.identity120 || JSON.stringify([x.name, x.ip])),
-    flows = d.connections || []
+    flows = d.live131
   const stale = (t) => !Number.isFinite(t) || s.ts - t > 45 || t > s.ts + 10
   const quick = $('quick85')
   const models = [
@@ -571,7 +571,7 @@ function downloads85() {
 }
 
 function inboundActivity(report, term) {
-  const fresh = report && s.ts >= report.ts && s.ts - report.ts < 18
+  const fresh = current85() && Array.isArray(report?.rows) && s.ts >= report.ts && s.ts - report.ts < 18
   const rows = fresh ? report.rows.filter(([name, pid, bytes, at, seconds]) =>
     seconds > 0 && bytes > 0 && at <= s.ts && s.ts - at <= 120 &&
     (name + ' ' + pid).toLowerCase().includes(term)) : []
@@ -581,10 +581,10 @@ function inboundActivity(report, term) {
   const active = rows.filter(current)
   const text = fresh ? active.length + ' receiving · ' + new Date(report.ts * 1000).toLocaleTimeString()
     : 'Process counters unavailable'
-  mount84('inboundSummary', '<div class="spread"><h2>Inbound activity</h2><b>' + esc(text) +
+  mount84('inboundSummary', '<div class="spread"><small>Processes with received bytes</small><b>' + esc(text) +
     '</b></div><p>' + esc(active.slice(0, 3).map(r => r[0] + ' ↓ ' +
       rate(r).toLocaleString() + ' B/s').join('　·　')) +
-    '</p><small>Process traffic · file downloads only where confirmed</small>')
+    '</p><small>One process can use several connections. Recent rows include receivers that have since stopped.</small>')
   const box = $('inboundRows')
   const top = box.scrollTop
   mount84('inboundRows', rows.length ?
@@ -595,6 +595,6 @@ function inboundActivity(report, term) {
       Number(r[2]).toLocaleString() + ' B / ' + Number(r[4]) + ' s</td><td>' +
       (current(r) ? rate(r).toLocaleString() + ' B/s' : 'Recent') + '</td><td>' +
       esc(new Date(r[3] * 1000).toLocaleTimeString()) + '</td></tr>'}).join('') +
-    '</tbody></table>' : '<p>No matching samples</p>')
+    '</tbody></table>' : '<p>' + (fresh ? 'No matching samples' : 'Waiting for fresh process counters') + '</p>')
   box.scrollTop = top
 }

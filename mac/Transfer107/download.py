@@ -81,7 +81,18 @@ class SecureRedirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, url)
 
 
-def fetch(item, notify=None, expected=None):
+def https_handler(connection):
+    if connection is None:
+        return urllib.request.HTTPSHandler(context=context)
+
+    class Handler(urllib.request.HTTPSHandler):
+        def https_open(self, req):
+            return self.do_open(connection, req, context=context)
+
+    return Handler(context=context)
+
+
+def fetch(item, notify=None, expected=None, *, connection=None):
     url, digest, path = item
     if digest is None and not notify:
         raise ValueError("Missing SHA-256")
@@ -144,7 +155,7 @@ def fetch(item, notify=None, expected=None):
                     req.add_header("If-Range", validator)
                 try:
                     with urllib.request.build_opener(
-                        SecureRedirect, urllib.request.HTTPSHandler(context=context)
+                        SecureRedirect, https_handler(connection)
                     ).open(req, timeout=ar.limits((), attempt, ar.protected(flow))[1]) as r:
                         if n:
                             if not digest and r.headers.get("ETag") != validator:

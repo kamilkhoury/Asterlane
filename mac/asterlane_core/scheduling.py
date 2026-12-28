@@ -157,3 +157,29 @@ def pick(jobs, s, auto, pref, t):
     ):
         delay = 0
     return winner, delay + [0, 0.015, 0.08, 0.16][level]
+
+
+def preview(jobs, sample, automatic, preference, now):
+    """Rank currently eligible jobs on copies. No mutation or claimed start time."""
+    candidates = [dict(j) for j in jobs if j["state"] in ("Queued", "Running", "Waiting", "Retry")]
+    # Bound the cost for large queues. The scheduler still evaluates every job.
+    if len(candidates) > 128:
+        return {"count": len(candidates), "limited": True}
+    waiting = [j for j in candidates if now - j.get("served", j["since"]) > 900]
+    signatures = set()
+    repeats = 0
+    for job in candidates:
+        if not job.get("path"):
+            continue
+        key = (job["kind"], job["path"], job.get("dest"))
+        repeats += key in signatures
+        signatures.add(key)
+    order = []
+    for _ in range(min(8, len(candidates))):
+        winner, _ = pick(candidates, sample, automatic, preference, now)
+        if winner is None:
+            break
+        order.append(winner["id"])
+        candidates.remove(winner)
+    return dict(count=len(candidates) + len(order), order=order, duplicates=repeats,
+                waiting=len(waiting), deferred=len(candidates) if len(order) < 8 else None)

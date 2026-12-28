@@ -6,13 +6,14 @@ import json
 import threading
 import collections
 import secrets
-import http.client
 import http.server
 import contextlib
 import socket
 import select
 from statistics import mean
 from diagnostics import GuardedLock
+from asterlane_core import transport_events
+from asterlane_core.transport_events import LocalConnection
 
 G = 2**30
 
@@ -231,7 +232,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 else contextlib.nullcontext({})
             ) as r:
                 start = time.monotonic()
-                c = http.client.HTTPConnection("127.0.0.1", server.backend, timeout=240)
+                c = LocalConnection("127.0.0.1", server.backend, timeout=240)
                 try:
                     c.request(
                         "POST" if post else "GET",
@@ -310,6 +311,13 @@ class LocalServer(http.server.ThreadingHTTPServer):
             with self.slots.lock:
                 self.slots.handlers -= 1
             raise
+
+    def finish_request(self, request, address):
+        observation = transport_events.connected(request, "Local inference", accepted=True)
+        try:
+            super().finish_request(request, address)
+        finally:
+            observation.finish(request)
 
     def process_request_thread(self, *args):
         try:
@@ -456,7 +464,7 @@ class Advisor:
         token = self.service.server.tokens["interactive"]
 
         def infer():
-            c = http.client.HTTPConnection("127.0.0.1", 11449, timeout=150)
+            c = LocalConnection("127.0.0.1", 11449, timeout=150)
             try:
                 payload = dict(
                     model=model,

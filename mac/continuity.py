@@ -62,7 +62,18 @@ def forecast(series, limit, minimum):
     eta = (limit - series[-1][1]) / slope
     if eta > 86400:
         return None
+    # The range reflects observed half-window slopes, never a confidence interval.
+    estimates = []
+    for a, b in ((0, len(x)//2), (len(x)//2, len(x)-1)):
+        if x[b] <= x[a] or y[b] <= y[a]:
+            break
+        estimates.append((limit - series[-1][1]) * (x[b]-x[a]) / (y[b]-y[a]))
+    interval = None
+    if len(estimates) == 2 and max(estimates) <= 86400 and all(
+            0 < b[0]-a[0] <= 15 for a,b in zip(series,series[1:])):
+        interval = [round(min(eta, *estimates)), round(max(eta, *estimates))]
     return dict(
+        bounds=interval,
         seconds=round(eta, 1), rate=round(slope, 3), fit=round(fit, 3), span=round(max(x) - min(x))
     )
 
@@ -237,7 +248,10 @@ class Continuity:
         self.hist.append((t, snap))
         while self.hist and t - self.hist[0][0] > 600:
             self.hist.popleft()
-        mem = forecast([(a, -x["head"]) for a, x in self.hist if x["head"] != None], -guard, 2**20)
+        mem = (
+            forecast([(a, -x["head"]) for a, x in self.hist if x["head"] is not None], -guard, 2**20)
+            if head is not None else None
+        )
         storage = (
             forecast(
                 [(a, -x["disk"]) for a, x in self.hist if x["disk"] is not None],
@@ -249,12 +263,13 @@ class Continuity:
         )
         stamp = b.get("stamp") or 0
         if snap["charge"] is not None and (not self.pwr or self.pwr[-1][0] != stamp):
-            if self.pwr and (stamp - self.pwr[-1][0] > 160 or b.get("ac") != self.lastPower):
+            if self.pwr and (not 0 < stamp - self.pwr[-1][0] <= 160 or b.get("ac") != self.lastPower):
                 self.pwr.clear()
             self.pwr.append((stamp, b["level"]))
             self.lastPower = b.get("ac")
         urgent = (s.get("limits124") or {}).get("urgent", 10)
         runway = None
+        bounds = None
         if snap["charge"] is not None and len(self.pwr) >= 3:
             span = stamp - self.pwr[0][0]
             loss = self.pwr[0][1] - b["level"]
@@ -265,6 +280,10 @@ class Continuity:
                 and all(y[1] <= x[1] for x, y in zip(self.pwr, list(self.pwr)[1:]))
             ):
                 runway = round((b["level"] - urgent) * span / loss)
+                # Charge reports resolve to whole points. Bound total loss by one point.
+                points = b["level"] - urgent
+                bounds = [round(max(0, points - .5) * span / (loss+1)),
+                          round((points + .5) * span / (loss-1))]
         if s.get("nasStamp") and -5 <= t - s["nasStamp"] <= 90:
             self._mounts(s)
         emergency = []
@@ -359,7 +378,7 @@ class Continuity:
             budget=max(0, head - guard) if head != None else None,
             mem=mem,
             storage=storage,
-            battery=runway,
+            battery=runway, batteryBounds=bounds, urgentLevel=urgent,
             lost=sorted(self.lost.values()),
             journal=self.journal,
             effects=self.effects,

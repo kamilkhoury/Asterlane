@@ -5,7 +5,41 @@ function historyBreak115(a,b) {
   return b <= a || b - a > Math.max(8,1.5 * bucket) || Math.floor(b/bucket) > Math.floor(a/bucket) + 1
 }
 function series(k) {
-  return s.history.map(([t, x], i) => [t, x[k], i]).filter(([t, v]) => Number.isFinite(t) && Number.isFinite(v))
+  const meta = s.history130
+  if (!meta?.points || !meta.metrics?.[k])
+    return s.history.map(([t, x], i) => [t, x[k], i]).filter(([t, v]) => Number.isFinite(t) && Number.isFinite(v))
+  // A retained extremum belongs to its actual timestamp, never to the
+  // representative at the end of the bucket.
+  const rows = []
+  for (const [end] of s.history) {
+    for (const [t, point] of meta.points[end] || []) {
+      if (Number.isFinite(point[k]))
+        rows.push([t, point[k], rows.length, point.cuts?.includes(k) === true])
+    }
+  }
+  rows.summary = meta.metrics[k]
+  return rows
+}
+
+function historyCoverage130(rows) {
+  const m = rows.summary
+  if (!m) return null
+  return m.count + ' of ' + s.history130.count + ' samples · ' + m.seconds + ' s observed · ' +
+    m.gaps + (m.gaps === 1 ? ' break' : ' breaks') + ' · Through ' + stamp(s.history130.asOf)
+}
+
+function historyDetail130(rows, fmt) {
+  const m = rows.summary
+  if (!m) return 'Bucket-end samples only. Short spikes may be absent.'
+  const at = t => new Date(t * 1000).toLocaleString()
+  return 'Low ' + fmt(m.min) + ' at ' + at(m.minAt) + ' · Peak ' + fmt(m.max) + ' at ' + at(m.maxAt) +
+    '. The line preserves sampled extremes. Gaps mark missing readings or intervals over eight seconds.'
+}
+
+function break130(rows, i) {
+  if (!i) return true
+  const [t,,index,cut] = rows[i], [prev,,last] = rows[i-1]
+  return t <= prev || (typeof cut === 'boolean' ? cut : index !== last + 1 || historyBreak115(prev,t))
 }
 function graph(k, color, full = false, timeline = null) {
   let a = series(k)
@@ -27,10 +61,11 @@ function graph(k, color, full = false, timeline = null) {
   let line = a
     .map(
       ([t, v], i) =>
-        (i === 0 || a[i][2] !== a[i - 1][2] + 1 || t <= a[i - 1][0] || historyBreak115(a[i - 1][0], t) ? 'M' : 'L') +
+        (break130(a,i) ? 'M' : 'L') +
         x(t).toFixed(1) +
         ',' +
-        (h - (hi === lo ? h / 2 : ((v - lo) / (hi - lo)) * (h - 4))).toFixed(1),
+        (h - (hi === lo ? h / 2 : ((v - lo) / (hi - lo)) * (h - 4))).toFixed(1) +
+        (break130(a,i) && (i === a.length - 1 || break130(a,i+1)) ? 'h.5' : ''),
     )
     .join(' ')
   return (

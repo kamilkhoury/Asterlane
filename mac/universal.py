@@ -10,7 +10,8 @@ import re
 import threading
 import subprocess
 import coordinated as gate
-from asterlane_core import arp, smb_sessions
+from asterlane_core import arp, smb_sessions, live_connections, transport_events
+from asterlane_core.connection_history import parse as parse_connections
 from asterlane_core.demand import Demand
 from asterlane_core.topology import arp_output
 
@@ -153,7 +154,10 @@ def flows(raw, prev, dt, endpoints=None, lan=None, all91=None, storage=None, det
 
 
 class Traffic:
-    def __init__(self):
+    def __init__(self, history=None):
+        self.history = history
+        self.live = live_connections.empty("waiting")
+        self.previous_live = ({}, 0, None)
         self.last = {}
         self.t = 0
         self.view = None
@@ -189,26 +193,31 @@ class Traffic:
         self.t = t
 
     def run(self, stop):
-        while not stop.is_set():
+        from asterlane_core.sample_service import stream
+
+        for sample in stream(self.history, stop):
             try:
-                raw = subprocess.check_output(
-                    ["/usr/bin/nettop", "-L", "1", "-n", "-x", "-J", "bytes_in,bytes_out"],
-                    timeout=5,
-                    stderr=subprocess.DEVNULL,
-                    text=True,
-                    errors="replace",
-                )
-                now = time.monotonic()
+                if sample is None:
+                    raise OSError("Traffic sample unavailable")
+                (raw, tokens, stamp, now), cursor, seed = sample
                 dt = now - self.t
                 ends = []
                 details = []
                 lan = []
                 all91 = []
                 storage = dict(rx=0, tx=0, samples=0)
-                from asterlane_core.attribution import births
-
                 counters = traffic(raw)
-                tokens = births(counters)
+                try:
+                    parsed = (self.history.observe(raw, tokens, stamp, now, cursor=cursor, seed=seed)
+                              if self.history is not None else parse_connections(raw, tokens))
+                    if self.history is not None:
+                        transport_events.process_only(self.last, counters, self.births, tokens,
+                                                      self.previous_live, parsed, stamp, now)
+                    self.previous_live, self.live = live_connections.measure(
+                        self.previous_live, parsed, stamp, now)
+                except (ValueError, TypeError, AttributeError, OverflowError, KeyError):
+                    self.previous_live = ({}, 0, None)
+                    self.live = live_connections.empty("unavailable")
                 prior = {k: v for k, v in self.flowPrev.items()
                          if k[0] in tokens and self.births.get(k[0]) == tokens[k[0]]}
                 self.flowPrev, counts = flows(raw, prior, dt, ends, lan, all91, storage, details)
@@ -235,18 +244,21 @@ class Traffic:
                         smb124=self.mounts.match(top),
                         socketRows=[detail for _, detail in top],
                         interval=round(dt, 1),
-                        ts=int(time.time()),
+                        ts=stamp,
                     )
                     if self.last and 0 < dt <= 18
                     else None
                 )
             except (subprocess.SubprocessError, OSError):
+                self.previous_live = ({}, 0, None)
+                self.live = live_connections.empty("unavailable")
+                if self.history is not None:
+                    self.history.unavailable()
                 self.view = None
                 self.snapshot = None
                 self.flowPrev = {}
                 self.last = {}
                 self.t = 0
-            stop.wait(5)
 
 
 def neighbors():
@@ -402,11 +414,11 @@ class Footprints:
 
 
 class Engine:
-    def __init__(self, stop=None):
+    def __init__(self, stop=None, *, connection_history=None):
         self.since = {}
         self.last = 0
         self.history = collections.deque(maxlen=60)
-        self.traffic = Traffic()
+        self.traffic = Traffic(connection_history)
         self.footprints = Footprints()
         self.demand = Demand()
         self.starts = collections.deque(maxlen=2048)

@@ -4,6 +4,8 @@ final class BrowserProgress90: @unchecked Sendable {
   private let lock = NSLock()
   private var tasks = [UUID: Progress]()
   private var tokens = [Any]()
+  private var ended = [[Any]]()
+  private var dropped = 0
   private var watchers = [DispatchSourceFileSystemObject]()
   private let root: URL
 
@@ -19,15 +21,16 @@ final class BrowserProgress90: @unchecked Sendable {
 
   func start(extra: [Data] = [], refresh: (() -> Void)? = nil) {
     self.refresh = refresh
-    for token in tokens { Progress.removeSubscriber(token) }
-    tokens.removeAll()
-    for watcher in watchers { watcher.cancel() }
-    watchers.removeAll()
+    // Removing a subscriber can invoke old callbacks synchronously.
     let current = UUID()
     lock.lock()
     generation = current
     tasks.removeAll()
     lock.unlock()
+    for token in tokens { Progress.removeSubscriber(token) }
+    tokens.removeAll()
+    for watcher in watchers { watcher.cancel() }
+    watchers.removeAll()
     roots = [root.standardizedFileURL]
     approved.removeAll()
     missing = 0
@@ -46,14 +49,12 @@ final class BrowserProgress90: @unchecked Sendable {
       let token = Progress.addSubscriber(forFileURL: directory) { [weak self] p in
         guard let self = self, p.kind == .file else { return nil }
         let id = UUID()
+        let start = Int64(Date().timeIntervalSince1970 * 1000)
         self.lock.lock()
         if self.generation == current { self.tasks[id] = p }
         self.lock.unlock()
         return { [weak self] in
-          guard let self = self else { return }
-          self.lock.lock()
-          self.tasks.removeValue(forKey: id)
-          self.lock.unlock()
+          self?.finish(id, generation: current, start: start)
         }
       }
       tokens.append(token)
@@ -76,6 +77,24 @@ final class BrowserProgress90: @unchecked Sendable {
     }
   }
 
+  private func finish(_ id: UUID, generation current: UUID, start: Int64) {
+    lock.lock()
+    let progress = tasks.removeValue(forKey: id)
+    lock.unlock()
+    guard let progress else { return }
+    // Unpublication can also mean a process exit. Do not infer saved bytes.
+    let state = progress.isCancelled ? "Canceled" :
+      (progress.isFinished && progress.totalUnitCount > 0 ? "Published" : "Publisher ended")
+    let now = Int64(Date().timeIntervalSince1970 * 1000)
+    lock.lock()
+    defer { lock.unlock() }
+    guard generation == current else { return }
+    ended.removeAll { now - ($0[2] as? Int64 ?? 0) >= 30000 }
+    if ended.count >= 64 { ended.removeFirst(); dropped += 1 }
+    let token = id.uuidString.lowercased().replacingOccurrences(of: "-", with: "")
+    ended.append([token, start, now, "File publisher", "progress", state])
+  }
+
   func canAdd(_ url: URL) -> Bool {
     Self.localFolder(url) && !roots.contains(url.standardizedFileURL)
   }
@@ -90,6 +109,9 @@ final class BrowserProgress90: @unchecked Sendable {
   func report() -> [String: Any] {
     lock.lock()
     let copy = tasks
+    let now = Int64(Date().timeIntervalSince1970 * 1000)
+    let outcomes = ended.filter { now - ($0[2] as? Int64 ?? 0) < 30000 }
+    let overflow = dropped
     lock.unlock()
     let dirs = roots.isEmpty ? [root.standardizedFileURL] : roots
     var entries = [(Int, String, String, UUID, Progress)]()
@@ -119,6 +141,7 @@ final class BrowserProgress90: @unchecked Sendable {
     }
     return ["op": "browser90", "rows": rows, "publishers": publishers,
             "publisherCount": entries.count, "folders": approved,
+            "endedOperations": outcomes, "endedOverflow": overflow,
             "missing": missing, "watchers": watchers.count]
   }
 

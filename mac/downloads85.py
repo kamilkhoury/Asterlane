@@ -16,6 +16,7 @@ from itertools import islice
 from pathlib import Path
 
 from asterlane_core.transfer_ledger import Ledger, identity
+from asterlane_core.operations import OperationLog
 
 
 def read(path, limit=1500000):
@@ -626,6 +627,7 @@ class Monitor:
         self.update_access = None
         self.update_sample = None
         self.ledger = Ledger(root)
+        self.operations = OperationLog(root)
 
     def scan(self, t):
         flags = []
@@ -670,7 +672,9 @@ class Monitor:
             registered = dict(rows=[], errors=1)
         if registered["errors"]:
             flags.append("Some model reports unavailable")
+        receipts, status = self.operations.scan(native, t) if self.ledger.enabled else ([], "Disabled")
         self.local = dict(
+            operationReceipts=receipts, operationStatus=status, operationOverflow=native.get("endedOverflow", 0),
             registered=registered,
             deep95=deep,
             ts=int(t),
@@ -721,7 +725,7 @@ class Monitor:
         # the frame clock is read, while sharing the single consumer's ledger.
         return copy(self)
 
-    def view(self, s, flows=None):
+    def view(self, s, flows=None, live=None):
         a = dict(self.local)
         update = self.update
         if update and 0 <= s["ts"] - update["ts"] <= 25:
@@ -767,6 +771,9 @@ class Monitor:
                     evidence = flows.get("smb124", {}).get(peer)
                     if evidence and 0 <= s["ts"] - flows["ts"] + evidence["age"] < 20:
                         conns[-1]["smb124"] = evidence
+        if live is not None:
+            from asterlane_core.live_connections import display
+            a["live131"] = display(live, s["ts"], self.addr, kind, conns)
         a.update(
             route=route,
             ip=next((ip for ip, n in self.addr.items() if n == route and ":" not in ip), None),
@@ -784,6 +791,7 @@ class Monitor:
             peers=peers120(self.root, self.peers, s["ts"]),
         )
         a["ledger14"] = self.ledger.snapshot(s, a, flows, self.prepared)
+        a.pop("operationReceipts", None)
         if "systemUpdate" in a:
             # Reuse the ledger's exact comparison in the operation panel.
             row = next((row for row in a["ledger14"]["rows"] if row["source"] == "Apple"), {})

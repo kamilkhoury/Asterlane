@@ -191,6 +191,7 @@ let compare = false,
 function remember() {
   restoreRecent116()
   for (let [t, v] of s.history) if (t >= s.ts - 3600 && !buffer.has(t)) buffer.set(t, v)
+  witness130.observe(s)
   track95()
   collect96()
   buffer.set(s.ts, {

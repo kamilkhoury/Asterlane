@@ -1,0 +1,98 @@
+#connections131 {
+  background:var(--panel); color:var(--text); font:inherit; font-size:14px; line-height:1.5;
+  width:min(850px, calc(100vw - 24px)); max-width:none; max-height:calc(100vh - 24px);
+  border:1px solid var(--edge); border-radius:16px; padding:0 18px 16px;
+  overflow-wrap:anywhere; overscroll-behavior:contain; font-variant-numeric:tabular-nums;
+  scroll-padding-top:74px; box-sizing:border-box
+}
+#connections131::backdrop {background:#091e2188}
+#connections131 .top131 {display:flex; align-items:center; justify-content:space-between; gap:6px;
+  position:sticky; top:0; z-index:1; padding:12px 0; background:var(--panel)}
+#connections131 h2 {font-size:20px; letter-spacing:-.025em; margin:0}
+#connections131 :is(p,small) {font-size:13px; color:var(--secondary); margin:6px 0 10px}
+#connections131 :is(button,select,input) {min-height:32px; max-width:100%}
+#connections131 #search131 {flex:1 1 206px; min-width:0; width:100%}
+#connections131 #search131::placeholder {color:var(--secondary); opacity:1}
+#connections131 :is(form,#paging131):not([hidden]) {display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:9px 0}
+#connections131 details {margin:0; border:0; border-top:1px solid var(--edge); padding:0; background:transparent}
+#connections131 #limits131 {border:0; color:var(--action)}
+#connections131 details[open] {border-radius:9px; background:var(--picked)}
+#connections131 details p {padding:0 12px 8px; color:var(--text)}
+#connections131 summary {color:var(--text); text-align:left; font-size:14px}
+#connections131 summary .line131 {display:grid; grid-template-columns:1fr 1fr 1fr; align-items:start; gap:10px; padding-block:4px}
+#connections131 .line131 small {display:block; margin:0}
+#connections131 .line131 span {min-width:0}
+#connections131 .line131 span:last-child {text-align:right; color:var(--action)}
+#connections131 .review131 {padding:0 12px 12px}
+@media(max-width:680px) {
+  #connections131 {padding-inline:10px}
+  #connections131 h2 {font-size:17px}
+  #connections131 summary .line131 {grid-template-columns:1fr; gap:4px}
+  #connections131 .line131 span:last-child {text-align:left}
+}
+
+#live131 {scroll-margin-top:122px}
+#direction131 {display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 6px}
+#direction131 button {min-height:34px; display:inline-flex; align-items:center; gap:8px}
+#direction131 button b {font-variant-numeric:tabular-nums; color:inherit}
+#direction131 button[aria-pressed=true] {background:var(--picked); color:var(--action); border-color:currentColor}
+#liveCoverage131 {display:block; margin:6px 0; color:var(--secondary)}
+#flows85 .scroll {max-height:min(440px,52vh); overflow:auto; overscroll-behavior:contain}
+#flows85 th {position:sticky; top:0; background:var(--panel); z-index:1}
+#flows85 td small {display:block; color:var(--secondary)}
+#flows85 td:nth-last-child(-n+2) {font-variant-numeric:tabular-nums}
+#downloads #flows85 .flow119 {border-color:transparent; background:transparent; padding-inline:2px; max-width:100%; overflow-wrap:anywhere}
+#downloads #flows85 .flow119:is(:hover,:focus-visible) {border-color:var(--action); background:var(--picked)}
+@media (max-width:1100px) {
+  #downloads #flows85 table {width:100%; table-layout:fixed}
+  #downloads #flows85 :is(td,th) {min-width:0; padding-inline:3px}
+  #downloads #flows85 :is(td,th):nth-child(1) {width:14%}
+  #downloads #flows85 :is(td,th):nth-child(2) {width:8%}
+  #downloads #flows85 :is(td,th):nth-child(3) {width:13.5%}
+  #downloads #flows85 :is(td,th):nth-child(4) {width:10%}
+  #downloads #flows85 :is(td,th):is(:nth-child(5),:nth-child(6)) {width:16%}
+}
+
+#downloads #outbound131, #risk131:not([hidden]) {
+  box-sizing:border-box; width:100%; margin:10px 0; padding:12px 14px;
+  background:var(--picked); color:var(--text); border:1px solid var(--edge); border-radius:12px;
+  text-align:left; font-variant-numeric:tabular-nums
+}
+#downloads #outbound131 {display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; height:auto}
+#outbound131 > span {flex:1 1 180px}
+#outbound131 :is(svg,b) {color:var(--action)}
+#outbound131[data-review=yes] svg {color:var(--amber)}
+#downloads #outbound131:is(:hover,:focus-visible) {border-color:var(--action)}
+#outbound131 small, #risk131 small {display:block; margin:3px 0 0; color:var(--secondary)}
+#outbound131 b {font-weight:600; font-size:13px}
+#riskRows131 > div {border-top:1px solid var(--edge); padding:9px 0 0; margin-top:9px}
+#riskRows131 span {display:inline-block; margin:4px 6px; font-weight:600}
+
+#connections131 :is(#receipts131,#capacity131) {display:block; margin:3px 0}
+#trace131:not([hidden]) {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  padding:10px 12px; border-radius:10px; margin:10px 0; background:var(--picked)
+}
+#traceLabel131 {flex:1 1 240px}
+#allReviews131 {margin-top:10px}
+#connections131 :is(#trace131,#risk131) button {overflow-wrap:anywhere; white-space:normal; height:auto}
+
+#signals133:not([hidden]) {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px;
+  padding:1px; margin:8px 0 5px; border-radius:10px; background:var(--edge); overflow:hidden
+}
+#signals133 > div {background:var(--layer); padding:8px 12px}
+#signals133 span {display:flex; align-items:center; gap:6px; font-size:13px; color:var(--secondary)}
+#signals133 svg {
+  width:16px; height:16px; flex:none; color:var(--action); stroke:currentColor;
+  stroke-width:1.6; fill:none; stroke-linecap:round; stroke-linejoin:round
+}
+#signals133 strong {display:block; margin-top:2px}
+#signals133 strong[data-caution=true] {color:var(--amber)}
+#connections131 #scope133 {display:block; margin:3px 0}
+#connections131 .review131 button {white-space:normal; height:auto; overflow-wrap:anywhere}
+@media (max-width:620px) {
+  #signals133:not([hidden]) {grid-template-columns:1fr}
+  #signals133 > div {display:flex; align-items:center; gap:5px 10px; justify-content:space-between; padding:5px 8px}
+  #signals133 strong {margin:0; text-align:right; font-size:13px}
+}

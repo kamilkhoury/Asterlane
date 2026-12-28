@@ -1,0 +1,129 @@
+"""Local counter and privacy checks. The fixture never opens a network socket."""
+
+from contextlib import closing
+from pathlib import Path
+import json
+import sqlite3
+import tempfile
+import threading
+import time
+import unittest
+from unittest.mock import patch
+
+from asterlane_core import connection_history as ledger
+
+
+def sample(rx, tx, name="git", pid=51, port=443, local=52204):
+    return (f"{name}.{pid},1,1,\n"
+            f"tcp4 192.0.2.8:{local}<->198.51.100.2:{port},{rx},{tx},\n")
+
+
+class ConnectionHistoryTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.file = self.root / "connections131.sqlite"
+        self.marker = self.root / "record-connections"
+        self.marker.write_bytes(b"on\n")
+        self.marker.chmod(0o600)
+        self.t = int(time.time()) - 100
+
+    def worker(self):
+        instance = ledger.ConnectionHistory(self.root, threading.Event())
+        self.addCleanup(instance.close)
+        return instance
+
+    def read(self):
+        with closing(sqlite3.connect(self.file.as_uri() + "?mode=ro", uri=True)) as db:
+            db.row_factory = sqlite3.Row
+            self.assertEqual(db.execute("PRAGMA quick_check").fetchone()[0], "ok")
+            return [dict(r) for r in db.execute("SELECT * FROM events ORDER BY id")]
+
+    def test_outbound_and_reopen(self):
+        w = self.worker()
+        for n in range(3):
+            w.observe(sample(120, 8+n), {51:"987"}, self.t + 5*n, 100 + 5*n)
+        self.assertTrue(w.close())
+        self.assertEqual(self.file.stat().st_mode & 0o777, 0o600)
+        first, = self.read()
+        self.assertEqual((first["deltaRx"], first["deltaTx"], first["seconds"]), (0,2,10))
+        self.assertEqual((first["local"], first["remote"]), ("192.0.2.8",443))
+        w = self.worker()
+        self.assertNotIn("page", w.view(self.t))
+        w.request(json.dumps(dict(kind="sent", query="git", request=9)))
+        self.assertTrue(w.close())
+        self.assertEqual(w.view(self.t)["page"]["rows"][0]["id"], first["id"])
+        w.request("close")
+        self.assertNotIn("page", w.view(self.t))
+
+    def test_barriers_and_filtered_names(self):
+        w = self.worker()
+        for dt, token, value in [(0,None,12),(5,None,56),(10,"42",105),(15,"42",1),
+                                 (20,"43",400),(50,"43",405)]:
+            w.observe(sample(value, 0, "/hidden/SECRET?why"), {51:token}, self.t+dt, 100+dt)
+        self.assertTrue(w.close())
+        rows = self.read()
+        self.assertTrue(all(r["deltaRx"] is None and r["deltaTx"] is None for r in rows))
+        self.assertEqual(sum(r["kind"]=="gap" for r in rows),1)
+        self.assertEqual(sum(r["kind"]=="reset" for r in rows),1)
+        self.assertEqual(sum(r["kind"]=="baseline" and r["birth"] is None for r in rows),1)
+        self.assertNotIn(b"SECRET", self.file.read_bytes())
+
+    def test_classification_and_receipts_have_distinct_evidence(self):
+        w = self.worker()
+        w.observe(sample(20,1,"ssh")+sample(20,3,"ssh",port=445), {51:"42"},self.t,100)
+        w.attribute(self.t, {51:"42"}, {51:dict(kind="Git",tool="ssh",parent="git")})
+        item = dict(source="Managed HTTPS", state="Saved", ts=self.t, start=self.t-5,
+                    id="a"*32, name="private-file", bytes=999)
+        for _ in range(2):
+            w.receipts({"history":[item]},self.t)
+        self.assertTrue(w.close())
+        a,b,c = self.read()
+        self.assertEqual((a["source"],b["source"],c["kind"]),("Git","SMB","receipt"))
+        self.assertEqual((c["first"],c["bytes"]),(self.t-5,999))
+        self.assertIsNone(c["peer"])
+        self.assertIsNone(a["deltaRx"])
+        self.assertNotIn(b"private-file",self.file.read_bytes())
+
+    def test_pagination_retention_and_duplicate_tuples(self):
+        w=self.worker()
+        w.observe("".join(sample(1,0,local=20000+i) for i in range(61)), {51:"3"},self.t,100)
+        w.request('{"kind":"git"}')
+        self.assertTrue(w.close())
+        result = w.view(self.t)["page"]
+        self.assertEqual(len(result["rows"]),50)
+        with closing(sqlite3.connect(self.file)) as db:
+            db.row_factory=sqlite3.Row
+            second=ledger._page(db, ("git","",result["next"],1))
+            self.assertEqual(len(second["rows"]),11)
+            with patch.object(ledger,"LIMIT",10):
+                ledger._trim(db,self.t)
+                self.assertEqual(ledger._stats(db)["count"],10)
+            ledger._trim(db,self.t+8*86400)
+            self.assertEqual(ledger._stats(db)["count"],0)
+        self.assertEqual(ledger.parse(sample(1,2)*2, {51:"42"}),({},2))
+
+    def test_permission_failure_exposes_no_data(self):
+        self.marker.chmod(0o644)
+        w=self.worker()
+        w.observe(sample(5,5),{51:"51"},self.t,100)
+        self.assertTrue(w.close())
+        self.assertEqual(w.view(self.t)["state"],"unavailable")
+        self.assertFalse(self.file.exists())
+
+    def test_direction_filters_overlap_without_promoting_baselines(self):
+        w = self.worker()
+        for n in range(2):
+            raw = "".join(sample(20 + n*rx, 10 + n*tx, local=port)
+                          for port, rx, tx in [(4001,1,0),(4002,0,1),(4003,1,1),(4004,0,0)])
+            w.observe(raw, {51:"42"}, self.t + n*5, 100 + n*5)
+        self.assertTrue(w.close())
+        for kind, ports in (("received",{4001,4003}), ("sent",{4002,4003}),
+                            ("both",{4003}), ("baseline",{4004})):
+            w = self.worker()
+            w.request(json.dumps(dict(kind=kind, query="Git")))
+            self.assertTrue(w.close())
+            page = w.view(self.t)["page"]
+            self.assertEqual({row["port"] for row in page["rows"]}, ports)
+            self.assertEqual(len(page["rows"]), len(ports))

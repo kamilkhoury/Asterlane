@@ -646,7 +646,7 @@ function compareHistory(key, timeline) {
   const values = series(other).filter(([t]) => t >= timeline[0][0] && t <= timeline.at(-1)[0]).map(row => row[1])
   const scale = values.length ? ' · Observed ' + format(Math.min(...values)) + ' – ' + format(Math.max(...values)) : ''
   return '<div class="comparison"><h3>' + esc(label) + ' · Independent scale</h3><small>' +
-    values.length + ' measured samples' + esc(scale) + '</small>' + graph(other, 'mint', true, timeline) + '</div>'
+    values.length + ' plotted points' + esc(scale) + '</small>' + graph(other, 'mint', true, timeline) + '</div>'
 }
 let inspectedTime = null
 function pointHistory(inspection = true) {
@@ -673,7 +673,7 @@ function pointHistory(inspection = true) {
   let label = v ? new Date(v[0] * 1000).toLocaleString() + ' · ' + metrics[key][0] + ' ' + metrics[key][1](v[1]) : 'No samples yet'
   if (v) label += ' · ' + signal115(key, v[1], v[0]).label + recordedNote116(key, v[1], v[0])
   if (v && other && other !== key) {
-    const value = s.history[v[2]][1][other]
+    const value = seriesRow116(v[0])?.[other]
     label += ' · ' + metrics[other][0] + ' ' + (Number.isFinite(value) ? metrics[other][1](value) : 'unavailable')
     if (Number.isFinite(value)) label += ' · ' + signal115(other, value, v[0]).label
   }

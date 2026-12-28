@@ -6,7 +6,8 @@ function powerBody71(b, p, inline) {
     powerView70() +
     '</div><div><h2>Power &amp; continuity</h2>' +
     (status ? note53('Power · ' + status + ' · ' + powerLast()) : '') +
-    pacing125(s.sentinel86, s.sentinel86?.lanes?.find(lane => lane.name === 'Drive 1'), false) +
+    pacing125(s.sentinel86, s.sentinel86?.lanes?.find(lane => remoteLane130(lane) && lane.state === 'Reading')
+      || s.sentinel86?.lanes?.find(remoteLane130), false) +
     details([
       ['Charge trend', b.history],
       ['Present flow', batteryFlow109(b).label],

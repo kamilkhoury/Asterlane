@@ -12,7 +12,7 @@ import subprocess
 from bandwidth107 import atomic
 from intelligence import resource124, contention124
 from asterlane_core.events import ALLOWED, event, EventLog
-from asterlane_core import advisory, permissions
+from asterlane_core import advisory, permissions, model_readiness
 from asterlane_core.measurements import (
     battery_level,
     storage_pair,
@@ -54,6 +54,7 @@ class Board:
         self.nextAsk = 0
         self.floor = self.seq
         self.ai = ai122.Tracker(db)
+        self.preflight = model_readiness.Latest()
         self.testUntil = 0
         self.auto = False
         self.autoUntil = 0
@@ -513,6 +514,7 @@ class Board:
         self.db.commit()
         return dict(
             ai=a,
+            preflight=self.preflight.get(self.home),
             auto=self.auto,
             autoCount=self.autoCount,
             autoLast=self.autoLast,

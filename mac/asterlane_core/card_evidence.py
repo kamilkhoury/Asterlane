@@ -8,11 +8,12 @@ import time
 from urllib.parse import quote
 
 
-# Model Library 1.1.1, sorted by release path. Unknown publishers require review.
+# Model Library 1.1.1 and 1.1.2, sorted by release path. Unknown publishers require review.
 FILES = ("assets.json build.py capture.py capture.zsh catalog.py destinations.sha256 events.py "
          "generic.py intake.py journal.py profiles.py publish.py receipts.py runner.py safeio.py "
          "style.css sync.py terminal.py ui.js").split()
 RELEASE = "149ddbc72e53cd5678561faa84245e82b8d1e049b11fb93f6751c8fbb6803b1d"
+PUBLISHERS = {RELEASE, "9417cd81bd3d1ba68e24a72b7d3de4b2233f771b631903f96fefafdb019e3c1a"}
 ROOT = "Drive 1/"
 MAX_CARDS = 128
 
@@ -42,7 +43,7 @@ def observe_card(book, key, row):
     previous = book.rows.get(key, {})
     if (action == "acknowledge" and previous.get("card124") == proof
             and previous.get("review105") != review and isinstance(proof, dict)
-            and proof.get("publisher") == RELEASE
+            and proof.get("publisher") in PUBLISHERS
             and proof.get("shortcut") == row.get("observed") and proof.get("page")
             and len(trusted) < MAX_CARDS):
         trusted[key] = (candidate, proof["page"], identity[6])
@@ -114,11 +115,12 @@ def _source(library):
                  and path.resolve() == path)
     _require(not (state / "Drive1.pending").exists())
     code = "".join(_digest(_read(service / f, 512 * 1024)[0]) for f in FILES)
-    _require(_digest(code.encode()) == RELEASE)
+    publisher = _digest(code.encode())
+    _require(publisher in PUBLISHERS)
     raw, _ = _read(state / "inventory.json", 8 * 1024**2)
     out, _ = _read(state / "Drive1.json", 512 * 1024)
     metadata, _ = _read(state / "Drive1.stats.json", 512 * 1024)
-    return _outputs(json.loads(raw)), json.loads(out), json.loads(metadata), _digest(raw), _digest(out)
+    return publisher, _outputs(json.loads(raw)), json.loads(out), json.loads(metadata), _digest(raw), _digest(out)
 
 
 def _observed(path, limit, cache, remaining):
@@ -140,7 +142,7 @@ def _observed(path, limit, cache, remaining):
 
 
 def _match(root, key, row, source, remaining, cache):
-    routes, hashes, stamps, inventory, manifest = source
+    publisher, routes, hashes, stamps, inventory, manifest = source
     leaf = key[len(ROOT):]
     name = routes[leaf]
     ref = root.parent / name
@@ -157,7 +159,7 @@ def _match(root, key, row, source, remaining, cache):
              and stamps[out] == [identity[1], identity[0]])
     card, info = _observed(ref, 2 * 1024**2, cache, remaining)
     _require(hashes[target] == card and stamps[target] == [info[1], info[0]])
-    return dict(publisher=RELEASE, shortcut=row["observed"], page=hashes[target],
+    return dict(publisher=publisher, shortcut=row["observed"], page=hashes[target],
                 inventory=inventory, manifest=manifest, checked=int(time.time()),
                 summary="Publication matched at review · page SHA-256 " + hashes[target])
 

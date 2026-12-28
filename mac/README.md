@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc4 · build 129
+# Asterlane desktop guide · 1.0.0rc8 · build 133
 
 ## Before you start
 
@@ -15,6 +15,80 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 133
+
+**Where did a short download go?** In Downloads, recent supported Terminal operations stay above the transfer tabs. Click a command to inspect its start and result. The six most recent entries prioritize running commands. Use History for older results. The compact Traffic summary links to the same evidence. A completed job leaves the active list. A command exit describes the process. A separate archive check is labeled only when its result was associated with that operation. This label describes a past check, not current file contents.
+
+**Use an optional project name.** With private history enabled, invoke the command runner documented below. Put --label "Project name" before --guard or the command separator. Choose a non-sensitive display name. The label remains in local command metadata for up to seven days or 256 starts during collection. The monitor never copies the argument list. Commands launched outside the runner may appear only as sampled connections. An incomplete result means the runner no longer has a confirmed live identity or terminal receipt. Never retry a real operation solely because an outcome is missing.
+
+**Connection evidence.** A supported client can report a connection attempt, open, failure or close with an opaque flow ID. Inspect the corresponding rows in Downloads, Network or compact Traffic. Local transport counters may include TLS overhead and exclude content supplied by caches. Unknown totals remain unknown. File bytes, peer delivery, checksums and command outcomes are separate. Avoid adding the two ends of a loopback flow. No packet recorder or firewall is installed.
+
+A private producer queue holds up to 2,048 transport events with reserved loss reporting. Delivery is acknowledged after commit. Preserve pending-transport.json if delivery fails. An abrupt crash before the first durable batch, revoked consent, storage exhaustion or overflow can still leave gaps. Check pending counts, reported losses, source time and errors before using the evidence. The agent changes command adds attempt, close, failed and operation notices with opaque flow IDs when available.
+
+**Dashboard continuity.** When private history is enabled, a user-local process performs the existing five-second sampling. It retains at most eight bounded observations in memory and normally exits within about 40 seconds after disconnection. A compatible reader can recover adjacent samples from the same generation with a matching committed cursor. Interrupted or ambiguous continuity cannot prove activity. Sampling falls back to the local worker if the separate process is unavailable. A gap may remain when first migrating from an older build. Stop collection by withdrawing the history marker. Local command-start records, queues and history remain sensitive after shutdown and must stay out of support bundles.
+
+### Review and receipt controls
+
+Open **Outbound review** in Downloads or **Connection history** in Network or compact Traffic. Choose **Trace** to see a saved review and its exact sampled socket. The review preserves the observed interval. Its socket record may continue to accumulate bytes. Eight recent alerts fit in the live list. Browse saved reviews for older cases. If a record predates these links or its evidence expired, use ordinary search for context only.
+
+**Guard readiness** is specific to each supported tool. Learning, missing, ambiguous or stale evidence defers an explicitly guarded launch. A delayed launch requires the original decision ticket, all original connections and a fresh reading on the same boot. A missing socket requires manual review. A tool with no live matching evidence can stay unavailable. No system filter is installed. Ordinary launches and existing sessions continue.
+
+**Delivery and retention.** Saved operation results are acknowledged after commit. The private pending-receipts.json queue holds up to 1,024 redacted results and 256 KiB for replay during active collection. Protect it like the database. Retries recover durable entries after restart. A crash before the first save depends on the publisher retaining its result. An overflow counts rejected attempts. Errors count failed attempts, not lost operations. If storage is unavailable, retain the original files, check permissions and free space, then retry. An unreadable queue requires separate review.
+
+The estimated history window uses newly stored rows over up to 15 minutes after at least one minute and ten rows. It is capped at seven days. It can change with activity. The oldest retained time is the actual limit observed so far. Inspection uses a time-limited read-only snapshot. Retry a busy search with a narrower filter.
+
+**Local change summaries.** With private history and fresh local assistance in Read only or Guard mode, run the bundled Python with agent121.py changes. For the next page pass --since and --epoch using the returned values. Read until more is false. This one-shot command returns at most 64 immutable notices, including operation starts, attempts, opens, failures, closes, process-only events, gaps, receipts and reviews. Each includes a time and row number. Opaque case or flow IDs appear where available. See the [local reader guide](AGENT121.md#connection-changes). A gap can indicate collector loss, expired history or a changed stream. It omits live counter updates, addresses, file names and process IDs. It grants no control.
+
+### Transfer evidence and command receipts
+
+In Downloads, the **Outbound review** button opens the same private history available from Network and compact Traffic. Ordinary searches can match both ports and PIDs. Use the exact case link for a review. Inspect a current process separately before making a decision.
+
+**Direct connections** are events from the managed HTTPS client, local inference client and broker. They record successful socket establishment, including very short connections, without a byte estimate. The peer can be a proxy. Only a matching managed task ID can add an outcome. **Process only** records a change in a surviving process with no visible socket at either sample. These records cannot supply an address. Do not add them to link totals. A complete uninstrumented session can leave no record.
+
+**Operation receipts** include eligible native file progress publishers and opt-in command launches. Published means the publisher reached its own total. Publisher ended can have an unknown outcome. Individual browsers and sync tools may choose not to publish. Foreground command receipts use fixed tool and operation labels, a random identifier, times and exit status. No shell hooks are installed. Exit 0 does not establish a verified transfer. The private operation buffer retains at most 256 results or seven days under normal collection. The publisher buffer retains up to 64 recent outcomes for 30 seconds. History has its own limits below.
+
+#### Run a command with a receipt
+
+Enable private connection history as described below. On a Mac with the internal app installed in your Applications folder, set this shell function for the current terminal. Adjust the app location for a different installation.
+
+```sh
+asterlane_transfer() {
+  local resources="$HOME/Applications/Asterlane.app/Contents/Resources"
+  "$resources/python/bin/python3.12" -IB "$resources/asterlane_core/operations.py" "$@"
+}
+asterlane_transfer -- git --version
+```
+
+Place the real command after the two hyphens. Supported commands include git, curl, wget, rsync, rclone, scp, sftp, brew, npm, pnpm, yarn, pip, pip3, pipx, uv and cargo. Use trusted executables. The runner does not inspect arguments, control unrelated launches or change shell history behavior.
+
+**Guarded admission** is optional. Put `--guard` before the two hyphens. A matching active advisory or unavailable evidence returns 75 without starting the child. Read the message and the receipt because a child can also exit with 75. Add `--wait` after `--guard` for a single eight-second foreground recheck. Restart requires fresh evidence on the same sockets, a lower sending rate and an unchanged terminal and executable. Loss of data or expiry alone never authorizes this delayed start. Control-C cancels the wait. Review blocked operations before trying again. No other work is stopped.
+
+A review requires an unfamiliar public peer and at least 16 earlier positive sending observations for the same tool family. Asterlane examines up to 2,048 recent activity rows within seven days and uses at most 128 comparable rates per family. It looks for three or more consecutive intervals spanning at least 15 seconds, each sending at least 128 KiB/s and four times the historical 95th percentile, with over twice as much sent as received. Advice expires after 18 seconds unless renewed. Rates are observed byte deltas over time. A backup can trigger review. A familiar address, encrypted tunnel, short operation or cold baseline can escape review. This check does not authenticate a program or enforce a firewall rule.
+
+### Build 130
+
+Select **Inspect** in Overview or compact mode. On a wide desktop you can also select the clock from any view. Shift-click an overview chart to hold a time, then inspect the same instant across eight measurements. Choose the window and a metric to find a retained peak. The inspector compares consecutive sample means. Its charts are independently scaled. Historical PID evidence is limited to 90 recent observations in memory. Only a matching timestamp can label a process. A busy process can coincide with an unrelated delay.
+
+The collector section lists wall time, previous encoded bytes, pipe write time and the last 60 cycle durations. These timings exclude rendering and asynchronous provider work. A transition between two and five second targets changes the mix. **Work queue** ranks currently eligible requests. Priorities, retries and pressure can change the next decision. No job is canceled because its name repeats. Time ranges in Continuity describe observed slope or charge rounding sensitivity. They do not predict a guaranteed deadline.
+
+**History** reads both recent and retained older samples. Each metric has its own extrema, time and observed count. A missing interval remains a gap. Only presentation history uses incremental updates. A missed sequence requests a new full frame. For diagnosis launch with the environment variable ASTERLANE_FULL_HISTORY set to 1. The optional --verify-views launch flag checks a fresh frame on a separate nonpersistent dashboard without a command bridge. It emits only an aggregate status on standard output.
+
+**Models** separates archive evidence from inference timing. See [local preflight](AGENT121.md). Additional storage scopes are optional. Each needs a matching existing public anchor and explicit selection with bind_volume.py --additional while the app is closed. Check the proposal before using --save. Only the primary publishes signed checkpoints.
+
+### Process and connection activity
+
+The process summary groups recent received bytes by application process. Live connections separates activity by network endpoint. Receiving and Sending each include two-way flows. Both shows their overlap, so adding these two counts double-counts two-way connections. A socket can carry many files or no files. A process can use many sockets. Neither number is a task count.
+
+### Connection history
+
+Open **Downloads** or **Network** and choose **Connection history**. Compact Traffic reaches the same local view. Search an address, port, process or PID. Select Git to see transport helpers, or Sent bytes for connections with observed outbound changes. Open a record for first and last observations. Byte direction is relative to this Mac. A sent byte count includes requests and protocol overhead. It cannot establish data loss or malicious intent.
+
+This optional Mac feature is off on new installations. To enable it, quit the app when idle. In its existing private Application Support folder named Asterlane, create an owner-only regular file named record-connections with the text on followed by one newline. Relaunch and check capture status. Remove this marker to stop collecting, then relaunch when idle. The owner-only connections131.sqlite file keeps local transaction metadata for up to seven days or 100,000 records under normal collection. Older records can be pruned sooner. Retention is enforced by the running collector. The database remains on disk after disabling. It is sensitive and should stay out of support bundles.
+
+Asterlane reuses macOS counters. It stores numeric addresses, ports, transport, process identity where available, limited tool labels, times, counters, gaps and receipt outcomes. It does not save packets or inspect file contents. Only a matched task receipt can supply a resource label. Address history is separate from the live port view. Neither a port nor a process name authenticates a peer. A baseline is the first counter, never a claim that these bytes arrived during the observed interval.
+
+Short-lived transfers can disappear between samples. A browser, SSH tunnel, VPN, virtual machine or shared service can carry many transactions in a single connection. Local files, traffic between other devices and cache hits can leave no observable connection here. No receipt means completion is unconfirmed. An empty result cannot rule out activity. For a continuing issue, inspect the matching live process first. Stopping that process may interrupt other work. A past row has no authority to terminate a process or block a port.
 
 ### Build 129
 

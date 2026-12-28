@@ -22,7 +22,10 @@ class Inspector:
         def add(address, stamp):
             if isinstance(address, str) and isinstance(stamp, (int, float)) and 0 <= now-stamp < 18:
                 targets[address] = max(targets.get(address, 0), stamp)
-        for row in (sample.get("downloads85") or {}).get("connections", ()):
+        downloads = sample.get("downloads85") or {}
+        for row in downloads.get("connections", ()):
+            add(row.get("remote"), row.get("ts"))
+        for row in (downloads.get("live131") or {}).get("rows", ()):
             add(row.get("remote"), row.get("ts"))
         current = (sample.get("network90") or {}).get("current91") or {}
         for row in current.get("rows", ()):

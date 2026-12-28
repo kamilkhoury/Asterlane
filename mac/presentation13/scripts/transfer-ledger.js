@@ -1,8 +1,8 @@
 // Shared transfer evidence. Observations never acquire job controls.
 const groups14 = [
-  ['active', 'Active', 'Current transfers', 'M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5'],
+  ['active', 'Active', 'Current transfer tasks', 'M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5'],
   ['background', 'Background', 'System and application tasks', 'M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4'],
-  ['unattributed', 'Unattributed', 'Observed activity · file or owner unconfirmed', 'M3 12h4l3-8 4 16 3-8h4'],
+  ['unattributed', 'Unattributed', 'Traffic observations · task unconfirmed', 'M3 12h4l3-8 4 16 3-8h4'],
   ['history', 'History', 'Past outcomes · local record', 'M4 4v6h6M4 10a8 8 0 1 1 0 5M12 7v6l4 2'],
   ['coverage', 'Coverage', 'Sources and limitations', 'M12 3l8 3v6q0 5-8 9-8-4-8-9V6zM8 12l3 3 5-6'],
 ]
@@ -15,7 +15,7 @@ function ledgerSummary14(report) {
   if (!fresh14(report.ts) || !Array.isArray(report.rows)) return 'No current report'
   return ['active', 'background'].map(g =>
     report.rows.filter(r => r.group === g && fresh14(r.ts, r.ttl)).length + ' ' + g
-  ).join(' · ')
+  ).join(' · ') + (report.commands?.length ? ' · ' + report.commands.length + (report.commands.length === 1 ? ' command' : ' commands') : '')
 }
 function pick14(group) {
   view14.group = group
@@ -121,9 +121,65 @@ function record14(row, current, coverage) {
     (measured ? '<span class="amount14">' + esc(measured) + '</span>' : '') + '</summary><dl>' +
     evidence.map(([k,v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl>'
 }
+// A command can finish between samples. Keep recent results above all transfer tabs.
+function commands133(report, term) {
+  const list = $('commandRows133')
+  const previous = new Map([...list.children].map(button => [button.dataset.key, button]))
+  const focused = list.contains(document.activeElement) ? document.activeElement : null
+  const seen = new Set()
+  let index = 0
+  const clock = t => Number.isFinite(t) && t > 0 ? new Date(t * 1000).toLocaleString() : 'Unknown'
+  const items = Array.isArray(report?.commands) ? report.commands.slice(0,6) : []
+  for (const item of items) {
+    if (!item || typeof item.id !== 'string' || !/^[0-9a-f]{32}$/.test(item.id) || seen.has(item.id)) continue
+    seen.add(item.id)
+    const label = [item.tool, item.verb].filter(Boolean).join(' ') || item.source || 'Terminal'
+    const name = item.name || label
+    const verified = item.verified === true && item.state === 'Exit 0'
+    const check = verified ? 'Archive verified' +
+      (Number.isSafeInteger(item.files) && item.files >= 0 ? ' · ' + item.files.toLocaleString() + (item.files === 1 ? ' file' : ' files') : '') : ''
+    if (term && ![label,name,item.source,item.state,check].join(' ').toLowerCase().includes(term)) continue
+    const running = item.state === 'Running'
+    const current = running && fresh14(report.ts) && Math.abs(Date.now()/1000-report.ts) < 18
+    const start = item.start, end = current ? report.ts : item.end
+    const valid = Number.isFinite(start) && start > 0 && Number.isFinite(end) && end >= start
+    const span = end - start
+    const duration = valid ? ' · ' + (span === 0 ? '<1s' :
+      span < 60 && !Number.isInteger(span) ? span.toFixed(3) + 's' : readDuration(span)) : ''
+    const ended = valid && new Date(start*1000).toDateString() === new Date(end*1000).toDateString()
+      ? new Date(end*1000).toLocaleTimeString() : clock(end)
+    const status = running && !current ? 'Last seen running' : item.state || 'Unknown'
+    const timing = 'Started ' + clock(start) + (current ? (valid ? ' · elapsed' : ' · duration unknown') :
+      running || end == null ? ' · end unknown' : ' · ended ' + (valid ? ended : 'Unknown')) + duration
+    const button = previous.get(item.id) || document.createElement('button')
+    if (!button.dataset.key) {
+      button.dataset.key = item.id
+      button.setAttribute('aria-haspopup','dialog')
+      button.setAttribute('aria-controls','connections131')
+      button.innerHTML = marker14({source:'Managed CLI'},false) +
+        '<span><bdi></bdi><small></small></span><span><strong></strong><small></small></span><i aria-hidden="true">↗</i>'
+    }
+    button.onclick = () => historyConnections131.command(button, item)
+    const text = [name, (name === label ? '' : label + ' · ') + timing, status, check || 'Command only']
+    button.querySelectorAll('bdi,small,strong').forEach((node,i) => {
+      if (node.textContent !== text[i]) node.textContent = text[i]
+    })
+    button.dataset.state = verified ? 'verified' : current ? 'running' :
+      ['Held','Incomplete','Failed'].includes(status) ? 'attention' : 'past'
+    if (list.children[index] !== button) list.insertBefore(button, list.children[index] || null)
+    previous.delete(item.id)
+    index++
+  }
+  for (const button of previous.values()) button.remove()
+  $('commands133').hidden = !index
+  if (focused && document.activeElement !== focused)
+    (focused.isConnected ? focused : $('find85')).focus({preventScroll:true})
+}
+
 function renderLedger14(d, term) {
   const report = d.ledger14
   const available = report && [report.rows, report.history, report.coverage].every(Array.isArray)
+  commands133(available && !s.portable ? report : null, term)
   $('ledger14').hidden = !available
   if (!available) return
   const current = fresh14(report.ts)

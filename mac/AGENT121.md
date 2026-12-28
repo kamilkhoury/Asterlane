@@ -12,6 +12,12 @@ Run the commands from the `mac/` source directory or the matching app’s `Conte
 
 Replace 42 with your last consumed sequence. The reader emits each subsequent retained sequence once while running. It uses directory notifications on macOS and falls back to polling. It stores no cursor. The app publishes up to 128 recent transitions since enabling access. A gap record gives the first and last missing sequence numbers. Read a new snapshot to reconcile current conditions. A gap may include time when sharing was off. Missing observations do not establish recovery. A stale or disabled stream produces no current readings. The reader waits for publication to resume.
 
+## Connection changes
+
+With private history enabled and fresh local assistance in Read only or Guard mode, run `python3 -IB agent121.py changes` for a page of up to 64 notices. Use the returned `since` and `epoch` values with `--since` and `--epoch` for the next page. Continue while `more` is true. If `gap` is true, inspect the local history before drawing conclusions. Keep this cursor separate from the incident sequence used by `watch`.
+
+The response can include operation starts, connection attempts, opens, failures, closes and receipts. An opaque flow ID can join related events. File names, network addresses and process IDs stay out of this response. Timing and activity patterns can still be sensitive. This command cannot change a workload.
+
 ### Restart and restore
 
 Save the snapshot’s `epoch` with its sequence. Resume with `watch --since 42 --epoch STREAM_ID`, replacing both values. The same options apply to `advise`. The epoch changes on producer startup and when sharing is disabled or reenabled. Older publications have no epoch. With a sequence alone, only a rollback below that sequence is detectable after disconnecting.
@@ -57,3 +63,26 @@ Open Test alerts from the bell or Alerts. A preview changes only the visual trea
 The Mac monitor reads pending policy changes and fresh guard requests before publishing dispatch and admission state. Both channels must report the same sample time and a background hold before it records a held transition. The transition confirms the policy was published. It cannot prove any specific job was waiting. If either channel is unconfirmed, check dispatch health and obtain a new snapshot before requesting another hold. No hold interrupts a job already running.
 
 Automatic deferrals and Guard requests have separate timers. Observe switches off automatic deferrals only. Choosing Read only or Off in the reader controls releases a delegated hold. The Local assistance and Alerts views show both sources when they overlap. Other resource protections can still defer new jobs.
+
+## Inspect one incident
+
+Use `python3 -IB agent121.py evidence ID` with an active incident ID from a fresh snapshot. This read-only command works in Read only and Guard modes. It returns the current incident, its last retained transition, the snapshot age in seconds, relevant host metrics as value and unit pairs, and a list of missing readings. A metric describes the host when the snapshot was made. It does not identify the cause, the age of the original sensor input or the offending process. Inference wait measures observed client silence. It is separate from server queue time and time to first token.
+
+A retained hold marks policy publication. The separate `jobDeferred` field stays null without direct evidence of a waiting job. If the incident has closed, sharing is off, the snapshot is over 45 seconds old or the two records disagree, refresh the snapshot. No request for a hold or advice is sent by this command.
+
+The watcher skips unrelated folder activity when both private file identities and the consumed cursor are unchanged. Each wake checks freshness. It reconciles the pair at least every five seconds while awake and waiting for events. No response or action is cached.
+
+## Inspect a selected archive
+
+A preflight reads local file metadata without starting an inference engine. Supply a GGUF file or a directory with `params.json` or `config.json` and standard Safetensors names. Select the actual archive path, avoiding shortcuts and symlinks. The command prints a summary by default and needs no incident sharing.
+
+```sh
+python3 -IB agent121.py preflight "$ARCHIVE"
+python3 -IB agent121.py preflight "$ARCHIVE" --receipt "$RECEIPT" --components "$REPORT" --share
+```
+
+Set the variables to the desired local paths first. The two report options are optional. A supported receipt identifies one repository, its 40-character revision, shard count and file hashes under `sha256`. Metadata matching checks configuration and index hashes where present, shard names and digest format. It never rereads the entire archive. A component report requires the receipt. Its `models` entries must identify the matching repository and revision, include tokenizer cases and report BF16 query or output projection row samples under `components.projections`. The checker recomputes the reported attention-row sample digests from the indexed shards. A match only covers those samples. Neither file authenticates a publisher.
+
+Use `--share` only to show the last inspection under Inference. This replaces one owner-only `model-inspection.json` in the app support folder. It includes the inspection time, format, architecture hint, shard count, bytes, evidence flags and short revision if supplied. The summary omits filenames and paths. The desktop checks this local file every 15 seconds. Other programs under the same account can read it. Remove that file to clear the shared summary.
+
+Full-residency estimates compare serialized weight bytes against current RAM beyond the reserve. Cache and working buffers require separate runtime measurements. The archive might differ from the local assistance endpoint. The displayed listener, last valid reply, client elapsed time and optional server timings refer to that assistance endpoint only. Timings are held in memory for the last successful response this session. Queue, prefill, first token and decode fields appear only when reported in milliseconds. Never sum potentially overlapping timings. A response cannot certify a particular archive without matching model identity.

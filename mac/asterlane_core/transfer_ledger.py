@@ -9,6 +9,8 @@ import stat
 import tempfile
 from pathlib import Path
 
+from . import operations
+
 
 def number(n):
     return type(n) in (int, float) and 0 <= n < 2**53 and math.isfinite(n)
@@ -27,8 +29,9 @@ def identity(source, token):
 
 
 # Only these categories and outcomes can cross the persistence boundary.
-SOURCES = ("Apple", "Managed HTTPS", "File queue", "Model worker", "Managed CLI")
-RESULTS = ("Prepared", "Saved", "Done", "Complete", "Failed", "Canceled", "Cancelled", "Verified", "Error")
+LEGACY = ("Apple", "Managed HTTPS", "File queue", "Model worker", "Managed CLI")
+SOURCES = LEGACY + tuple(operations.KINDS)
+RESULTS = ("Prepared", "Saved", "Done", "Complete", "Failed", "Canceled", "Cancelled", "Verified", "Error") + operations.STATES
 
 
 def item(source, token, name, app, state, at, reason, *, group="active",
@@ -133,6 +136,26 @@ def processes(d):
                    rate=round(amount / seconds) if current else None, ttl=18)
 
 
+def operation(row):
+    uid, start, end, tool, verb, code = row
+    source = operations.TOOLS[tool]
+    if source == "Publisher":
+        state = code
+        name = "File progress"
+        reason = {"Canceled": "Publisher reported cancellation",
+                  "Published": "Publisher reached its total",
+                  "Publisher ended": "Publisher departed without an outcome"}[state]
+        reason += " · saved file and network source unknown"
+    else:
+        state = "Held" if code == "Held" else "Failed" if code else "Exit 0"
+        name = tool + " " + verb
+        reason = ("Guard withheld launch" if state == "Held" else
+                  f"Exit status {code}" if code >= 0 else f"Signal {-code}")
+        reason += " · no file or network claim"
+    return item(source, uid, name, tool, state, end / 1000, reason,
+                group="history", start=start / 1000, domain="Operation") | dict(tool=tool, verb=verb)
+
+
 class Ledger:
     """Bounded observation history. Only redacted terminal receipts survive a restart."""
 
@@ -141,6 +164,8 @@ class Ledger:
         self.previous = {}
         self.apple_start = None
         self.history = {}
+        self.receipt_rows = ()
+        self.starts = []
         self.saved = []
         self.persistent = False
         self.enabled = os.getenv("ASTERLANE_LEDGER14", "1") != "0"
@@ -165,7 +190,7 @@ class Ledger:
                 return
             restored = {}
             for key, src, state, ts, amount, total in data:
-                if not re.fullmatch("[a-f0-9]{32}", key) or src not in SOURCES or state not in RESULTS:
+                if not re.fullmatch("[a-f0-9]{32}", key) or src not in LEGACY or state not in RESULTS:
                     return
                 row = item(src, key, src, src, state, ts, "Local receipt · names omitted",
                            group="history", amount=amount, total=total)
@@ -178,7 +203,7 @@ class Ledger:
 
     def save(self):
         data = [[r[k] for k in ("id", "source", "state", "ts", "bytes", "total")]
-                for r in self.history.values() if r["source"] in SOURCES and r["state"] in RESULTS]
+                for r in self.history.values() if r["source"] in LEGACY and r["state"] in RESULTS]
         if not self.persistent or data == self.saved:
             return
         temp = None
@@ -288,7 +313,7 @@ class Ledger:
                    "Apple progress events only · absence does not prove idle", d.get("updateSample"))
             health("Managed transfers", "Observing", "Public links, file queue and worker reports", now)
             health("Command line", "Observing" if "cli14" in s else "Waiting",
-                   "Managed receipts only · unregistered tools remain process evidence", now)
+                   "Managed receipts · check connection history for observed terminal traffic", now)
             receiver = ((flows or {}).get("receiverHealth") or {}) if d.get("inbound") else {}
             health("Processes", receiver.get("state", "Observed" if d.get("inbound") else "Waiting"),
                    receiver.get("detail", "Between-sample transfers may be missed"), receiver.get("ts"))
@@ -306,6 +331,30 @@ class Ledger:
             self.save()
         else:
             health("Ledger", "Disabled", "Existing controls remain available")
+        # Keep the previous on-disk transfer ledger readable after rollback.
+        history = list(self.history.values())
+        if self.enabled and "operationStatus" in d:
+            state = d["operationStatus"]
+            count = d.get("operationOverflow", 0)
+            detail = "Opt-in commands and native file publishers · no proof of transferred content"
+            if count:
+                detail += f" · {count} publisher records displaced from the short buffer"
+            health("Operations", "Partial" if count and state == "Observing" else state, detail, d.get("ts"))
+            if state == "Observing":
+                history.extend(operation(r) for r in d.get("operationReceipts", ())[:operations.LIMIT]
+                               if operations.valid(r) and 0 <= now - r[2] // 1000 < operations.LIFETIME)
+                history.sort(key=lambda r: -r["ts"])
+                omitted += max(0, len(history) - 256)
+        # Both receipt sources feed the local writer before the UI limit.
+        self.receipt_rows = tuple(history)
+        commands, self.starts = [], []
+        if self.enabled:
+            from .command_activity import summary
+            try:
+                commands, self.starts = summary(self.path.parent, history, now)
+            except (OSError, ValueError, TypeError, RecursionError, ImportError):
+                health("Terminal", "Unavailable", "Local command metadata unavailable")
+        history = history[:256]
         self.previous = rows
-        return dict(ts=now, rows=list(rows.values()), history=list(self.history.values()),
+        return dict(ts=now, rows=list(rows.values()), history=history, commands=commands,
                     coverage=coverage, truncated=omitted, persistent=self.persistent)

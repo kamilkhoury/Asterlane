@@ -55,6 +55,7 @@ class Tracker:
     def __init__(self, db):
         self.db = db
         self.queue = queue.SimpleQueue()
+        self.response = None
         self.health = dict(health="unknown", status="Checking local server", checked=None)
         self.lock = threading.Lock()
         self.working = False
@@ -184,6 +185,13 @@ class Tracker:
                         row[key] = x
                 elif type(x) is int and 0 <= x <= 2 * 10**9:
                     row[key] = x
+            # Session only. Persisted lifetime counters stay backward compatible.
+            phases = result.get("phases")
+            row["phases"] = {
+                k: v for k, v in (phases.items() if isinstance(phases, dict) else ())
+                if k in ("queueMs", "prefillMs", "decodeMs", "firstTokenMs")
+                and type(v) in (int, float) and 0 <= v <= 10**9
+            }
         self.queue.put(("", row))
 
     def defer(self, reason, kind="system"):
@@ -191,6 +199,9 @@ class Tracker:
         self.queue.put((code, event("deferred", kind, reason=code)))
 
     def _add(self, row):
+        if row["state"] == "ready":
+            self.response = dict(at=row["at"], source=row["source"], ms=row["ms"],
+                                 phases=row.pop("phases", {}))
         d = self.data
         d["recent"] = [row] + d["recent"][:11]
         if row["state"] == "deferred":
@@ -251,6 +262,7 @@ class Tracker:
         return dict(
             d,
             **snapshot,
+            response=self.response,
             busy=bool(busy),
             storage=self.storage,
             deferredReason=REASONS.get(reason, ""),

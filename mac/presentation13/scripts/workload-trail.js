@@ -26,7 +26,11 @@ const workloadTrail = (() => {
       const foot = document.createElement('div')
       foot.id = 'trailFoot'
       $('mJump').before(foot)
-      foot.append(button,$('mJump'))
+      const inspect = document.createElement('button')
+      inspect.id = 'miniInspect130'
+      inspect.textContent = 'Inspect'
+      inspect.setAttribute('aria-haspopup','dialog')
+      foot.append(button,inspect,$('mJump'))
     } else {
       button.insertAdjacentHTML('beforeend','<span class="trailSummary"></span><strong></strong>')
       const bar = $(view).querySelector('.sectionLinks')

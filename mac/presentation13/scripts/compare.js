@@ -6,7 +6,7 @@ $('rank83').insertAdjacentHTML(
 )
 $('bar83').insertAdjacentHTML(
   'beforeend',
-  '<button id="hold84" title="Shift-click a graph to compare at a specific time" aria-pressed="false">Compare</button>',
+  '<button id="inspect130" aria-haspopup="dialog">Inspect</button><button id="hold84" title="Shift-click a graph to compare at a specific time" aria-pressed="false">Compare</button>',
 )
 function end84() {
   held84 = null

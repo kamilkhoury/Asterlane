@@ -42,6 +42,11 @@ extension Asterlane {
     task.environment = [
       "PATH": "/usr/bin:/usr/sbin:/bin:/sbin", "HOME": NSHomeDirectory(), "LANG": "en_US.UTF-8",
     ]
+    // Only a bundled dashboard can negotiate history deltas. Standalone readers
+    // and the diagnostic full-frame mode keep the original JSON contract.
+    if ProcessInfo.processInfo.environment["ASTERLANE_FULL_HISTORY"] != "1" {
+      task.environment?["ASTERLANE_HISTORY_WIRE"] = "1"
+    }
     task.environment?["ASTERLANE_LOGIN122"] = String(SMAppService.mainApp.status.rawValue)
     if CommandLine.arguments.contains("--test-local122") && !prefs.bool(forKey: "testedBuild68") {
       task.environment?["ASTERLANE_TEST122"] = "1"
@@ -117,6 +122,7 @@ extension Asterlane {
       snapshot["bannerEvidence"] = alarms.previewEvidence
     }
     latest = TelemetryFrames.augment(line, decoded: d, fields: snapshot)
+    liveCheck.observe(d, data: latest, base: base)
     lastTick = Date()
     held = d["held"] as? Bool ?? false
     let pressure = d["pressure"] as? String ?? "Unknown"

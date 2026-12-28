@@ -79,6 +79,10 @@ function balance109() {
     (scale ? '<i aria-hidden="true"><i style="width:' + proportion + '%;background:' + signal.tone + '"></i></i>' : '')
 }
 function coverage109(a) {
+  if (a.summary) return historyCoverage130(a)
+  if (s.history130?.status === 'loading') return 'Reading local history…'
+  if (s.history130?.status === 'unavailable') return 'History unavailable. Retrying automatically.'
+  if (s.history130?.status === 'recovering') return 'Restoring history from the collector…'
   if (!a.length) return 'No readings for this metric in the selected interval'
   if (a.length === 1) return 'One reading · no measurable interval'
   const deltas = []

@@ -1,5 +1,5 @@
 const thresholds43 = {
-  cpu: ['CPU ≥80%', (x) => x.host.cpu, 80, pc, 3],
+  cpu: ['CPU · calibrated', (x) => x.host.cpu, null, pc, 3],
   memory: [
     'RAM pressure',
     (x) => ({ Normal: 0, Elevated: 1, Critical: 2 })[x.host.pressure],
@@ -7,30 +7,45 @@ const thresholds43 = {
     (v) => ['Normal', 'Elevated', 'Critical'][v],
     4,
   ],
-  swap: ['Swap out ≥20 MB/s', (x) => x.host.swapOut, 2e7, rate, 7],
-  disk: ['Disk ≥350 MB/s', (x) => x.host.disk, 35e7, rate, 6],
-  gpu: ['GPU ≥95%', (x) => x.host.gpu, 95, pc, 10],
-  wait: ['Inference wait ≥30s', (x) => x.host.wait, 30, (v) => num(v, 0, ' s'), null],
+  swap: ['Swap under pressure', (x) => x.host.swapOut, null, rate, 7],
+  disk: ['Disk · calibrated', (x) => x.host.disk, null, rate, 6],
+  gpu: ['GPU · calibrated', (x) => x.host.gpu, null, pc, 10],
+  wait: ['Inference wait', (x) => x.host.wait, null, (v) => num(v, 0, ' s'), null],
+}
+// Episode membership uses the decision recorded at the time of capture.
+// Unknown calibration interrupts an episode without asserting recovery.
+function crossing43(frame, k) {
+  const h = frame.host
+  const value = thresholds43[k][1](frame)
+  if (!Number.isFinite(value)) return null
+  if (k === 'memory') return value >= 1
+  if (k === 'swap')
+    return ['Normal','Elevated','Critical'].includes(h.pressure)
+      ? value > 0 && h.pressure !== 'Normal' : null
+  if (k === 'wait')
+    return Number.isFinite(h.waitLimit) && h.waitLimit > 0 ? value >= h.waitLimit : null
+  const code = checkedBand116(h.band)?.[1][{cpu:0, gpu:1, disk:4}[k]]
+  if (!code || code === '0') return null
+  return '2345ab'.includes(code)
 }
 function episodes43(frames, k) {
-  const [, value, threshold] = thresholds43[k],
-    runs = []
-  let run = null,
-    last = null
+  const value = thresholds43[k][1], runs = []
+  let run = null, last = null
   for (const frame of frames) {
-    let n = value(frame)
-    if (!Number.isFinite(n) || frame.t - (last?.t ?? frame.t) > 12) {
+    const crossed = crossing43(frame, k)
+    if (crossed === null || (last && (frame.t <= last.t || frame.t - last.t > 12))) {
       run = null
       last = null
     }
-    if (!Number.isFinite(n)) continue
-    if (n >= threshold) {
+    if (crossed === null) continue
+    if (crossed) {
       if (!run) {
         run = { first: frame, pre: last, peak: frame, count: 0 }
         runs.push(run)
       }
       run.count++
-      if (n > value(run.peak)) run.peak = frame
+      if (value(frame) > value(run.peak)) run.peak = frame
+      run.latest = frame
     } else if (run) {
       run.end = frame
       run = null
@@ -49,6 +64,14 @@ function incidents43() {
   const runs = episodes43(all, k),
     box = $('incidentBody')
   if (!$('episode43').open) return
+  if (!all.length) {
+    $('incidentNote').textContent = 'Waiting for samples'
+    box.replaceChildren()
+    return
+  }
+  const basis = {cpu:'Recorded watch or higher', gpu:'Recorded watch or higher',
+    disk:'Recorded watch or contention', memory:'Elevated or critical RAM pressure',
+    swap:'Swap out with elevated or critical pressure', wait:'Recorded client wait limit'}
   const has = Object.keys(thresholds43).filter((x) => episodes43(all, x).length)
   $('incidentNote').textContent =
     all.length +
@@ -56,12 +79,12 @@ function incidents43() {
     stamp(all[0].t) +
     ' – ' +
     stamp(all.at(-1).t) +
-    (has.length ? ' · Events in ' + has.join(', ') : ' · No sustained crossings')
+    ' · ' + basis[k] + (has.length ? ' · Events in ' + has.join(', ') : '')
   box.replaceChildren()
   if (!runs.length) {
-    box.textContent = all.some((f) => Number.isFinite(value(f)))
-      ? 'No two consecutive readings crossed this threshold.'
-      : 'No readings available for this interval.'
+    box.textContent = all.some(f => crossing43(f, k) !== null)
+      ? 'No two consecutive readings crossed the recorded limit.'
+      : 'No applicable measurements or recorded limits for this interval.'
     return
   }
   for (const run of runs.slice(-6).reverse()) {
@@ -114,7 +137,7 @@ function incidents43() {
       ' samples' +
       (run.end
         ? ' · below threshold after ' + (run.end.t - run.first.t) + ' s'
-        : run.first.t <= all.at(-1).t && value(all.at(-1)) >= threshold && run === runs.at(-1)
+        : run.latest === all.at(-1)
           ? ' · no confirmed end'
           : ' · incomplete')
     el.append(note)

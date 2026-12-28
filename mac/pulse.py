@@ -18,7 +18,7 @@ from governor import Controller
 from asterlane_core import macos
 from asterlane_core.macos import io as io, signed as signed, project as project
 from asterlane_core.macos import cmd, sysval, gpu, ticks, memory, network, usage
-from asterlane_core.scheduling import ResourcePolicy, pick
+from asterlane_core.scheduling import ResourcePolicy, pick, preview
 from insight import network_summary, Diagnosis, Radios, Speeds
 from hardware import core_load
 import network90
@@ -601,6 +601,7 @@ def rule_action(op, v):
 
 peer119 = Inspector()
 sockets125 = None
+connections = None
 board121 = None
 
 
@@ -611,6 +612,13 @@ def listen():
             a = json.loads(line)
             op = a.get("op")
             v = a.get("value", "")
+            if op == "connections131":
+                if connections and isinstance(v, str) and len(v) <= 1024:
+                    connections.request(v)
+                continue
+            if op == "history130" and v == "reset":
+                publisher.reset_history()
+                continue
             if op in ("policy121", "ack121") and board121:
                 board121.commands.put((op, v))
                 continue
@@ -788,7 +796,7 @@ monitor86 = None
 
 
 def run():
-    global sensors14
+    global publisher, sensors14, connections
     global fleet, review, sampler, monitor86, atlas, field, bandwidth
     fleet = devices.Fleet(D).start()
     global lastSample, controller, diag, cont, gateway, journal, advisor
@@ -809,9 +817,24 @@ def run():
         registry = registry113.Registry(D)
     except Exception:
         registry = None
-    threading.Thread(target=transfer110.supervise, args=(D, stop), daemon=True).start()
     topology = topology80.Monitor(stop, D)
-    engine = universal.Engine(stop)
+    from asterlane_core.permissions import private_bytes
+    from asterlane_core.connection_history import ConnectionHistory
+    from asterlane_core import transport_events
+    from asterlane_core.transfer_origin import classify
+    connection_state = "off"
+    try:
+        if private_bytes(D / "record-connections", 8, secret=True) == b"on\n":
+            connections = ConnectionHistory(D, threading.Event())
+            transport_events.enable(D, sink=connections.transport)
+    except FileNotFoundError:
+        pass
+    except (ValueError, OSError, sqlite3.Error, RuntimeError):
+        connection_state = "unavailable"
+    threading.Thread(target=transfer110.supervise, args=(D, stop), daemon=True).start()
+    engine = universal.Engine(stop, connection_history=connections)
+    last_flow = None
+    last_starts = None
     sampler = observatory.Network(D, stop)
     threading.Thread(target=sampler.loop, daemon=True).start()
     try:
@@ -862,6 +885,8 @@ def run():
         statistics121 = stats121.Statistics(db)
     except Exception:
         statistics121 = None
+    from asterlane_core.sampling_cost import SamplingCost
+    budget = SamplingCost()
     metrics = History(db, stop=stop)
     publisher = Publisher(lambda row: continuity.write_json(D / "calibration-health124.json", row))
     calibration = integrate124.create(db)
@@ -901,8 +926,10 @@ def run():
         # Sampling processes can take seconds. Later arrivals belong to the next frame.
         download_frame = downloads.frame()
         traffic_frame = engine.traffic.snapshot
+        directional_frame = engine.traffic.live
         errors = []
         slow = {}
+        timings = collections.Counter()
 
         def fetch(name, fn):
             before = time.monotonic()
@@ -912,6 +939,7 @@ def run():
                 errors.append(name)
             finally:
                 elapsed = time.monotonic() - before
+                timings[name] += elapsed
                 if elapsed >= 0.25 and len(slow) < 8:
                     slow[name] = round(elapsed * 1000)
 
@@ -1254,7 +1282,8 @@ def run():
         s["range"] = metrics.span
         with lock:
             s["events"] = list(events)
-            s["queue"] = queue_snapshot(time.time())
+            now = time.time()
+            s["queue"] = queue_snapshot(now)
             s["queueReceipts126"] = queue_receipts.copy()
             for q in queue:
                 q["_blocked"] = not s["admission"]
@@ -1269,6 +1298,11 @@ def run():
                 run.saved = t
             s["floor120"] = cont.config["disk"] if cont else max(50, local.total * 0.05 / 1e9)
             s["reserve120"] = inventory120.reserve(s)
+            s["journalFailure"] = ioError
+            now = time.time()
+            if not journal or (not ioError and 0 <= now - t < 15):
+                s["dispatch130"] = fetch("Queue ranking", lambda: preview(
+                    queue, s, mode == "Adaptive", preference, now))
             lastSample = s
         for item in s["queue"]:
             item["outcome"] = completion.outcome(item)
@@ -1305,7 +1339,7 @@ def run():
         s["extensions14"] = attribution.providers(s["ts"])
         s["cli14"] = fetch("CLI receipts", lambda: receipts14.read(D, s["ts"])) or []
         s["downloads85"] = (
-            fetch("Downloads", lambda: download_frame.view(s, traffic_frame)) or {}
+            fetch("Downloads", lambda: download_frame.view(s, traffic_frame, directional_frame)) or {}
         )
         s["costs94"] = radios.wifi.get("paths94", {})
         s["bandwidth107"] = (
@@ -1398,8 +1432,33 @@ def run():
         s["sensors14"] = sensors14.view(traffic_frame)
         reply = peer119.observe(s, socketView125, time.time())
         display = dict(s, lookup119=reply) if reply else s
-        print(publisher.frame(display, socketView125, start), flush=True)
-        stop.wait(max(0.3, (2 if visible else 5) - (time.monotonic() - start)))
+        # Never include local connection metadata in reports, policy inputs or agent events.
+        if connections is not None:
+            if traffic_frame and traffic_frame.get("ts") != last_flow:
+                last_flow = traffic_frame.get("ts")
+                fetch("Transport identity", lambda: connections.attribute(
+                    last_flow, traffic_frame.get("births"), classify(s, traffic_frame, meta)))
+            fetch("Transport events", lambda: connections.transport(*transport_events.drain()))
+            starts = download_frame.ledger.starts
+            if starts and last_starts != starts:
+                connections.transport(starts)
+                last_starts = starts
+            fetch("Transfer receipts", lambda: connections.receipts(download_frame.ledger.receipt_rows, t))
+            history_page = fetch("Connection history", lambda: connections.view(t))
+            display = dict(display, connections131=history_page or {"state": "unavailable"})
+        else:
+            display = dict(display, connections131={"state": connection_state})
+        cadence = 2 if visible else 5
+        display["cost130"] = budget.snapshot(timings, cadence)
+        encoding = time.monotonic()
+        line = publisher.frame(display, socketView125, start)
+        encoded = time.monotonic()
+        print(line, flush=True)
+        delivered = time.monotonic()
+        size = len(line) if line.isascii() else len(line.encode())
+        budget.finish(cadence, start, encoding, encoded, delivered, size + 1)
+        del line
+        stop.wait(max(0.3, cadence - (time.monotonic() - start)))
 
 
 if __name__ == "__main__":
@@ -1409,5 +1468,10 @@ if __name__ == "__main__":
         run()
     finally:
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        if connections is not None:
+            from asterlane_core import transport_events
+            connections.transport(*transport_events.seal())
+        if connections is not None and not connections.close():
+            print("Connection history drain timed out", file=sys.stderr)
         if monitor86 is not None and not monitor86.finish_writes():
             print("Integrity publication timeout. Recheck the signed checkpoint.", file=sys.stderr)

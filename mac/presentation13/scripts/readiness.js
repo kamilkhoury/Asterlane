@@ -65,8 +65,11 @@ function readiness() {
     '</div><small>' +
     esc(hint) +
     '</small></div>'
+  const level = Number.isFinite(c.urgentLevel) ? c.urgentLevel : null
+  const spread = bounds => !bounds ? '' :
+    ' · ' + durationText(bounds[0]) + ' to ' + durationText(bounds[1])
   const hint = (x) =>
-    x ? 'Trend fit ' + pc(x.fit * 100) + ' · ' + rate(x.rate) : 'Needs steady growth ≥75 s'
+    x ? 'Trend fit ' + pc(x.fit * 100) + ' · ' + rate(x.rate) + spread(x.bounds) : 'Needs steady growth ≥75 s'
   $('runway').innerHTML =
     runway('Estimated RAM headroom', gb(c.head), 'Target reserve ' + gb(c.guard)) +
     runway(
@@ -76,13 +79,14 @@ function readiness() {
     ) +
     runway(
       'Until disk reserve',
-      s.local[1] < c.config.disk * 1e9 ? 'Reached' : durationText(c.storage?.seconds),
+      !Number.isFinite(s.local[1]) ? 'Unknown' : s.local[1] <= c.config.disk * 1e9 ? 'Reached' : durationText(c.storage?.seconds),
       hint(c.storage),
     ) +
     runway(
-      'Until 10% charge',
-      powerStatus() || (s.power.level <= 10 ? 'Reached' : durationText(c.battery)),
-      'Requires ≥2% loss over ≥2 min',
+      level == null ? 'Battery threshold' : 'Until ' + level + '% charge',
+      powerStatus() || (level == null || !Number.isFinite(s.power.level) ? 'Unknown' :
+        s.power.level <= level ? 'Reached' : durationText(c.battery)),
+      c.batteryBounds ? 'Rounding sensitivity' + spread(c.batteryBounds) : 'Requires ≥2% loss over ≥2 min',
     )
   if (!$('choices').children.length) {
     $('choices').innerHTML =

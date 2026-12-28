@@ -12,6 +12,7 @@ import base64
 import secrets
 from pathlib import Path
 
+from asterlane_core.verification_scope import PRIMARY, nas_lane, catalog_health
 from asterlane_core.verification import MIB, ReadBudget, ReadWindow
 from asterlane_core.pacing_history import PacingHistory
 from asterlane_core.verification_accounting import Coverage, annotate
@@ -166,7 +167,7 @@ class Book:
         )
         self.signature(msg, sig)
         for path, row in changes.items():
-            if path.startswith("Drive 1/"):
+            if nas_lane(path.partition("/")[0]):
                 self.observe_nas(path, row, msg["seq"])
                 if path.endswith(".html"):
                     from asterlane_core.card_evidence import observe_card
@@ -320,8 +321,12 @@ class Monitor:
     def __init__(self, d, roots, stop, drive=None, fast=False):
         self.d = d
         self.roots = roots
+        self.lock = threading.RLock()
         self.stop = stop
         self.drive = drive
+        self.shares = dict(getattr(roots, "bindings", {}))
+        if drive:
+            self.shares[PRIMARY] = drive
         self.fast = fast
         self.view = {"state": "Starting"}
         self.wake = threading.Event()
@@ -339,6 +344,14 @@ class Monitor:
         threading.Thread(target=self.fastcheck, daemon=True).start()
         return self
 
+    def available(self, name):
+        if name not in self.roots:
+            return False
+        if not nas_lane(name):
+            return True
+        bound = self.shares.get(name)
+        return bool(bound and bound.is_mount() and self.roots[name] == bound / "AI/Weights")
+
     def fastcheck(self):
         # Keep change detection responsive while the main worker hashes a large model.
         while not self.stop.wait(60):
@@ -346,13 +359,14 @@ class Monitor:
                 continue
             try:
                 flagged = 0
+                online = {name for name in self.roots if self.available(name)}
                 for k, row in list(self.book.rows.items()):
                     if self.stop.is_set():
                         return
                     if row["state"] != "Recorded":
                         continue
                     name, rel = k.split("/", 1)
-                    if name in self.view.get("off", []):
+                    if name not in online or name in self.view.get("off", []):
                         continue
                     try:
                         changed = meta((self.roots[name] / rel).lstat()) != row["meta"]
@@ -388,18 +402,22 @@ class Monitor:
             if not p.is_relative_to(root):
                 continue
             require(
-                not self.fail
-                and self.book is not None
-                and self.view.get("ts", 0) > time.time() - 300,
+                self.available(name) and not self.fail and self.book is not None,
                 "Integrity service unavailable",
             )
-            self.book.verify()
-            row = self.book.rows.get(name + "/" + str(p.relative_to(root)))
-            require(
-                row and row["state"] == "Recorded" and row["meta"] == meta(p.lstat()),
-                "Integrity hold · see Downloads",
-            )
-            return row["hash"]
+            identity = meta(p.lstat())
+            # A stalled SMB metadata request cannot block other signed commits.
+            with self.lock:
+                require(0 <= time.time() - self.view.get("ts", 0) < 300
+                        and not self.fail and name not in self.view.get("off", ()),
+                        "Integrity service unavailable")
+                self.book.verify()
+                row = self.book.rows.get(name + "/" + str(p.relative_to(root)))
+                require(
+                    row and row["state"] == "Recorded" and row["meta"] == identity,
+                    "Integrity hold · see Downloads",
+                )
+                return row["hash"]
 
     def scan(self):
         b = self.book
@@ -448,9 +466,9 @@ class Monitor:
             if self.stop.is_set():
                 raise InterruptedError
             if (
-                not root.is_dir()
+                not self.available(name)
+                or not root.is_dir()
                 or root.is_symlink()
-                or (name == "Drive 1" and not self.drive.is_mount())
             ):
                 off.append(name)
                 continue
@@ -512,11 +530,14 @@ class Monitor:
                     )
             if errors:
                 off.append(name)
-        if self.drive and not self.drive.is_mount() and "Drive 1" not in off:
-            off.append("Drive 1")
+        for name in self.shares:
+            if name not in off and not self.available(name):
+                off.append(name)
+        changes = {k: v for k, v in changes.items() if k.partition("/")[0] not in off}
         self.stable = seen
+        online = self.roots.keys() - set(off)
         for k, row in b.rows.items():
-            if k not in seen and k.split("/", 1)[0] not in off:
+            if k not in seen and k.partition("/")[0] in online:
                 flag(k, "Missing")
 
         def report(state):
@@ -546,6 +567,9 @@ class Monitor:
         report("Checking" if todo else "Watching")
         start = time.monotonic()
         for _, _, size, k, path, m in sorted(todo):
+            scope = k.partition("/")[0]
+            if scope in off or not self.available(scope):
+                continue
             if self.low:
                 break
             if not self.fast and (time.monotonic() - start > 24 or count >= 4000):
@@ -565,11 +589,13 @@ class Monitor:
                     path,
                     m,
                     pause,
-                    1e12 if self.fast else (8 if k.startswith("Drive 1/") else 48) * 2**20,
+                    1e12 if self.fast else (8 if nas_lane(scope) else 48) * 2**20,
                 )
             except InterruptedError:
                 raise
             except (OSError, ValueError):
+                continue
+            if not self.available(scope):
                 continue
             old = b.rows.get(k, {})
             if old.get("hash") and old["hash"] != value:
@@ -608,7 +634,6 @@ class Live(Monitor):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.lock = threading.RLock()
         self.writing = threading.Lock()
         self.publishing = threading.Lock()
         self.acquired = {}
@@ -625,7 +650,10 @@ class Live(Monitor):
                 self.generation = secrets.token_hex(16)
                 self.force = int(time.time()) - 1
         self.lanes = {}
-        self.read_budget = ReadBudget(getattr(self.drive, "name", None))
+        mounts = tuple(share.name for share in self.shares.values())
+        self.read_budget = ReadBudget(mounts or None)
+        self.health = {"state": "unavailable"}
+        self.health_next = 0
         self.pace_history = PacingHistory(self.d / "verification-pacing.json", time.time())
         self._pace_stage = None
         self.alerts = []
@@ -761,7 +789,7 @@ class Live(Monitor):
                 continue
             try:
                 name, rel = k.split("/", 1)
-                if name not in self.roots or (name == "Drive 1" and not self.drive.is_mount()):
+                if not self.available(name):
                     continue
                 root = self.roots[name]
                 p = root / rel
@@ -959,7 +987,7 @@ class Live(Monitor):
             )
             if not closed:
                 name, rel = k.split("/", 1)
-                require(name in self.roots and (name != "Drive 1" or self.drive.is_mount()),
+                require(self.available(name),
                         "Source is not configured or unavailable.")
                 root = self.roots[name]
                 p = root / rel
@@ -1094,10 +1122,6 @@ class Live(Monitor):
             self.publish(self.book.append, changes)
             self.issues()
 
-    def gate(self, p):
-        with self.lock:
-            return super().gate(p)
-
     def verifyNotice86(self):
         # Refresh catalogs and revisit changed files without expiring healthy baselines.
         with self.lock:
@@ -1125,7 +1149,7 @@ class Live(Monitor):
             self.clean86 = self.noticeClean = 0
             self.issues()
             return
-        nas = name == "Drive 1"
+        nas = nas_lane(name)
         cutoff = max(time.time() - 604800, self.force)
         old = {}
         new = {}
@@ -1295,9 +1319,9 @@ class Live(Monitor):
                 or not 0 <= time.time() - frame["ts"] < 5):
             return policy
         for item in frame["lanes"]:
-            if item["name"] != "Drive 1" or not item.get("accounting", {}).get("live"):
+            if not nas_lane(item["name"]) or not item.get("accounting", {}).get("live"):
                 continue
-            lane = self.lanes["Drive 1"].copy()
+            lane = self.lanes[item["name"]].copy()
             applied = lane.get("_pace")
             if (not applied or lane["state"] != "Reading" or lane.get("off")
                     or not 0 <= now - lane["_advanced"] < 5
@@ -1318,9 +1342,13 @@ class Live(Monitor):
         for raw in samples:
             item = {k: v for k, v in raw.items() if k != "todo" and not k.startswith("_")}
             annotate(item, raw, now, time.monotonic(), self.low)
-            if item["name"] == "Drive 1":
-                item["providers126"] = getattr(self.acquired, "providers", {})
-                item["mount126"] = self.drive.name if self.drive else None
+            if nas_lane(item["name"]):
+                share = self.shares.get(item["name"])
+                item["mount126"] = share.name if share else None
+                item["remote130"] = True
+                item["primary130"] = item["name"] == PRIMARY
+                if item["primary130"]:
+                    item["providers126"] = getattr(self.acquired, "providers", {})
             lanes.append(item)
             if (self.low or item.get("off") or item.get("state") != "Reading"
                     or not 0 <= now - (item.get("tick") or item.get("readAt", 0)) < 10):
@@ -1330,7 +1358,11 @@ class Live(Monitor):
         total = sum(x["total"] or 0 for x in lanes)
         done = sum(x["done"] for x in lanes)
         pending = sum(x.get("accounting", {}).get("remaining", 0) for x in lanes)
-        off = [x["name"] for x in lanes if x.get("off") or not x["at"]]
+        off = [x["name"] for x in lanes if x.get("off") or not x["at"]
+               or not 0 <= now - x["at"] < 120]
+        if time.monotonic() >= self.health_next:
+            self.health = catalog_health(self.d)
+            self.health_next = time.monotonic() + 15
         state = (
             "Deferred"
             if self.low
@@ -1348,6 +1380,8 @@ class Live(Monitor):
             ts=now,
             recheck86=self.recheck86(off),
             lanes=lanes,
+            library130=self.health,
+            rejected130=getattr(self.roots, "rejected", 0),
             total=None if off else total,
             recorded=None if off else done,
             pending=None if off else pending,
@@ -1390,10 +1424,10 @@ class Live(Monitor):
     def catalog(self, name, root):
         lane = self.lanes[name]
         stable = {}
-        nas = name == "Drive 1"
+        nas = nas_lane(name)
         try:
             while not self.stop.is_set() and not self.fail:
-                if (nas and not self.drive.is_mount()) or not root.is_dir() or root.is_symlink():
+                if not self.available(name) or not root.is_dir() or root.is_symlink():
                     lane.update(off=True, todo=[], state="Offline")
                     with self.lock:
                         self.catalog86(name, {}, 0, False)
@@ -1401,7 +1435,7 @@ class Live(Monitor):
                     continue
                 lane["requested"] = False
                 lane["discovering"] = True
-                if nas and self.d == Path.home() / "Library/Application Support/Asterlane":
+                if name == PRIMARY and self.d == Path.home() / "Library/Application Support/Asterlane":
                     from asterlane_core import acquisition
                     self.acquired = acquisition.load(Path.home())
                 started = time.monotonic()
@@ -1452,7 +1486,7 @@ class Live(Monitor):
                         seen[k] = meta(st)
                         if len(seen) % 100 == 0:
                             lane["discovered"] = len(seen)
-                if nas and not self.drive.is_mount():
+                if nas and not self.available(name):
                     lane.update(off=True, todo=[], state="Offline")
                     with self.lock:
                         self.catalog86(name, {}, 0, False)
@@ -1605,7 +1639,7 @@ class Live(Monitor):
 
     def stream(self, name):
         lane = self.lanes[name]
-        nas = name == "Drive 1"
+        nas = nas_lane(name)
         limit = (8 if nas else 24) * 2**20
         try:
             while not self.stop.is_set() and not self.fail:
@@ -1646,14 +1680,14 @@ class Live(Monitor):
                         ):
                             continue
                         generation = self.generation
-                    if nas and (not self.drive or not self.drive.is_mount()):
+                    if nas and not self.available(name):
                         lane.update(off=True, state="Offline", todo=[], requested=True, reading=0)
                         break
                     path = self.roots[name] / k.split("/", 1)[1]
                     from Transfer107 import receipts14
                     expected = self.acquired.get(k) or receipts14.expected(self.d, path, m)
                     display = path.name
-                    if name in ("Drive 1", "Local weights") and k.count("/") >= 2:
+                    if (nas or name == "Local weights") and k.count("/") >= 2:
                         display = k.split("/", 2)[1][:100] + " / " + display
                     file_start = time.monotonic()
                     last = file_start
@@ -1744,6 +1778,10 @@ class Live(Monitor):
                                 self.read_budget.slow_read(t)
                             requested = budget()
                             target, reason = requested
+                            readers = sum(self.lanes[key]["state"] == "Reading"
+                                          for key in self.shares if key in self.lanes)
+                            if readers > 1:
+                                target, reason = target / readers, "Shared NAS read budget"
                             if window.cap and target > window.cap:
                                 target, reason = window.cap, "Measured NAS service time"
                             lane["_pace"] = (self._pace_stage, requested, target, reason)
@@ -1766,6 +1804,10 @@ class Live(Monitor):
                     if generation:
                         batch[k]["rehash"] = generation
                     lane.update(state="Recording", reading=0)
+                if batch and nas and not self.available(name):
+                    # A detached or replaced share cannot sign a pending batch.
+                    lane.update(off=True, state="Offline", todo=[], requested=True, reading=0)
+                    continue
                 if batch:
                     with self.lock:
                         # A concurrent recheck must preserve an acknowledgement of the same bytes.

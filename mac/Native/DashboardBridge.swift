@@ -258,6 +258,13 @@ extension Asterlane {
       {
         send(["op": op, "value": v])
       }
+    case "connections131":
+      guard v.utf8.count <= 1024,
+            v == "close" || (win.isVisible && !win.isMiniaturized &&
+              win.occlusionState.contains(.visible)) else { return }
+      send(["op": op, "value": v])
+    case "history130":
+      if v == "reset" { send(["op": op, "value": v]) }
     case "timeline88": send(["op": "timeline88"])
     case "permission121":
       let panes = [

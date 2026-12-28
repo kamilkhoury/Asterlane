@@ -1,0 +1,28 @@
+#head #clock { border:0; background:transparent; text-align:left; padding:2px 5px }
+#head #clock:hover { background:var(--picked) }
+#sample130 {
+  color:var(--text); background:var(--panel); width:min(760px, calc(100vw - 24px));
+  max-width:none; max-height:calc(100vh - 24px); padding:0 18px 16px;
+  border:1px solid var(--edge); border-radius:16px; overscroll-behavior:contain;
+  font:inherit; font-size:14px; line-height:1.45; overflow-wrap:anywhere;
+}
+#sample130::backdrop { background:#091e2188 }
+#sample130 .spread { position:sticky; top:0; z-index:1; background:var(--panel); padding:14px 0 }
+#sample130 h2 { font-size:21px; letter-spacing:-.03em; margin:0 }
+#sample130 .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+#sample130 label { display:inline-flex; gap:6px; align-items:center }
+#sample130 :is(button,select) { min-height:30px }
+#sample130 :is(p,small) { font-size:13px; color:var(--secondary); margin:6px 0 10px }
+#sample130 h3 { font-size:15px; margin:0 0 6px; color:var(--text) }
+#sample130 section { display:block; border-top:1px solid var(--edge); margin-top:14px; padding:12px 0 0 }
+#sample130 .grid130 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+#sample130 article { border-radius:10px; background:var(--picked); padding:10px 12px; font-variant-numeric:tabular-nums }
+#sample130 article strong { display:block; font-size:18px; margin:2px 0 }
+#sample130 article small { display:block; margin:0 }
+#sample130 .route130 { display:flex; justify-content:space-between; gap:12px; padding:4px 0 }
+#sample130 svg { width:100%; height:34px; display:block; margin:4px 0; color:var(--action) }
+#related130 { margin-top:16px }
+html body.mini #mini #trailFoot { grid-template-columns:1.2fr .7fr 1.2fr }
+html body.mini #sample130 { font-size:13px }
+@media (max-width:735px) { #sample130 .grid130 { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media (max-width:393px) { #sample130 .grid130 { grid-template-columns:1fr } }

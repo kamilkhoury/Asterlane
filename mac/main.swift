@@ -14,6 +14,7 @@ final class Asterlane: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
   var win: NSWindow!, web: WKWebView!, proc: Process?, input: FileHandle?, timer: Timer?
   var ready = false, mini = false, exiting = false, held = false, alerted = false, latest: Data?,
     lastTick = Date.distantPast
+  let liveCheck = LiveCheck()
   let radio10 = Radio10()
   let base = Bundle.main.resourceURL!
   let path94 = NWPathMonitor()
@@ -154,7 +155,10 @@ final class Asterlane: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
     ] { edits.addItem(withTitle: title, action: NSSelectorFromString(action), keyEquivalent: key) }
     edit.submenu = edits
     NSApp.mainMenu = menu
-    if !CommandLine.arguments.contains("--hidden") { show() }
+    if CommandLine.arguments.contains("--restore-background") {
+      restore10()
+      win.orderFront(nil)
+    } else if !CommandLine.arguments.contains("--hidden") { show() }
     startDiscovery14()
     timer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.tick()
     }

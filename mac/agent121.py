@@ -5,6 +5,7 @@ import json
 import os
 import re
 import select
+import stat
 import sys
 import tempfile
 import time
@@ -13,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from asterlane_core.events import event
 from asterlane_core.permissions import HOLD_KINDS, private_bytes, number
-from stats121 import valid as metric
+from stats121 import FIELDS, valid as metric
 
 ROOT = Path.home() / "Library/Application Support/Asterlane"
 MAXAGE = 45
@@ -124,7 +125,7 @@ def batch(root, since, now, emit=output, advisor=None):
     return seq
 
 
-def read_batch(root, since, now, emit=output, advisor=None, epoch=None):
+def read_batch(root, since, now, emit=output, advisor=None, epoch=None, *, observed=None):
     started = time.monotonic()
 
     def live(e):
@@ -136,6 +137,8 @@ def read_batch(root, since, now, emit=output, advisor=None, epoch=None):
     require(counter(data.get("seq")) and isinstance(data.get("events"), list))
     require(stream_id(data) == s["epoch"])
     limit = min(s["seq"], data["seq"])
+    if observed is not None and s["seq"] == data["seq"]:
+        observed.append(s["at"])
     stream = s["epoch"] or "legacy"
     rows = [event(x) for x in data["events"]]
     require(all(x["seq"] <= data["seq"] for x in rows))
@@ -181,6 +184,79 @@ def read_batch(root, since, now, emit=output, advisor=None, epoch=None):
     return since, stream
 
 
+def publication(root):
+    """Only cache the identity of the publisher's two private, atomic files."""
+    stamps = []
+    for filename in ("snapshot121.json", "events121.json"):
+        info = (root / filename).lstat()
+        require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid()
+                and not info.st_mode & 0o077 and info.st_nlink == 1 and info.st_size <= 2**20)
+        stamps.append((info.st_dev, info.st_ino, info.st_ctime_ns, info.st_mtime_ns, info.st_size))
+    return tuple(stamps)
+
+
+class Reader:
+    """Coalesce unrelated directory writes. Never cache a decision or incident data."""
+
+    def __init__(self):
+        self.previous = None
+
+    def poll(self, root, since, now, emit=output, advisor=None, epoch=None):
+        stamp = publication(root)
+        start = time.monotonic()
+        if self.previous:
+            last, cursor, at, wall, deadline = self.previous
+            if (last == stamp and cursor == (since, epoch) and wall <= now
+                    and fresh(at, now) and start < deadline):
+                return cursor
+        self.previous = None
+        observed = []
+        cursor = read_batch(root, since, now, emit, advisor, epoch, observed=observed)
+        try:
+            unchanged = stamp == publication(root)
+        except (OSError, ValueError):
+            # A mode change after emission must not roll back a delivered cursor.
+            unchanged = False
+        if observed and unchanged:
+            self.previous = stamp, cursor, observed[0], now, start + 5
+        return cursor
+
+
+# Restrict evidence to the host totals already shared in a redacted snapshot.
+EVIDENCE = {
+    "cpu": ("cpu",), "gpu": ("gpu", "gpuMem"),
+    "memory": ("wired", "compressed", "swap", "swapOut"),
+    "disk": ("ssd", "read", "write"), "power": ("load", "input", "net"),
+    "battery": ("level", "input", "net"), "network": ("physicalRx", "physicalTx"),
+    "wait": ("wait", "liveRate"), "slow": ("liveRate",),
+}
+
+
+def evidence(root, key, now):
+    """Return an active incident with related host measurements, never inferred causes."""
+    require(identifier(key))
+    before = publication(root)
+    s = snapshot(root, now)
+    records = read(root / "events121.json")
+    require(stream_id(records) == s["epoch"] and counter(records.get("seq"))
+            and records["seq"] == s["seq"] and isinstance(records.get("events"), list)
+            and len(records["events"]) <= 128 and before == publication(root))
+    rows = [event(r) for r in records["events"]]
+    require(all(r["seq"] <= s["seq"] for r in rows))
+    matches = [r for r in s["active"] if r["id"] == key]
+    require(len(matches) == 1 and matches[0]["at"] <= s["at"])
+    incident = matches[0]
+    relevant = EVIDENCE.get(incident["kind"], ())
+    values = {k: [s["metrics"][k], FIELDS[k][1]] for k in relevant if k in s["metrics"]}
+    history = [r for r in rows if r["id"] == key]
+    latest = max(history, key=lambda x: x["seq"], default=None)
+    return dict(epoch=s["epoch"], seq=s["seq"], incident=incident, lastTransition=latest,
+                snapshotAt=s["at"], snapshotAgeSeconds=max(0, round(now - s["at"], 2)),
+                hostMetrics=values, missing=[k for k in relevant if k not in values],
+                policyPublished=any(r["state"] == "held" for r in history) or None,
+                jobDeferred=None)
+
+
 def watch(root, since, advisor=None, epoch=None):
     q = None
     fd = None
@@ -208,9 +284,10 @@ def watch(root, since, advisor=None, epoch=None):
                     q.close()
                 q = None
         available = None
+        reader = Reader()
         while True:
             try:
-                since, epoch = read_batch(root, since, time.time(), advisor=advisor, epoch=epoch)
+                since, epoch = reader.poll(root, since, time.time(), advisor=advisor, epoch=epoch)
                 available = True
             except BrokenPipeError:
                 raise
@@ -236,18 +313,38 @@ def watch(root, since, advisor=None, epoch=None):
 
 def main():
     p = argparse.ArgumentParser(
-        description="In Asterlane, open Signals and enable local monitoring first."
+        description="For incident access, enable Read only or Guard in Local assistance."
     )
     modes = p.add_subparsers(dest="mode", required=True)
-    for action in ("watch", "advise"):
+    for action in ("watch", "advise", "changes"):
         reader = modes.add_parser(action)
         reader.add_argument("--since", type=int, default=0)
         reader.add_argument("--epoch", help="Stream ID from the last snapshot")
     modes.add_parser("snapshot")
     modes.add_parser("hold").add_argument("id")
+    modes.add_parser("evidence").add_argument("id")
+    model = modes.add_parser("preflight", help="Inspect selected local model files without loading them")
+    model.add_argument("path", type=Path)
+    model.add_argument("--receipt", type=Path)
+    model.add_argument("--components", type=Path)
+    model.add_argument("--share", action="store_true", help="Share a path-free summary with the desktop")
     args = p.parse_args()
     if args.mode == "snapshot":
         output(snapshot(ROOT, time.time()))
+        return
+    if args.mode == "evidence":
+        output(evidence(ROOT, args.id, time.time()))
+        return
+    if args.mode == "preflight":
+        from asterlane_core import model_readiness
+
+        try:
+            report = model_readiness.inspect(args.path, args.receipt, args.components)
+            if args.share:
+                model_readiness.publish(ROOT, report)
+        except (OSError, ValueError, TypeError, RecursionError, RuntimeError):
+            sys.exit("Archive check failed. Check the model path, format, permissions and matching reports.")
+        output(report)
         return
     if args.mode == "hold":
         output(hold(ROOT, args.id, time.time()))
@@ -256,6 +353,14 @@ def main():
         p.error("Expected a nonnegative sequence")
     if args.epoch is not None and not re.fullmatch("[0-9a-f]{32}", args.epoch):
         p.error("Expected the stream ID from a snapshot")
+    if args.mode == "changes":
+        from asterlane_core.history_read import changes
+
+        snapshot(ROOT, time.time())
+        result = changes(ROOT, args.since, args.epoch)
+        snapshot(ROOT, time.time())
+        output(result)
+        return
     advisor = None
     if args.mode == "advise":
         from inference121 import advise
@@ -274,4 +379,4 @@ if __name__ == "__main__":
     except FileExistsError:
         sys.exit("An earlier hold request is pending.")
     except (OSError, ValueError, TypeError, RecursionError):
-        sys.exit("Unavailable. Check Signals, monitoring mode, freshness and active incident.")
+        sys.exit("Unavailable. Check local permissions, files, reporting mode and freshness.")

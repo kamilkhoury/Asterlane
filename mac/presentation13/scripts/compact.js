@@ -281,7 +281,7 @@ function design84() {
       'record84',
       [
         ['Low', Math.min(...vals)],
-        ['Sample mean', vals.reduce((u, v) => u + v, 0) / vals.length],
+        ['Sample mean', a.summary?.mean ?? vals.reduce((u, v) => u + v, 0) / vals.length],
         ['Peak', Math.max(...vals)],
         ['Latest', vals.at(-1)],
       ]

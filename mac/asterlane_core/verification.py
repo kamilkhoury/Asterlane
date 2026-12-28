@@ -1,4 +1,4 @@
-"""Pace a single background NAS reader using existing host samples."""
+"""Pace background NAS readers under one host budget."""
 from __future__ import annotations
 
 from math import ceil, inf, isfinite, nextafter
@@ -26,11 +26,14 @@ def _path(sample, view, mount, wall):
     if not mount:
         return view
     seen = set()
+    mounts = set(mount) if isinstance(mount, tuple) else {mount}
+    observed = set()
     for row in (sample.get("downloads85") or {}).get("connections", ()):
         proof = row.get("smb124")
-        if proof and mount in proof.get("names", ()):
-            if 0 <= wall - row["ts"] < 20 and 0 <= proof["age"] + wall - row["ts"] < 20:
-                seen.add(row.get("via"))
+        matched = mounts.intersection(proof.get("names", ())) if proof else set()
+        if matched and 0 <= wall - row["ts"] < 20 and 0 <= proof["age"] + wall - row["ts"] < 20:
+            observed.update(matched)
+            seen.add(row.get("via"))
     radio = sample.get("radio") or {}
     if not seen:
         # A sole active physical route is sufficient when the SMB peer is not sampled.
@@ -49,7 +52,7 @@ def _path(sample, view, mount, wall):
         if name and adapter and len(adapter) >= 3 and 0 <= wall - radio.get("stamp", 0) < 120:
             rx, tx = links.get(name, (None, None))
             candidates.append(dict(view, route=name, speed=adapter[2], rx=rx, tx=tx))
-    if len(seen) == len(candidates) == 1:
+    if len(seen) == len(candidates) == 1 and observed == mounts:
         return candidates[0]
     slowest = min([view, *candidates], key=lambda x: x.get("speed") or inf)
     return dict(slowest, uncertain=True)

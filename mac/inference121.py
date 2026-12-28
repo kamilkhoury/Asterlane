@@ -28,6 +28,7 @@ TIMEOUT = 6.0
 MAX_REPLY = 16384
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+from asterlane_core import transport_events
 from asterlane_core.permissions import private_bytes as _private
 from setup122 import installation
 from asterlane_core.advisory import KINDS as KINDS, payload
@@ -291,6 +292,16 @@ def usage(reply):
                 out["totalTokens"] = total
     timings = reply.get("timings")
     if isinstance(timings, dict):
+        phases = {}
+        for source, key in (
+            ("queue_ms", "queueMs"), ("prompt_ms", "prefillMs"),
+            ("predicted_ms", "decodeMs"), ("time_to_first_token_ms", "firstTokenMs"),
+        ):
+            value = timings.get(source)
+            if type(value) in (int, float) and 0 <= value <= 10**9:
+                phases[key] = value
+        if phases:
+            out["phases"] = phases
         speed = timings.get("predicted_per_second")
         count = timings.get("predicted_n")
         ms = timings.get("predicted_ms")
@@ -342,11 +353,10 @@ def _request(port, model, preset, incident, resident=False):
 
         timer = threading.Timer(deadline, expire)
         timer.daemon = True
-        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=deadline)
+        conn = transport_events.LocalConnection("127.0.0.1", port, timeout=deadline)
         try:
             timer.start()
-            sock.connect(("127.0.0.1", port))
-            conn.sock = sock
+            conn.dial(sock)
             headers = {"Content-Type": "application/json", "Connection": "close"}
             if preset:
                 headers["Authorization"] = _authorization(sock, port, resident)

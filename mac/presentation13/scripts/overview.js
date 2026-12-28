@@ -409,6 +409,8 @@ function capture42() {
     host: {
       cpu: s.cpu,
       cpuDistress: distress124('cpu'),
+      band: checkedBand116(s.band),
+      waitLimit: s.limits124?.wait,
       gpu: s.gpu,
       pressure: s.pressure,
       swapOut: s.swapOut,
