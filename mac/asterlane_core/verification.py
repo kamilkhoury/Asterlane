@@ -138,6 +138,18 @@ def _status():
                 count=0, span=0, gain=None, goal=None, probe=False, next=None, clock=None)
 
 
+class _FullReading(NamedTuple):
+    stamp: float
+    stored: int
+    deficit: int
+    watts: float
+    current: float
+
+    @property
+    def negative(self):
+        return self.watts < 0 or self.current < 0
+
+
 class ReadBudget:
     def __init__(self, mount=None):
         self.mount = mount
@@ -147,6 +159,7 @@ class ReadBudget:
         self._slow_lock = Lock()
         self._slow = (-inf, 0)
         self.charge = []
+        self.full_window: list[_FullReading] = []
         self.competitors = {}
         self._snapshot = (0, self.decision, _status())
 
@@ -228,6 +241,7 @@ class ReadBudget:
             self.decision = (0, min(target, BASE, physical), "Missing telemetry")
             self._snapshot = (now, self.decision, _status())
             self.route = None
+            self.full_window.clear()
             self.charge.clear()
             return
         if physical < ceiling or not physical:
@@ -256,9 +270,42 @@ class ReadBudget:
         self.decision = (expiry, target, reason)
         self._snapshot = (now, self.decision, info)
 
+    def _full_ac(self, p, info):
+        """Distinguish an isolated near-zero sample from sustained battery draw."""
+        rows = self.full_window
+        stored, full, mv = (p.get(k) for k in ("actual", "full", "voltage"))
+        watts, current, delta = p.get("net"), p.get("current"), p.get("change5")
+        if not (info["level"] == 100 and p.get("fullCharge") is True
+                and p.get("charging") is False and _number(delta) and delta == 0
+                and type(stored) is int and type(full) is int and 0 < full < 1_000_000
+                and full * .99 <= stored <= full and _number(mv) and 0 < mv < 100_000
+                and _number(watts) and _number(current) and watts * current >= 0):
+            rows.clear()
+            return False
+        # Both sensors must fit 0.3% of capacity per hour, capped at 250 mW.
+        bound = min(.25, .003 * full * mv / 1_000_000)
+        if max(abs(watts), abs(current) * mv / 1_000_000) > bound:
+            rows.clear()
+            return False
+        r = _FullReading(info["stamp"], stored, full - stored, watts, current)
+        if rows and r != rows[-1]:
+            last = rows[-1]
+            if not 0 < r.stamp - last.stamp <= 100 or stored < last.stored or r.deficit > last.deficit:
+                rows.clear()
+        if not rows or r != rows[-1]:
+            rows.append(r)
+            del rows[:-3]
+        span = r.stamp - rows[0].stamp
+        info.update(count=len(rows), span=span)
+        if len(rows) < 3 or span < 90 or sum(x.negative for x in rows) > 1:
+            return False
+        info["gain"] = min(stored - rows[0].stored, rows[0].deficit - r.deficit)
+        return True
+
     def _power_share(self, p, stage, wall, info):
         def hold(reason, release):
             self.charge.clear()
+            self.full_window.clear()
             return 0, reason, release
 
         if type(stage) is not int or stage not in range(4):
@@ -275,18 +322,27 @@ class ReadBudget:
             info["net"] = watts
         if p.get("ac") is not True:
             return hold("AC power unconfirmed", "Wait for external power.")
+        if stage:
+            self.full_window.clear()
         if stage == 3:
             return hold("Checkpoint protection", "Wait for the system power plan to ease.")
         # AC-only desktops can lack battery counters. A charging trial cannot.
         if (stage or level is not None or "net" in p or "current" in p) and not (
                 _number(watts) and _number(current)):
             return hold("Power sensors incomplete", "Need both battery power and current.")
+        if stage == 0:
+            self.charge.clear()
+            if self._full_ac(p, info):
+                return 1, "Stable full charge on AC", "Stored charge is steady. Repeated draw restores protection."
+            if self.full_window and self.full_window[-1].negative:
+                if sum(r.negative for r in self.full_window) > 1:
+                    return 0, "Repeated battery draw", "Wait for steady full charge on AC."
+                return 0, "Checking full charge", "Need three stable battery readings over at least 90 seconds."
         if (watts or 0) < 0 or (current or 0) < 0:
             return hold("Battery losing charge", "Wait for positive power and current on AC.")
         if level is not None and (not power_evidence(p) or p["change5"] < 0):
             return hold("Unstable charge trend", "Wait for a steady or rising five-minute trend.")
         if stage == 0:
-            self.charge.clear()
             return 1, "Adaptive link budget", "Following available capacity."
         if info["level"] is None or level < 40:
             return hold("Battery reserve", "Need a confirmed charge of at least 40%.")
@@ -366,7 +422,8 @@ class ReadBudget:
         if s.get("held") or s.get("responseHold122"):
             self._withdraw(info)
             return fallback, "Active workload hold", "Wait for the protected workload to finish."
-        if stage and (s.get("chargePlan") or {}).get("stale"):
+        if (s.get("chargePlan") or {}).get("stale"):
+            self.full_window.clear()
             self._withdraw(info)
             return fallback, "Power reading unavailable", "Wait for consistent power samples."
         if not share and not info.get("plateau"):

@@ -263,6 +263,64 @@ class ChannelPacingTests(TestCase):
         self.assertLessEqual(self.tick(124, stage=3), 8)
         self.assertEqual(self.budget.current(124)[1], "Checkpoint protection")
 
+    def full_idle(self, middle=146, **capacity):
+        self.sample["chargePlan"] = dict(stage=0, stale=False)
+        power = self.sample["power"]
+        power.update(stamp=100, level=100, change5=0, actual=7731, full=7734,
+                     voltage=12618, fullCharge=True, charging=False, net=0, current=0)
+        power.update(capacity)
+        for t in range(100, 190, 2):
+            if t == middle:
+                power["stamp"] = t
+            self.tick(t)
+        power.update(stamp=190, net=-.19)
+        return power
+
+    def test_one_small_full_ac_fluctuation(self):
+        for net, current in ((-.19, 0), (0, -14), (-.18, -14), (-.25, 0)):
+            with self.subTest(net=net, current=current):
+                self.setUp()
+                p = self.full_idle()
+                p.update(net=net, current=current)
+                self.assertGreater(self.tick(190), 8)
+                self.assertEqual(self.budget.current(190)[1], "Stable full charge on AC")
+                self.assertFalse(self.budget.explain(190)["probe"])
+                self.assertGreater(self.tick(192), 8)  # Same sensor stamp.
+                self.assertEqual((p["net"], p["current"]), (net, current))
+                p["stamp"] = 194
+                self.assertLessEqual(self.tick(194), 8)  # Second distinct loss.
+
+    def test_full_ac_evidence_boundaries(self):
+        for changes in (dict(net=-.26), dict(current=-20), dict(current=1),
+                        dict(voltage=None), dict(actual=None), dict(actual=7730),
+                        dict(full=7735), dict(change5=-1), dict(level=99), dict(ac=False),
+                        dict(fullCharge=False), dict(charging=True), dict(stamp=189),
+                        dict(stamp=146), dict(stamp=145), dict(stamp=89)):
+            with self.subTest(changes=changes):
+                self.setUp()
+                self.full_idle().update(changes)
+                self.assertLessEqual(self.tick(190), 8)
+        for case in (dict(middle=None), dict(actual=7600), dict(actual=1999, full=2000)):
+            with self.subTest(case=case):
+                self.setUp()
+                self.full_idle(**case)
+                self.assertLessEqual(self.tick(190), 8)
+
+    def test_full_ac_respects_other_protections(self):
+        for stage in (1, 2, 3):
+            self.setUp()
+            self.full_idle()
+            self.sample["chargePlan"]["stage"] = stage
+            self.assertLessEqual(self.tick(190, stage), 8)
+        for guard in (dict(held=True), dict(responseHold122=True), dict(cpu=75),
+                      dict(thermal="Fair"), dict(pressure="Elevated"),
+                      dict(chargePlan=dict(stage=0, stale=True))):
+            with self.subTest(guard=guard):
+                self.setUp()
+                self.full_idle()
+                self.sample.update(guard)
+                self.assertLessEqual(self.tick(190), 8)
+
     def full_charge(self, stage=1, **overrides):
         self.wifi["speed"] = 866
         power = self.sample["power"]

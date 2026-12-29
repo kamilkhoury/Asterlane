@@ -1,4 +1,4 @@
-# Asterlane 1.0.0rc15 · build 140
+# Asterlane 1.0.0rc16 · build 141
 
 **Your Mac slowed down. What changed?** Asterlane puts CPU, GPU, memory, disk, battery and network activity on one timeline. Follow a busy process without switching between Activity Monitor, Terminal and menu bar widgets. Check whether a slow transfer is receiving data, writing files or verifying what arrived.
 
@@ -10,7 +10,7 @@
 
 **Is traffic leaving this Mac?** Open Connection history to compare network interface changes with a 30-second inspection of traffic inside this Mac. Direct records cover supported clients, including paired devices. Brief connections from other apps can still escape sampling.
 
-**What is slowing a file check?** Inspect the active limit and recent decisions in Downloads. Asterlane separates confirmed local IPv6 file sharing from internet demand and measures read delays separately from checkpoint work. [Verification pacing](mac/README.md#build-140)
+**What is slowing a file check?** Inspect the active limit and recent decisions in Downloads. Asterlane checks stored charge before slowing down for a brief dip at full charge. It also separates confirmed local file sharing from internet demand. [Verification pacing](mac/README.md#build-141)
 
 **Why is a network drive still on Wi-Fi?** Storage and Network show the observed SMB connection beside the wired option. Check recent activity, channel count and whether the session negotiated Multichannel before you plan a switch. [Read the connection evidence](mac/README.md#build-139).
 
@@ -33,7 +33,7 @@ Keep an eye on memory pressure, GPU load, CPU and battery flow without covering 
 
 ## Get started
 
-This repository contains the source for **1.0.0rc15 · build 140**. The Mac desktop, Sensors helper, command-line tools and browser companion share this version. Mac installers are private.
+This repository contains the source for **1.0.0rc16 · build 141**. The Mac desktop, Sensors helper, command-line tools and browser companion share this version. Mac installers are private.
 
 | If you want to | Start here |
 | --- | --- |

@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc15 · build 140
+# Asterlane desktop guide · 1.0.0rc16 · build 141
 
 ## Before you start
 
@@ -15,6 +15,14 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 141
+
+**Why does verification slow down at 100%?** The displayed percentage can hide a real loss of charge. Open Downloads and inspect Verification pacing. Compare the current limit, the measured transfer rate and the latest power readings.
+
+In stage 0 on AC, **Stable full charge on AC** allows ordinary adaptive pacing through one small negative reading. The battery must report full at 100%, with charging off, at least 99% of raw capacity and a flat five-minute percentage. Three distinct readings over at least 90 seconds must show no loss of stored charge or growth in the gap to full. Both the power reading and the current converted to watts must stay within 0.25 W or 0.3% of battery capacity per hour, whichever is smaller. This is a software tolerance.
+
+**Checking full charge** means the evidence is incomplete. **Repeated battery draw** means another negative reading occurred in the three most recent samples. Protection remains in place for repeated or larger draw, conflicting readings and declining capacity. Thermal, workload, link and higher power-stage limits remain independent.
 
 ### Build 140
 
