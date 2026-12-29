@@ -8,6 +8,13 @@ import threading
 import time
 
 
+class SessionMap(dict):
+    """Publish mount diagnostics atomically with the existing peer-to-mount map."""
+    def __init__(self):
+        super().__init__()
+        self.details = {}
+
+
 def sessions(raw):
     """Retain only direct volume names. A session can serve multiple mounts."""
     if len(raw) > 1024 * 1024:
@@ -15,7 +22,7 @@ def sessions(raw):
     mounts = json.loads(raw)
     if not isinstance(mounts, dict) or len(mounts) > 256:
         return {}
-    matches = {}
+    matches = SessionMap()
     for path, info in mounts.items():
         mount = PurePosixPath(path)
         if mount.parent != PurePosixPath('/Volumes') or str(mount) != path:
@@ -26,25 +33,42 @@ def sessions(raw):
         channels = info.get('multi_channel_status') if isinstance(info, dict) else None
         if not isinstance(channels, dict):
             continue
+        active = 0
+        complete = len(channels) <= 256
         for channel in channels.values():
-            if not isinstance(channel, dict) or channel.get('state') != 'session active':
+            if not isinstance(channel, dict) or not isinstance(channel.get('state'), str):
+                complete = False
+                continue
+            if channel['state'] != 'session active':
                 continue
             if str(channel.get('port')) != '445':
+                complete = False
                 continue
             try:
                 ip = ipaddress.ip_address(str(channel.get('server_inet')))
             except ValueError:
+                complete = False
                 continue
             # nettop drops scope IDs. Do not merge link-local peers across adapters.
             if ip.is_link_local or ip.is_unspecified or ip.is_multicast or ip.is_loopback:
+                complete = False
                 continue
             matches.setdefault(str(ip), set()).add(name)
-    return {host: sorted(names) for host, names in matches.items()}
+            active += 1
+        if active:
+            # The session flag is independent of both channel count and adapter count.
+            session = info.get('session_info')
+            flag = session.get('mc_on') if isinstance(session, dict) else None
+            negotiated = True if flag == 'yes' else False if flag == 'no' else None
+            matches.details[name] = (active if complete else None, negotiated)
+    for host in matches:
+        matches[host] = sorted(matches[host])
+    return matches
 
 
 def collect():
     raw = subprocess.check_output(
-        ['/usr/bin/smbutil', 'multichannel', '-a', '-x', '-f', 'json'],
+        ['/usr/bin/smbutil', 'multichannel', '-a', '-f', 'json'],
         stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2,
     )
     return sessions(raw)

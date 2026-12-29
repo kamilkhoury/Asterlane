@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc13 · build 138
+# Asterlane desktop guide · 1.0.0rc14 · build 139
 
 ## Before you start
 
@@ -15,6 +15,14 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 139
+
+**Understand an existing connection.** Expand SMB connections in Storage or Network, or use the compact Traffic shortcut. Compare the adapter carrying traffic with the wired candidate and the default route. A cable can become available after a connection opened. macOS may also select a different route for a server address. Asterlane cannot reconstruct the original choice from current observations. It leaves mounted shares connected to protect open files.
+
+**Read the evidence.** Multichannel describes negotiation for this session. Off does not prove the server lacks support. Channel count comes from active SMB channels. Multiple channels can share an adapter. Recent byte movement may include protocol traffic. Quiet counters cannot rule out open work. Missing or expired evidence is unknown. The app does not infer a maintenance window from these readings.
+
+**Verify a transition.** Let transfers, open files and integrity checks finish on all clients before scheduling changes. On a fresh approved connection, confirm the same shares and inspect the actual adapter again. For a controlled failover test use a disposable transfer on an isolated network. Confirm a wired path first, observe the Wi-Fi path during loss, and compare end-to-end bytes and checksums after recovery. Check the path again when the cable returns. A wired candidate alone cannot prove a successful switch. Consult the [macOS SMB Multichannel guide](https://support.apple.com/en-us/102010) for prerequisites.
 
 ### Build 138
 

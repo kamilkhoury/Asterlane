@@ -1,4 +1,4 @@
-# Asterlane 1.0.0rc13 · build 138
+# Asterlane 1.0.0rc14 · build 139
 
 **Your Mac slowed down. What changed?** Asterlane puts CPU, GPU, memory, disk, battery and network activity on one timeline. Follow a busy process without switching between Activity Monitor, Terminal and menu bar widgets. Check whether a slow transfer is receiving data, writing files or verifying what arrived.
 
@@ -10,7 +10,7 @@
 
 **Is traffic leaving this Mac?** Open Connection history to compare network interface changes with a 30-second inspection of traffic inside this Mac. Direct records cover supported clients, including paired devices. Brief connections from other apps can still escape sampling.
 
-**Is your network drive using the cable?** Check the actual SMB connection in Storage or Network, even when your Mac sends internet traffic through another adapter. See shared traffic once. Asterlane leaves active shares connected and prefers Ethernet when starting a new session. [How the preference works](mac/README.md#build-138).
+**Why is a network drive still on Wi-Fi?** Storage and Network show the observed SMB connection beside the wired option. Check recent activity, channel count and whether the session negotiated Multichannel before you plan a switch. [Read the connection evidence](mac/README.md#build-139).
 
 **Lost a network drive during a large verification?** On a trusted network, Asterlane can reconnect selected shares and continue eligible checks from a signed restart point. The desktop tracks the link carrying file traffic separately from the default internet route. [Set up recovery](mac/README.md#build-137).
 

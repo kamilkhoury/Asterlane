@@ -45,6 +45,97 @@ class TransportTests(TestCase):
         return smb_transport.view(self.sample, (self.cache.sample, self.cache.result),
                                   self.addresses, mapped)
 
+    def session(self, flag, *channels):
+        record = dict(session_info=dict(mc_on=flag, account="private-user"),
+                      multi_channel_status={str(i): c for i, c in enumerate(channels)})
+        raw = json.dumps({"/Volumes/" + name: record for name in ("Archive", "Media")})
+        self.cache.result = 99, smb_sessions.sessions(raw)
+
+    def test_session_flag_independent_of_sockets_and_shared_mounts(self):
+        active = dict(state="session active", port=445, server_inet="192.0.2.2")
+        self.assertIsNone(self.view()["rows"][0]["channels"])  # Legacy cache.
+        for flag, expected in (("no", False), ("yes", True), ("YES", None),
+                               (False, None), (None, None), (["yes"], None)):
+            self.session(flag, active, dict(state="standby"))
+            view = self.view()
+            self.assertEqual(self.cache.result[1], {"192.0.2.2": ["Archive", "Media"]})
+            self.assertEqual(len(view["flows"]), 1)
+            for row in view["rows"]:
+                self.assertIs(row["multichannel"], expected)
+                self.assertEqual(row["channels"], 1)
+                self.assertEqual(row["activity"], "moving")
+            for private in ("private-user", "192.0.2.", "server_inet", "/Volumes/"):
+                self.assertNotIn(private, json.dumps(view))
+
+    def test_background_refresh_discards_failed_observations_and_recovers(self):
+        raw = json.dumps({"/Volumes/Archive": {
+            "session_info": {"mc_on": "no"},
+            "multi_channel_status": {"main": {
+                "state": "session active", "port": 445, "server_inet": "192.0.2.2"
+            }}
+        }}).encode()
+        with patch("subprocess.check_output", side_effect=[raw, PermissionError(), b"{", raw]) as run:
+            for expected in (False, None, None, False):
+                self.cache._refresh()
+                self.assertIs(self.view()["rows"][0]["multichannel"], expected)
+            self.assertEqual(run.call_count, 4)
+            self.assertEqual(run.call_args.args[0],
+                             ["/usr/bin/smbutil", "multichannel", "-a", "-f", "json"])
+            self.assertEqual(run.call_args.kwargs["timeout"], 2)
+
+    def test_incomplete_and_multiple_channels_never_prove_a_single_path(self):
+        active = dict(state="session active", port="445", server_inet="192.0.2.2")
+        for extra in (None, {}, dict(active, port=80), dict(active, server_inet="fe80::1"),
+                      dict(active, server_inet="bad")):
+            self.session("yes", active, extra)
+            row = self.view()["rows"][0]
+            self.assertEqual((row["channels"], row["activity"], row["via"]),
+                             (None, "unknown", None))
+        self.session("yes", *([active] * 257))
+        self.assertIsNone(self.view()["rows"][0]["channels"])
+        self.session("yes", active, active)
+        self.assertEqual(self.view()["flows"], [])
+        self.pair(new=socket() + socket(local="192.0.2.3"))
+        row = self.view()["rows"][0]
+        self.assertEqual((row["state"], row["channels"], row["activity"]),
+                         ("multiple", 2, "unknown"))
+        self.pair(old=socket() + socket(port=55222), new=socket() + socket(port=55222))
+        row = self.view()["rows"][0]
+        self.assertEqual((row["via"], row["channels"], row["activity"]), ("en0", 2, "quiet"))
+        self.cache.result = 80, self.cache.result[1]
+        row = self.view()["rows"][0]
+        self.assertEqual((row["channels"], row["multichannel"], row["activity"]),
+                         (None, None, "unknown"))
+
+    def test_counters_before_rounding_and_recovery(self):
+        for new, interval, expected in [
+            (socket(), 18, "quiet"), (socket(102), 18, "moving"),
+            (socket(tx=82), .05, "moving"), (socket(), .049, "unknown"),
+            (socket(100), 5, "unknown"), (socket() * 2, 5, "unknown"),
+            (socket(2**60), 5, "unknown"), (socket(103), 5, "moving"),
+        ]:
+            self.pair(old=socket(), new=new, interval=interval)
+            self.assertEqual(self.view()["rows"][0]["activity"], expected)
+
+    def test_ethernet_inventory_separate_from_socket_adapter(self):
+        def wired():
+            view = self.view()
+            return view["wiredCount"], view["preferred"], view["wiredSpeed"]
+        self.assertEqual(wired(), (1, "en3", 1000))
+        self.radio["adapters"]["en5"] = ["Ethernet", "active", 2500]
+        self.radio["groups"]["lan"].append("en5")
+        self.assertEqual(wired(), (2, "en3", 1000))
+        self.radio["route"] = "en0"
+        self.assertEqual(wired(), (2, None, None))
+        self.radio["adapters"]["en3"][1] = "inactive"
+        self.assertEqual(wired(), (1, "en5", 2500))
+        self.radio["adapters"]["en5"][2] = True
+        self.assertEqual(wired(), (1, "en5", None))
+        self.radio["adapters"]["en5"][1] = "inactive"
+        self.assertEqual(wired(), (0, None, None))
+        self.radio["adapters"] = {}
+        self.assertEqual(wired(), (None, None, None))
+
     def test_shared_traffic_once_despite_wired_default(self):
         view = self.view()
         self.assertEqual(view["expires"], 104)
