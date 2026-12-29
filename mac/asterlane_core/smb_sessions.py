@@ -79,6 +79,49 @@ def candidate(pid, detail):
             and detail.get('remotePort') == 445)
 
 
+class KernelFlow(list):
+    """Keep the exact TCP/445 sample key through ranking, outside serialized rows."""
+    __slots__ = ("key",)
+
+    def __init__(self, row, key):
+        super().__init__(row)
+        self.key = key
+
+
+def bandwidth_frame(traffic, frame, addresses, mapped_at):
+    """Exclude on-link SMB from internet demand only. Preserve all interface counters."""
+    sample, sessions = frame
+    prefixes = getattr(addresses, "prefixes", None)
+    if not traffic or not sample or not prefixes:
+        return traffic
+    observed, (stamp, interval, deltas) = sample
+    now, wall = time.monotonic(), time.time()
+    if stamp != traffic["ts"] or not 0 <= wall - stamp < 9 or not .05 <= interval <= 18:
+        return traffic
+    paths, _ = MountCache.resolve(observed, sessions, addresses, mapped_at, now, wall)
+    if not paths:
+        return traffic
+    mounts = sessions[1]
+    details = getattr(mounts, "details", {})
+
+    def on_link(row):
+        if not isinstance(row, KernelFlow):
+            return False
+        local, peer = row[3:5]
+        via, network = addresses.get(local), prefixes.get(local)
+        sockets, names = deltas.get(peer, {}), mounts.get(peer)
+        if (not via or not via.startswith("en") or not network or not names
+                or local not in observed[1].get(peer, ()) or sockets.get(row.key) is None):
+            return False
+        return (ipaddress.ip_address(peer) in network
+                and all(paths.get(name) == {via} and details.get(name, (None,))[0] == len(sockets)
+                        for name in names))
+
+    rows = traffic.get("all91", ())
+    other = [row for row in rows if not on_link(row)]
+    return dict(traffic, all91=other) if len(other) != len(rows) else traffic
+
+
 class MountCache:
     """One producer per traffic loop. Never delay the next sample on a sleeping NAS."""
     def __init__(self):

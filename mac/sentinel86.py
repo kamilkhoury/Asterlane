@@ -13,7 +13,7 @@ import secrets
 from pathlib import Path
 
 from asterlane_core.verification_scope import PRIMARY, nas_lane, catalog_health
-from asterlane_core.verification import MIB, ReadBudget, ReadWindow
+from asterlane_core.verification import MIB, SLOW_READ, ReadBudget, ReadWindow
 from asterlane_core.pacing_history import PacingHistory
 from asterlane_core.resumable_digest import INTERVAL, RestartPoint
 from asterlane_core.verification_accounting import Coverage, annotate
@@ -306,7 +306,7 @@ def partial(name):
     )
 
 
-def digest(p, identity, wait, speed, *, restart=None, restored=None):
+def digest(p, identity, wait, speed, *, restart=None, restored=None, slow_read=None):
     with open(
         p, "rb", opener=lambda path, flags: os.open(path, flags | os.O_NOFOLLOW | os.O_NONBLOCK)
     ) as f:
@@ -316,7 +316,19 @@ def digest(p, identity, wait, speed, *, restart=None, restored=None):
             f.seek(pos)
             if restored:
                 restored(pos)
-        while data := f.read(getattr(wait, "block_size", MIB)):
+        while True:
+            size = getattr(wait, "block_size", MIB)
+            if slow_read is not None:
+                started = time.monotonic()
+            data = f.read(size)
+            if not data:
+                break
+            if slow_read is not None:
+                # File setup, hashing, checkpoint signing and fsync still count
+                # toward pacing, but only read latency can trigger a NAS hold.
+                now = time.monotonic()
+                if now - started >= SLOW_READ:
+                    slow_read(now, now - started)
             h.update(data)
             pos += len(data)
             if restart:
@@ -1793,8 +1805,6 @@ class Live(Monitor):
                         # Count this block’s I/O and hashing once. Never bank idle time.
                         delay = dt
                         if nas:
-                            if busy >= 0.35:
-                                self.read_budget.slow_read(t)
                             requested = budget()
                             target, reason = requested
                             readers = sum(self.lanes[key]["state"] == "Reading"
@@ -1818,7 +1828,8 @@ class Live(Monitor):
                             checkpoint = RestartPoint(
                                 self.book, name, size, [binding, k, m, generation, expected, old]
                             )
-                        value = digest(path, m, pause, limit, restart=checkpoint, restored=restored)
+                        value = digest(path, m, pause, limit, restart=checkpoint, restored=restored,
+                                       slow_read=self.read_budget.slow_read if nas else None)
                         if checkpoint:
                             checkpoints.append(checkpoint)
                     except InterruptedError:

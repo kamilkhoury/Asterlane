@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc14 · build 139
+# Asterlane desktop guide · 1.0.0rc15 · build 140
 
 ## Before you start
 
@@ -15,6 +15,16 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 140
+
+**Read the verification budget.** In Downloads, compare the applied limit in MiB/s with actual progress. The 8 MiB/s starting budget is a fallback. Automatic pacing uses the observed SMB path when available. A single read taking 350 ms or more triggers a short two-second limit. A delay of at least a second or a second slow read within ten seconds triggers ten seconds of protection. Signing and hashing still count toward elapsed work. Only time spent reading triggers the slow-read limit.
+
+**Check the power evidence.** At 100% on AC the system can still draw from the battery. In the first conservation stage a steady full battery can qualify for up to 12 MiB/s after three distinct readings spanning at least 90 seconds. Stored charge must be close to full and stable or rising. Discharge cancels the trial. Other workload, power and link limits still apply.
+
+**Understand the traffic.** An IPv6 address can be globally routable and still belong to a local file server. For bandwidth decisions the app checks the mounted session, local subnet and matching kernel socket. Physical byte counters and connection history retain that traffic. Uncertain traffic stays in the estimate.
+
+**Why is a file checked again?** A network file can receive a different identifier after a directory or mount change. A previously unseen ID needs a content check even when size and timestamps match. Asterlane retains the prior fingerprint. An unchanged file can reuse a previously verified ID when all identity checks still pass.
 
 ### Build 139
 
@@ -284,7 +294,7 @@ The overview requests saved samples when it misses live frames. Expand Coverage 
 
 The power inspector separates managed work from continuous integrity checks. On AC at or above the selected target, a modest deficit alone no longer repeatedly escalates a hold when charge is stable. Recovery takes one step per 90 seconds of distinct fresh observations. Falling raw charge, loss of AC, low reserves and conflicting readings still constrain recovery. Actual battery flow remains visible even when macOS reports charging.
 
-Continuous NAS verification starts at 8 MiB/s. Auto mode probes up to 76% of reported default link speed (maximum 256 MiB/s), yielding to competing transfers, high utilization and resource pressure. The default interface is a proxy and can differ from the NAS route. Missing telemetry restores conservative pacing. Separate relocation checks retain 8 MiB/s. Reading and hashing now count toward each block’s pacing interval. The scanner defers on battery power, serious thermal pressure or critical memory pressure. A managed-work hold alone does not pause it.
+Continuous NAS verification starts at 8 MiB/s. Auto mode probes up to 76% of the estimated path capacity (maximum 256 MiB/s), yielding to competing transfers, high utilization and resource pressure. The default interface can differ from the NAS route. Missing telemetry restores conservative pacing. Separate relocation checks retain 8 MiB/s. Reading and hashing now count toward each block’s pacing interval. The scanner defers on battery power, serious thermal pressure or critical memory pressure. A managed-work hold alone does not pause it.
 
 ## Evidence in Downloads
 

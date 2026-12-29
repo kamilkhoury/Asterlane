@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 from math import ceil, inf, isfinite, nextafter
+from threading import Lock
 from time import monotonic, time
 from typing import NamedTuple
 
 MIB = 1 << 20
 BASE = 8
 TRIAL = 12
+SLOW_READ = .35
 
 
 def _number(n):
@@ -127,6 +129,8 @@ class _Charge(NamedTuple):
     current: float
     stored: int | None
     gap: int | None
+    plateau: bool
+    charging: bool
 
 
 def _status():
@@ -140,21 +144,31 @@ class ReadBudget:
         self.decision = (0, BASE, "Measuring headroom")
         self.route = self.stamp = None
         self.next_raise = 0
-        self.slow_until = 0
+        self._slow_lock = Lock()
+        self._slow = (-inf, 0)
         self.charge = []
         self.competitors = {}
         self._snapshot = (0, self.decision, _status())
 
-    def slow_read(self, now):
-        # Only the reader writes this deadline. No locks or probes on the hash path.
-        self.slow_until = now + 10
+    def slow_read(self, now, duration=1):
+        # Only delayed reads take a lock. Two lanes can report overlapping stalls.
+        if duration < SLOW_READ:
+            return
+        with self._slow_lock:
+            last, until = self._slow
+            hold = 10 if duration >= 1 or now - last <= 10 else 2
+            newest = max(last, now)
+            self._slow = (newest, max(until, newest + hold))
 
     def current(self, now):
         expiry, target, reason = self.decision
         if now >= expiry:
             return min(BASE, target), "Waiting for fresh telemetry"
-        if now < self.slow_until:
+        _, until = self._slow
+        if now < until:
             return min(BASE, target), "Slow NAS read"
+        if self._snapshot[0] < until:
+            return min(BASE, target), "Waiting for fresh telemetry"
         return target, reason
 
     def explain(self, now):
@@ -169,10 +183,15 @@ class ReadBudget:
             result["age"] += elapsed
         if result["next"] is not None:
             result["next"] = max(0, ceil(result["next"] - elapsed))
-        if now < self.slow_until:
+        last, until = self._slow
+        if now < until:
             result.update(target=min(BASE, target), reason="Slow NAS read",
-                          release="Allow 10 seconds without another slow block.",
-                          next=ceil(self.slow_until - now), clock="NAS review")
+                          release=f"Allow {until - last:.0f} seconds without another slow block.",
+                          next=ceil(until - now), clock="NAS review")
+        elif observed < until:
+            result.update(target=min(BASE, target), reason="Waiting for fresh telemetry",
+                          release="Wait for a fresh link sample after the slow read.",
+                          next=None, clock=None)
         return result
 
     def observe(self, sample, stage, now=None, wall=None, *, paths=None):
@@ -221,7 +240,7 @@ class ReadBudget:
         if ceiling < target:
             target = ceiling
             self.next_raise = now + 8
-        elif fresh and now >= max(self.next_raise, self.slow_until) and target < ceiling:
+        elif fresh and now >= max(self.next_raise, self._slow[1]) and target < ceiling:
             target = min(ceiling, target + max(4, target // 2))
             self.next_raise = now + 4
         if target < ceiling and self.next_raise > now:
@@ -271,16 +290,22 @@ class ReadBudget:
             return 1, "Adaptive link budget", "Following available capacity."
         if info["level"] is None or level < 40:
             return hold("Battery reserve", "Need a confirmed charge of at least 40%.")
-        if watts < 2 or current <= 0 or p.get("charging") is not True:
-            return hold("Weak charging", "Need active charging at +2 W or more and positive current.")
-
         full, stored = p.get("full"), p.get("actual")
         if type(full) is int and type(stored) is int and 0 < stored <= full < 1_000_000:
             gap = full - stored
             info["goal"] = max(2, ceil(full / 1000))
         else:
             stored = gap = None
-        reading = _Charge(stamp, level, watts, current, stored, gap)
+        # A displayed 100% can still hide a discharge. Require raw evidence and
+        # only admit zero flow when the battery explicitly reports a full charge.
+        active = p.get("charging") is True and watts > 0 and current > 0
+        charging = active and watts >= 2
+        plateau = (stage == 1 and level == 100 and p["change5"] == 0
+                   and gap is not None and gap <= full * .05
+                   and (active or (p.get("fullCharge") is True and watts == current == 0)))
+        if not charging and not plateau:
+            return hold("Weak charging", "Need active charging at +2 W or more and positive current.")
+        reading = _Charge(stamp, level, watts, current, stored, gap, plateau, charging)
         if self.charge:
             prev = self.charge[-1]
             if stamp < prev.stamp or (stamp == prev.stamp and reading != prev):
@@ -300,11 +325,18 @@ class ReadBudget:
         if all(x.stored is not None for x in rows):
             info["gain"] = min(stored - rows[0].stored, rows[0].gap - gap)
         if stage == 1 and len(rows) >= 2:
+            info["plateau"] = len(rows) >= 3 and span >= 90 and all(x.plateau for x in rows)
             lower = min(rows[-2].watts, watts)
             if lower >= 4:
                 return (.5 * min(1, lower / 16), "Charging · reduced budget",
                         "Two readings at +4 W or more. Higher budgets require stronger charging.")
-        if (len(rows) >= 3 and span >= 90 and info["gain"] is not None
+            if info["plateau"]:
+                # This is an independent, capped trial, not a stored-gain probe.
+                return 0, "Steady full charge on AC", "Stored charge remains steady."
+        if not charging:
+            return 0, "Checking full charge", "Need 3 steady full-charge readings over 90 seconds on AC."
+        if (len(rows) >= 3 and span >= 90 and all(x.charging for x in rows)
+                and info["gain"] is not None
                 and info["gain"] >= info["goal"] and stored > rows[-2].stored > rows[0].stored
                 and gap < rows[-2].gap < rows[0].gap):
             info["probe"] = True
@@ -320,7 +352,7 @@ class ReadBudget:
 
     def _withdraw(self, info):
         self.charge.clear()
-        info.update(count=0, span=0, gain=None, probe=False, next=None, clock=None)
+        info.update(count=0, span=0, gain=None, probe=False, plateau=False, next=None, clock=None)
 
     def _ceiling(self, s, v, stage, wall, target, now, info):
         fallback = BASE
@@ -334,11 +366,14 @@ class ReadBudget:
         if s.get("held") or s.get("responseHold122"):
             self._withdraw(info)
             return fallback, "Active workload hold", "Wait for the protected workload to finish."
-        if not share:
+        if stage and (s.get("chargePlan") or {}).get("stale"):
+            self._withdraw(info)
+            return fallback, "Power reading unavailable", "Wait for consistent power samples."
+        if not share and not info.get("plateau"):
             return fallback, reason, release
         cost = (s.get("costs94") or {}).get("default") or {}
         if cost.get("expensive") or cost.get("constrained"):
-            if info["probe"]:
+            if info["probe"] or info.get("plateau"):
                 self._withdraw(info)
             return fallback, "Restricted connection", "Wait for an unrestricted link."
         cpu, speed, rx, tx, ssh, external, active = (
@@ -348,11 +383,20 @@ class ReadBudget:
                              for n in (cpu, speed, rx, tx, ssh, external, active)):
             raise ValueError
         capacity = speed * 125000
-        limit = max(2, int(min(256, capacity * .76 / MIB) * share))
+        normal = min(256, capacity * .76 / MIB)
+        limit = max(2, int(normal * share))
+        if stage == 1 and not info["probe"]:
+            # Cap the 8 MiB/s fallback and the plateau trial at the usual
+            # half-share. Ordinary strong charging can still qualify for more.
+            limit = max(limit, min(BASE, int(normal * .5)))
+            if info.get("plateau") and limit < TRIAL:
+                limit = max(limit, min(TRIAL, int(normal * .5)))
+                reason = "Steady full charge on AC"
+                release = "Up to 12 MiB/s while stored charge and AC power remain steady."
         if info["probe"]:
             limit = min(limit, TRIAL)
         if s["pressure"] != "Normal" or s["thermal"] != "Nominal" or cpu >= 75:
-            if info["probe"]:
+            if info["probe"] or info.get("plateau"):
                 self._withdraw(info)
             why = ("Memory pressure" if s["pressure"] != "Normal" else
                    "Thermal pressure" if s["thermal"] != "Nominal" else "CPU demand")
@@ -436,9 +480,9 @@ class ReadWindow:
         # Recover at most one block of timing jitter. Never bank a long stall or
         # borrow headroom from a prior rate after a power or congestion response.
         period = amount / (target * MIB)
-        if target != self.previous or busy >= .35:
+        if target != self.previous or busy >= SLOW_READ:
             self.credit = 0
         self.previous = target
         wait = period - busy - self.credit
-        self.credit = min(period, max(0, -wait)) if busy < .35 else 0
+        self.credit = min(period, max(0, -wait)) if busy < SLOW_READ else 0
         return max(0, wait)

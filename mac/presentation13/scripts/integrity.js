@@ -468,6 +468,8 @@ function pacing125(w, lane, interactive) {
 }
 function scanContext(w, x) {
   if (!freshRead(w, x)) return ''
+  const reason = x.reason === 'File ID changed'
+    ? 'File ID changed. Previous fingerprint retained for comparison' : x.reason
   const task = x.downloadCheck
     ? x.comparing ? 'Compare SHA-256 with signed record and download' : 'First local baseline · compare downloaded bytes with expected SHA-256 and sign the result'
     : x.comparing ? 'Compare SHA-256 with the signed record' : 'Calculate SHA-256'
@@ -477,7 +479,7 @@ function scanContext(w, x) {
   const counts = !x.accounting && Number.isSafeInteger(x.total) && Number.isSafeInteger(x.done) && x.done <= x.total
     ? ' · ' + x.done.toLocaleString() + ' of ' + x.total.toLocaleString() + ' files verified in this scan lane' : ''
   return '<div class="scanContext">' + filename + '<small>' +
-    esc([x.reason, task].filter(Boolean).join(' · ') + counts + history) + '</small></div>'
+    esc([reason, task].filter(Boolean).join(' · ') + counts + history) + '</small></div>'
 }
 function integrityStatus() {
   const w = s.sentinel86

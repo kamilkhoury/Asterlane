@@ -262,3 +262,102 @@ class ChannelPacingTests(TestCase):
         self.view["ssh"] = 0
         self.assertLessEqual(self.tick(124, stage=3), 8)
         self.assertEqual(self.budget.current(124)[1], "Checkpoint protection")
+
+    def full_charge(self, stage=1, **overrides):
+        self.wifi["speed"] = 866
+        power = self.sample["power"]
+        power.update(level=100, ac=True, change5=0, actual=7646, full=7724,
+                     net=3.64, current=339, charging=True, fullCharge=False)
+        power.update(overrides)
+        for t in range(100, 192, 2):
+            self.sample["radio"]["stamp"] = t
+            if t in (100, 146, 190):
+                power["stamp"] = t
+            rate = self.tick(t, stage)
+            if t < 190:
+                self.assertLessEqual(rate, 8)
+        return rate
+
+    def test_full_ac_requires_stable_raw_samples(self):
+        for changes in ({}, dict(net=4.75), dict(net=0, current=0, charging=False, fullCharge=True)):
+            with self.subTest(changes=changes):
+                self.setUp()
+                self.assertEqual(self.full_charge(**changes), 12)
+                info = self.budget.explain(190)
+                self.assertEqual((info["count"], info["span"], info["gain"]), (3, 90, 0))
+                self.assertEqual(info["reason"], "Steady full charge on AC")
+                self.assertFalse(info["probe"])
+                self.assertEqual(self.tick(194, 1), 12)
+                self.assertLessEqual(self.budget.current(199)[0], 8)
+        for changes in (dict(actual=7240), dict(actual=None), dict(level=99), dict(change5=None),
+                        dict(net=0, current=0), dict(current=0), dict(net=-.01, current=-1),
+                        dict(ac=False), dict(charging=False)):
+            with self.subTest(changes=changes):
+                self.setUp()
+                self.assertLessEqual(self.full_charge(**changes), 8)
+        for stage in (2, 3):
+            self.setUp()
+            self.assertLessEqual(self.full_charge(stage=stage), 8)
+
+    def test_distinct_samples_and_stage_limits(self):
+        self.wifi["speed"] = 866
+        power = self.sample["power"]
+        power.update(stamp=100, level=100, change5=0, actual=7646, full=7724,
+                     net=4.75, current=400, charging=True)
+        for t in range(100, 192, 2):
+            if t == 160:
+                power["stamp"] = t
+            self.assertEqual(self.tick(t, 1), 8)
+        self.assertEqual(self.budget.explain(190)["count"], 2)
+        power["stamp"] = 192
+        self.wifi["speed"] = 400
+        self.assertEqual(self.tick(192, 1), 9)  # half the normal Wi-Fi budget
+        power.update(stamp=194, net=16, current=1300)
+        self.tick(194, 1)
+        self.wifi["speed"] = 866
+        power.update(stamp=196)
+        self.assertGreater(self.tick(196, 1), 12)  # ordinary strong charging
+        self.assertEqual(self.tick(198, 3), 8)
+
+    def test_plateau_withdrawal(self):
+        for change in (dict(actual=7645), dict(full=7725), dict(current=-1), dict(net=-.01),
+                       dict(level=99), dict(ac=False), dict(change5=-1), dict(stamp=191, net=None),
+                       dict(stamp=190, net=5), dict(stamp=189), dict(stamp=193), dict(stamp=91)):
+            with self.subTest(change=change):
+                self.setUp()
+                self.assertEqual(self.full_charge(), 12)
+                self.sample["power"].update({"stamp": 192, **change})
+                self.assertLessEqual(self.tick(192, 1), 8)
+        for guard in (dict(pressure="Elevated"), dict(thermal="Fair"), dict(cpu=75),
+                      dict(held=True), dict(responseHold122=True), dict(chargePlan=dict(stale=True))):
+            self.setUp()
+            self.assertEqual(self.full_charge(), 12)
+            self.sample.update(guard)
+            self.assertLessEqual(self.tick(192, 1), 8)
+        self.setUp()
+        self.full_charge()
+        self.sample["links"]["en1"] = [55_000_000, 0]
+        self.assertEqual(self.tick(192, 1), 0)
+        self.sample["links"]["en1"] = [0, 0]
+        self.assertLessEqual(self.tick(194, 2), 8)
+
+    def test_slow_reads_and_fresh_recovery(self):
+        self.tick(100)
+        self.assertEqual(self.tick(104), 12)
+        self.budget.slow_read(104, .349)
+        self.assertEqual(self.budget.current(104)[0], 12)
+        self.budget.slow_read(104, .35)
+        self.assertEqual(self.budget.explain(104)["next"], 2)
+        self.assertEqual(self.budget.current(105), (8, "Slow NAS read"))
+        self.assertEqual(self.budget.current(106), (8, "Waiting for fresh telemetry"))
+        self.assertEqual(self.tick(108), 12)
+        self.budget.slow_read(114, .4)
+        self.tick(114)
+        self.assertEqual(self.budget.explain(114)["next"], 10)
+        for t in range(116, 124, 2):
+            self.assertLessEqual(self.tick(t), 8)
+        self.assertEqual(self.tick(124), 12)
+        self.budget.slow_read(125, 1)
+        self.assertEqual(self.budget.explain(125)["next"], 10)
+        self.budget.slow_read(124.5, .4)
+        self.assertEqual(self.budget.explain(125)["next"], 10)

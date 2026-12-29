@@ -260,3 +260,45 @@ class TransportTests(TestCase):
         with patch("asterlane_core.sample_service.stream", return_value=[None]):
             traffic.run(None)
         self.assertEqual(self.view()["flows"], [])
+
+    def test_on_link_smb_is_not_its_own_download(self):
+        local, peer = "2001:db8:1::1", "2001:db8:1::2"
+        block = f"en0: flags=1\n inet6 {local} prefixlen 64 autoconf"
+        with patch("downloads85.sys.platform", "darwin"), patch(
+                "downloads85.subprocess.check_output", return_value=block):
+            addresses = interfaces()
+        self.session("no", dict(state="session active", port=445, server_inet=peer))
+
+        def sample(n):
+            return (f"kernel_task.0,1000,2000,\n"
+                    f"tcp6 {local}.51430<->{peer}.445,{n},0,\n"
+                    f"tcp6 {local}.51431<->{peer}.443,{n},0,\n"
+                    f"client.42,1000,2000,\n"
+                    f"tcp6 {local}.51432<->{peer}.445,{n},0,\n")
+
+        self.assertFalse(flows(sample(0).replace(local, "::1"), {}, 5)[0])
+        rows, endpoints, deltas = [], {}, {}
+        previous = flows(sample(0), {}, 5)[0]
+        flows(sample(500), previous, 5, all91=rows, smb=endpoints, smb_rates=deltas)
+        self.assertEqual(len(rows), 3)
+        traffic = dict(ts=99, all91=rows[::-1], storage445=dict(rx=200))
+        frame = (((99, endpoints), (99, 5, deltas)), self.cache.result)
+        filtered = smb_sessions.bandwidth_frame(traffic, frame, addresses, 99)
+        self.assertEqual(filtered["all91"], rows[:0:-1])
+        self.assertEqual(len(traffic["all91"]), 3)
+        self.assertEqual(filtered["storage445"], traffic["storage445"])
+        for stale, mapping, stamp in (
+                (frame, addresses, 75), (frame, {}, 99),
+                ((None, self.cache.result), addresses, 99),
+                ((frame[0], (80, self.cache.result[1])), addresses, 99),
+                ((frame[0], (99, {})), addresses, 99)):
+            self.assertIs(smb_sessions.bandwidth_frame(traffic, stale, mapping, stamp), traffic)
+        traffic["ts"] = 98
+        self.assertIs(smb_sessions.bandwidth_frame(traffic, frame, addresses, 99), traffic)
+        traffic["ts"] = 99
+        with patch("downloads85.sys.platform", "darwin"), patch(
+                "downloads85.subprocess.check_output", return_value=block.replace("64", "128")):
+            remote = interfaces()
+        self.assertIs(smb_sessions.bandwidth_frame(traffic, frame, remote, 99), traffic)
+        deltas[peer][rows[0].key] = None
+        self.assertIs(smb_sessions.bandwidth_frame(traffic, frame, addresses, 99), traffic)

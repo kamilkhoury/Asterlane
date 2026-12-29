@@ -108,7 +108,7 @@ import disk124
 import integrate124
 import ports125
 from asterlane_core.peer_inspection import Inspector
-from asterlane_core import smb_transport
+from asterlane_core import smb_sessions, smb_transport
 import storage95
 import iot96
 import field10
@@ -1354,7 +1354,9 @@ def run():
             fetch(
                 "Bandwidth",
                 lambda: bandwidth.update(
-                    s, traffic_frame, controller.enabled and mode == "Adaptive"
+                    s, smb_sessions.bandwidth_frame(
+                        traffic_frame, smb_frame, download_frame.addr, download_frame.prev
+                    ), controller.enabled and mode == "Adaptive"
                 ),
             )
             or {}

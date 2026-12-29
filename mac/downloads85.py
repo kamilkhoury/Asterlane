@@ -167,8 +167,15 @@ def counts90(name, st, t, row=None, fallback=True, feed=None):
     return done, total, done / total
 
 
+class InterfaceMap(dict):
+    """Keep on-link IPv6 prefixes local to the existing address snapshot."""
+    def __init__(self):
+        super().__init__()
+        self.prefixes = {}
+
+
 def interfaces():
-    result = {}
+    result = InterfaceMap()
     if sys.platform == "darwin":
         raw = subprocess.check_output(
             ["/sbin/ifconfig", "-a"], timeout=3, text=True, stderr=subprocess.DEVNULL
@@ -178,7 +185,16 @@ def interfaces():
                 # A scoped or duplicate local address cannot prove one adapter.
                 name = block.split(":", 1)[0]
                 result[ip] = name if result.get(ip, name) == name else None
-        result = {ip: name for ip, name in result.items() if name}
+            for raw_ip, bits in re.findall(r"\binet6 ([\da-fA-F:]+) prefixlen (\d+)", block):
+                try:
+                    network = ipaddress.IPv6Network((raw_ip, int(bits)), strict=False)
+                except ValueError:
+                    continue
+                if 64 <= network.prefixlen < 128:
+                    result.prefixes[raw_ip] = network
+        for ip in [addr for addr, name in result.items() if not name]:
+            del result[ip]
+            result.prefixes.pop(ip, None)
     else:
         import psutil
 

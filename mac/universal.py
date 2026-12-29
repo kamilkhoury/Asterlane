@@ -104,7 +104,7 @@ def flows(raw, prev, dt, endpoints=None, lan=None, all91=None, storage=None, det
             continue
         if not a[0].startswith(("tcp", "udp")):
             continue
-        if re.search(r"(?<![\d.])127\.0\.0\.1[.:]|::1\.", a[0]):
+        if re.search(r"(?<![\d.])127\.0\.0\.1[.:]|(?<![\da-fA-F:])::1\.", a[0]):
             continue
         peer = None
         # Idle or low-volume kernel sockets need not appear in the ranked receivers.
@@ -145,7 +145,8 @@ def flows(raw, prev, dt, endpoints=None, lan=None, all91=None, storage=None, det
 
             hosts = downloads85.endpoint(a[0])
             if hosts:
-                all91.append([owner, round(dif[0]), round(dif[1]), *hosts, a[0][:3].upper()])
+                row = [owner, round(dif[0]), round(dif[1]), *hosts, a[0][:3].upper()]
+                all91.append(smb_sessions.KernelFlow(row, key) if peer else row)
         if max(dif) < 1024:
             continue
         if lan is not None and len(lan) < 512:

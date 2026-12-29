@@ -99,3 +99,23 @@ class RestartTests(TestCase):
                 self.assertEqual(self.read(self.make()), hashlib.sha256(self.data).hexdigest())
                 self.assertEqual(self.count, len(self.data))
                 self.assertFalse(self.point.path.exists())
+
+    def test_only_read_latency_triggers_a_slow_block(self):
+        # Real digest and checkpoint, simulated timing for local work and reads.
+        delays = []
+
+        def delayed(now, duration):
+            delays.append((now, duration))
+
+        def progress(dt):
+            return False
+
+        progress.block_size = 65536
+        # Three reads with long gaps between them, then an EOF check.
+        with patch("sentinel86.time") as clock:
+            clock.monotonic.side_effect = (1, 1.1, 5, 5.1, 10, 10.5, 12)
+            result = digest(self.source, meta(self.source.stat()), progress, 2**20,
+                            restart=self.point, slow_read=delayed)
+        self.assertEqual(delays, [(10.5, .5)])
+        self.assertEqual(result, hashlib.sha256(self.data).hexdigest())
+        self.assertTrue(self.point.path.exists())
