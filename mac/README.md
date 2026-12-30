@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc16 · build 141
+# Asterlane desktop guide · 1.0.0rc17 · build 142
 
 ## Before you start
 
@@ -15,6 +15,10 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 142
+
+In Overview, compare measured temperatures in degrees Celsius with each reported fan speed in revolutions per minute. Inspect the series at the same time to see whether temperatures rose before or after fan speed changed. Fan speed alone cannot identify a cause or indicate an unsafe temperature. A stopped fan may report zero. A missing sensor does not. Unsupported board readings remain unidentified. The operating system retains control of cooling.
 
 ### Build 141
 

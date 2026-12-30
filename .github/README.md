@@ -1,4 +1,4 @@
-# Asterlane 1.0.0rc16 · build 141
+# Asterlane 1.0.0rc17 · build 142
 
 **Your Mac slowed down. What changed?** Asterlane puts CPU, GPU, memory, disk, battery and network activity on one timeline. Follow a busy process without switching between Activity Monitor, Terminal and menu bar widgets. Check whether a slow transfer is receiving data, writing files or verifying what arrived.
 
@@ -10,11 +10,13 @@
 
 **Is traffic leaving this Mac?** Open Connection history to compare network interface changes with a 30-second inspection of traffic inside this Mac. Direct records cover supported clients, including paired devices. Brief connections from other apps can still escape sampling.
 
-**What is slowing a file check?** Inspect the active limit and recent decisions in Downloads. Asterlane checks stored charge before slowing down for a brief dip at full charge. It also separates confirmed local file sharing from internet demand. [Verification pacing](mac/README.md#build-141)
+**Why did the fans speed up?** [Compare temperature and fan history](../mac/README.md#build-142) in Overview. See which sensors are reporting, when they changed and whether the fans responded.
 
-**Why is a network drive still on Wi-Fi?** Storage and Network show the observed SMB connection beside the wired option. Check recent activity, channel count and whether the session negotiated Multichannel before you plan a switch. [Read the connection evidence](mac/README.md#build-139).
+**What is slowing a file check?** Inspect the active limit and recent decisions in Downloads. Asterlane checks stored charge before slowing down for a brief dip at full charge. It also separates confirmed local file sharing from internet demand. [Verification pacing](../mac/README.md#build-141)
 
-**Lost a network drive during a large verification?** On a trusted network, Asterlane can reconnect selected shares and continue eligible checks from a signed restart point. The desktop tracks the link carrying file traffic separately from the default internet route. [Set up recovery](mac/README.md#build-137).
+**Why is a network drive still on Wi-Fi?** Storage and Network show the observed SMB connection beside the wired option. Check recent activity, channel count and whether the session negotiated Multichannel before you plan a switch. [Read the connection evidence](../mac/README.md#build-139).
+
+**Lost a network drive during a large verification?** On a trusted network, Asterlane can reconnect selected shares and continue eligible checks from a signed restart point. The desktop tracks the link carrying file traffic separately from the default internet route. [Set up recovery](../mac/README.md#build-137).
 
 **Where did that quick transfer go?** Open Downloads and select a recent command to follow its history. Build 134 can record the peer reported by an opt-in curl download, even when the transfer finishes between readings. Compare interface activity with socket measurements and check when each reading was taken. Brief connections from other apps can still go unseen.
 
@@ -33,7 +35,7 @@ Keep an eye on memory pressure, GPU load, CPU and battery flow without covering 
 
 ## Get started
 
-This repository contains the source for **1.0.0rc16 · build 141**. The Mac desktop, Sensors helper, command-line tools and browser companion share this version. Mac installers are private.
+This repository contains the source for **1.0.0rc17 · build 142**. The Mac desktop, Sensors helper, command-line tools and browser companion share this version. Mac installers are private.
 
 | If you want to | Start here |
 | --- | --- |

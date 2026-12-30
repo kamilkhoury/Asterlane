@@ -1,5 +1,15 @@
 <section id="overview" class="show"><button id="emergency121" hidden onclick="go('signals')"></button><div id="quick46"></div><div id="intro"><h1>System overview</h1><div id="ribbon"></div></div><details style="margin:8px 0 12px"><summary onclick="event.stopPropagation()">Measurement sources &amp; freshness</summary><div class="card scroll"><p>Range checks flag missing or impossible values. Only cross-checks compare separate readings. Times are local observations.</p><table><thead><tr><th>Resource</th><th>Method</th><th>Result</th><th>Sample</th></tr></thead><tbody id="checks90"></tbody></table></div></details>
-<div class="row" style="flex-wrap:wrap;margin:8px 0"><button id="heat81" title="Inspect temperatures" onclick="$('fab80').open=true;choose80(6)">Temperature sensors</button><button onclick="$('fab80').open=true;choose80(7)" id="nas81">NAS &amp; devices ↗</button></div><details id="fab80" ontoggle="if(s)draw80()"><summary onclick="event.stopPropagation()">Hardware &amp; performance　<small id="brief80"></small></summary><div class="body80" id="body80"></div></details>
+<div id="thermal142" role="region" aria-label="Temperatures and fans">
+  <div class="toolbar142">
+    <div class="title142" role="heading" aria-level="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M7 13.5V5a3 3 0 0 1 6 0v8.5a5 5 0 1 1-6 0M10 17v-7M17 5h4M17 9h2M17 13h4"/></svg>Temperatures &amp; fans</div>
+    <span id="state142"></span><span id="when142"></span>
+    <div id="period142" role="group" aria-label="Thermal history range"><button aria-pressed="false" value="5">5m</button><button aria-pressed="true" value="15">15m</button><button aria-pressed="false" value="60">1h</button></div>
+    <button id="sensors142">All sensors ↗</button>
+  </div>
+  <div id="plots142"></div>
+  <div class="caption142"><span id="help142">Hottest probe per group · Hover or use arrow keys to inspect</span><span id="scale142"></span></div>
+</div>
+<div class="row" style="flex-wrap:wrap;margin:8px 0"><button id="heat81" title="Inspect temperatures" onclick="thermal142.open()">Temperature sensors</button><button onclick="$('fab80').open=true;choose80(7)" id="nas81">NAS &amp; devices ↗</button></div><details id="fab80" ontoggle="if(s)draw80()"><summary onclick="event.stopPropagation()">Hardware &amp; performance　<small id="brief80"></small></summary><div class="body80" id="body80"></div></details>
 <details id="loop70" hidden ontoggle="if(s)loopView70()"><summary onclick="event.stopPropagation()">Resource intelligence　<small id="state70"></small></summary><div id="rows70"></div></details>
 <details id="ops60" ontoggle="opsPaint60()"><summary onclick="event.stopPropagation()"><strong>Orchestration</strong><span id="signal60">Collecting evidence…</span></summary>
 <nav id="views60" aria-label="Orchestration"></nav>

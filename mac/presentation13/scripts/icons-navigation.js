@@ -195,6 +195,7 @@ function remember() {
   track95()
   collect96()
   buffer.set(s.ts, {
+    thermal142:s.thermal142,
     ...Object.fromEntries(
       ['physicalRx', 'physicalTx', 'lanRx', 'lanTx', 'wifiRx', 'wifiTx', 'btRx', 'btTx'].map((k) => [
         k,

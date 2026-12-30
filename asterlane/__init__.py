@@ -1,4 +1,4 @@
 """Asterlane command-line and browser companion."""
 
-__version__ = "1.0.0rc16"
-__build__ = "141"
+__version__ = "1.0.0rc17"
+__build__ = "142"

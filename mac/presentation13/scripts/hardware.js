@@ -265,10 +265,23 @@ function draw80() {
     if (q.rows?.length)
       out += table53(
         ['Host sensor', 'Sample', 'Now', 'Low', 'Peak', 'Change'],
-        q.rows.map(([name, v, lo, hi, delta]) => [name, q.ts ? stamp(q.ts) : 'Unknown',
-          fresh95(q.ts, 20) ? deg81(v) : 'Stale', deg81(lo), deg81(hi), deg81(delta)]),
+        q.rows.map(([name, v, lo, hi, delta]) => {
+          const battery = name === 'Battery'
+          const time = battery ? s.thermal142?.batteryTs ?? s.power?.stamp : q.ts
+          const fresh = thermal142.fresh(time,battery ? 100 : 20)
+          return [name, time ? stamp(time) : 'Unknown', fresh ? deg81(v) : 'Stale',
+            deg81(lo), deg81(hi), deg81(delta)]
+        }),
       )
-    else out += note53('No supported sensors reported on this device.')
+    else out += note53('No temperature sensors reported on this device.')
+    if (q.fans?.length) {
+      const rpm = value => Number.isFinite(value) ? value + ' rpm' : 'Unavailable'
+      out += table53(['Fan sensor', 'Sample', 'Now', 'Minimum setting', 'Maximum setting'],
+        q.fans.map(f => [f.id, q.ts ? stamp(q.ts) : 'Unknown',
+          thermal142.fresh(q.ts,20) ? rpm(f.rpm) : 'Stale',
+          rpm(f.min), rpm(f.max)]))
+    } else out += note53('Fan speed unavailable.')
+    out += note53('SMC TB and Auxiliary are sensor groups with no confirmed component assignment. Fan response and temperature may change at different times.')
   }
   if (view80 === 7) out = network81()
   if (view80 === 5 && ctr.protected81?.length)

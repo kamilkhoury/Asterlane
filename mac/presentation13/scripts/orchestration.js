@@ -168,7 +168,13 @@ function paint() {
       table53(
         ['Hardware', 'Sensor', 'Sample', 'Reported', 'State'],
         [
-          ...(q.rows || []).map(([k, v]) => ['This Mac', k, q.ts ? stamp(q.ts) : 'Unknown', deg81(v), fresh95(q.ts, 20) ? 'Live' : 'Stale']),
+          ...(q.rows || []).map(([k, v]) => {
+            const battery = k === 'Battery'
+            const t = battery ? s.thermal142?.batteryTs ?? s.power?.stamp : q.ts
+            return ['This Mac', k, t ? stamp(t) : 'Unknown', deg81(v), thermal142.fresh(t,battery ? 100 : 20) ? 'Live' : 'Stale']
+          }),
+          ...(q.fans || []).map(f => ['This Mac', f.id, q.ts ? stamp(q.ts) : 'Unknown',
+            f.rpm + ' rpm', thermal142.fresh(q.ts,20) ? 'Live' : 'Stale']),
           ...(q.devices || []).flatMap((d) =>
             Object.entries(d.sensors || {}).map(([k, v]) => [
               d.name,

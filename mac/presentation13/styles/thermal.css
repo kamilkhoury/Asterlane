@@ -1,0 +1,66 @@
+#thermal142 {
+  container-type: inline-size;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  margin: 10px 0;
+  background: var(--panel);
+  color: var(--text);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+#thermal142 .toolbar142, #thermal142 .caption142 {
+  display:flex; gap: 8px 14px; flex-wrap:wrap; align-items:center;
+  padding:10px 14px;
+}
+#thermal142 .title142 {
+  display:flex; align-items:center; gap:7px; font-size:15px; font-weight:650;
+}
+#thermal142 .title142 svg { width:19px; height:19px; color:var(--action) }
+#thermal142 #state142 { margin-right:auto; color:var(--secondary); font-size:13px }
+#thermal142 #state142[data-state=Serious] {color:var(--warm101)}
+#thermal142 #state142[data-state=Critical] {color:var(--red)}
+#thermal142 #period142 { display:flex; gap:4px }
+#thermal142 #period142 button[aria-pressed=true] { color:var(--action); background:var(--picked); border-color:var(--action) }
+#thermal142 #plots142 {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));
+  gap:1px; background:var(--edge); border-block:1px solid var(--edge);
+}
+#overview #plots142>button {
+  display:grid; align-items:center; gap:3px; min-width:0; margin:0;
+  padding:11px 14px; border:0; border-radius:0; text-align:left;
+  color:var(--text); background:var(--panel); white-space:normal;
+  --pen142:var(--action); cursor:crosshair;
+}
+#overview #plots142>button.fan142 { --pen142:var(--trace) }
+#overview #plots142>button:is(:hover,:focus-visible) { background:var(--layer) }
+#overview #plots142>button:focus-visible { outline-offset:-3px; outline:2px solid var(--focus) }
+#plots142>button>span {font-size:13px; color:var(--pen142); font-weight:600}
+#plots142>button>b {font-size:20px; line-height:25px; letter-spacing:-.025em; font-weight:640}
+#plots142>button.empty142>b {font-size:14px; color:var(--secondary)}
+#plots142 small,#thermal142 .caption142,#when142 { color:var(--secondary); font-size:12px; line-height:17px }
+#thermal142 .caption142 {justify-content:space-between; padding-block:7px}
+#thermal142 .chart142 {position:relative; height:48px}
+#plots142 .chart142 svg {display:block; width:100%; height:100%; overflow:visible}
+#plots142 .chart142 path {
+  fill:none; stroke:var(--pen142); vector-effect:non-scaling-stroke; stroke-width:1.8;
+  stroke-linecap:round; stroke-linejoin:round;
+}
+#plots142 .chart142 .grid142 {stroke:var(--edge);stroke-width:1}
+#plots142 .chart142 .dot142 {stroke-width:4}
+#plots142 .chart142 i:not([hidden]) {
+  position:absolute; height:6px; width:6px; border-radius:50%; background:var(--pen142);
+  translate:-50% -50%; box-shadow:0 0 0 2px var(--panel);
+}
+#plots142.inspect142 .chart142::after {
+  content:''; position:absolute; inset:0 auto 0 var(--marker);
+  border-left:1px dashed var(--text);
+}
+@container (max-width:930px) {
+  #thermal142 #plots142 {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container (max-width:480px) {
+  #thermal142 #plots142 {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width:300px) {
+  #thermal142 #plots142 {grid-template-columns:1fr}
+}

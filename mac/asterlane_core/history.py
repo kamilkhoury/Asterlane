@@ -187,12 +187,36 @@ def _value(key, value):
     return value if numeric(value, 100 if key in ("cpu", "gpu", "level") else 1e20) else None
 
 
+def _thermal(sample):
+    """Validate the compact temperature record, including older or damaged rows."""
+    if not isinstance(sample, dict):
+        return {}
+    data = {}
+    stamp = sample.get("ts")
+    if type(stamp) is int and 0 < stamp < 2**53:
+        data["ts"] = stamp
+        for field in ("cpu", "gpu", "board", "other", "thermistor"):
+            v = sample.get(field)
+            if type(v) in (int, float) and -30 <= v <= 135:
+                data[field] = v
+        fans = sample.get("fans")
+        if isinstance(fans, list) and 1 <= len(fans) <= 4:
+            data["fans"] = [v if type(v) is int and 0 <= v <= 30000 else None for v in fans]
+    battery, at = sample.get("battery"), sample.get("batteryTs")
+    if (type(battery) in (int, float) and -30 <= battery <= 135
+            and type(at) is int and 0 < at < 2**53):
+        data.update(battery=battery, batteryTs=at)
+    return data
+
+
 def _point(raw):
     row = _decode(raw)
     if not isinstance(row, dict):
         return None
     point = {k: _value(k, v) for k, v in row.items() if k in MEASUREMENTS}
     point.update(_stored_memory(row))
+    if thermal := _thermal(row.get("thermal142")):
+        point["thermal142"] = thermal
     if valid(row.get("band")):
         point["band"] = row["band"]
     for flag in ("handoff", "overlap", "passive"):
@@ -211,6 +235,8 @@ def overlap_points(db, t):
 def aggregate(s):
     data = {key: _value(key, s.get(key)) for key in FIELDS}
     data.update(memory_fields(s))
+    if thermal := _thermal(s.get("thermal142")):
+        data["thermal142"] = thermal
     data.update({key: _value(key, s["power"].get(key)) for key in POWER})
     inference = s.get("ai") or {}
     data["ssd"] = storage_pair(s.get("local"))[1]

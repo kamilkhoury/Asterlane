@@ -214,7 +214,8 @@ function fresh(ingesting = false) {
   $('live').textContent = stale ? 'STALE' : 'LIVE'
   // Ingestion already schedules one paint, including the board, downloads and header.
   if (ingesting) return
-  if (expired || changed121) paint()
+  const sensorView = compact ? miniPage === 3 : tab === 'overview' || tab === 'system'
+  if (expired || changed121 || (sensorView && thermal142.expired())) paint()
   else {
     smbPanel138.refresh()
     if (!compact && tab === 'downloads' && Date.now() / 1000 >= integrityExpiry123) watch86()

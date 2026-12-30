@@ -181,7 +181,7 @@ function mini42(tiles, lead, top) {
     content = miniLead() +
       peek('input', 'system', 'Input / demand', status || w(s.power.input) + ' / ' + w(s.power.load)) +
       peek('flow', 'system', 'Battery flow', status || batteryFlow109(s.power).signed) +
-      peek('thermal', 'system', 'Thermal state', s.thermal ?? 'Unknown') +
+      peek('thermal', 'overview', 'Thermal · ' + (current85() ? s.thermal ?? 'Unknown' : 'Stale'), thermal142.compactSummary()) +
       peek('ram', 'continuity', 'RAM headroom', gb(s.continuity.head)) +
       peek('findings', 'signals', 'Findings', assessment().count ?? 'Unknown')
   }

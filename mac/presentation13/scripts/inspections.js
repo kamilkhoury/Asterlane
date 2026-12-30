@@ -217,6 +217,7 @@ function cardPick80(n) {
 }
 const deg81 = (x) => (Number.isFinite(x) ? x.toFixed(1) + ' °C' : '—')
 function temperatures81() {
+  if (s.thermal142) return thermal142.summary()
   const q = s.fabric?.sensors || {},
     rows = q.rows || []
   const peak = (k) => {
@@ -461,7 +462,8 @@ function glance82() {
   if (!grid.matches(':active') && grid.dataset.render !== cells) updateLiveRegion(grid, cells)
   $('coreBox82').hidden = !cores.length
   render83()
-  const r = s.fabric?.sensors?.rows || [],
+  thermal142.refresh()
+  const r = thermal142.fresh(s.fabric?.sensors?.ts,20) ? s.fabric?.sensors?.rows || [] : [],
     temp = r.filter((x) => /CPU|GPU/i.test(x[0]) && Number.isFinite(x[1])).slice(0, 48)
   const bars = temp
     .map(

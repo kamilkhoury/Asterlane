@@ -244,5 +244,5 @@ function placeBalance115() {
   else sheet.before(balance)
 }
 short115.addEventListener('change',placeBalance115)
-$('score83').after(glanceRow, strip82)
+$('score83').after($('thermal142'), glanceRow, strip82)
 placeBalance115()

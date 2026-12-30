@@ -1286,6 +1286,7 @@ def run():
             "Resource trials",
             lambda: loop70.step(s, work70, feedback70.get("ack"), drawing70.copy()),
         )
+        s["thermal142"] = fetch("Temperature sample", lambda: topology.reader.overview(s)) or {}
         s["history"] = fetch("history", lambda: metrics.record(s, requested)) or []
         s["range"] = metrics.span
         with lock:
