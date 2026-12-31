@@ -151,6 +151,60 @@ class ConnectionHistoryTests(unittest.TestCase):
         self.assertEqual(v6[2]["deltaRx"], 5)
         self.assertTrue(any(r["deltaRx"] == 3 for r in rows))
 
+    def test_terminal_tcp_is_evidence_and_never_a_zero_or_join(self):
+        closed = "app.52,0,0,\ntcp6 [fe80::1]:52100<->[fe80::2]:443,,,Closed\n"
+        good = closed.replace(",,,Closed", ",23,19,")
+        w = self.worker()
+        for i, extra in enumerate((good, closed, good.replace("23,", "42,"), "")):
+            ts = self.t + i * 5
+            w.observe(sample(100+i, 0) + extra, {51:"42", 52:"43"}, ts, 100+i*5)
+            limit = time.monotonic()+2
+            while w.status["ts"] != ts and time.monotonic() < limit:
+                time.sleep(.01)
+            coverage = w.status["coverage"]
+            self.assertEqual(coverage["closed"], int(i == 1))
+            self.assertEqual(coverage["recovering"], i == 2)
+            self.assertEqual(w.status["gaps"], 0)
+            if i in (1, 2):
+                self.assertIsNone(coverage["socketRx"])
+        self.assertTrue(w.close())
+        records = self.read()
+        local = [r for r in records if r["pid"] == 52]
+        self.assertEqual([r["rx"] for r in local], [23, None, 42])
+        self.assertTrue(all(r["deltaRx"] is None for r in local))
+        self.assertEqual(local[1]["reason"], "TCP closed without byte counters")
+        self.assertTrue(any(r["deltaRx"] == 3 for r in records))
+
+    def test_lifecycle_marker_cannot_hide_ambiguity(self):
+        closed = sample("", "").replace(",,,", ",,,Closed")
+        for text, reason in ((closed * 2, "duplicate"), (closed + sample(1, 0), "duplicate"),
+                             (closed.replace("tcp4", "udp4"), "no counters"),
+                             (closed.replace("Closed", "CloseWait"), "no counters"),
+                             (closed.replace("192.0.2.8", "bad"), "endpoints")):
+            terminals, reasons = set(), {}
+            rows, n = ledger.parse(text, {51:"42"}, reasons=reasons, closed=terminals)
+            self.assertEqual((rows, terminals, reasons), ({}, set(), {reason:n}))
+            self.assertGreater(n, 0)
+
+    def test_external_detector_ignores_only_identified_local_closures(self):
+        closed = "app.52,0,0,\ntcp6 [fe80::1]:52100<->[fe80::2]:443,,,Closed\n"
+        with patch.object(ledger.Behavior, "observe", return_value={}) as observe:
+            w = self.worker()
+            for i, (row, birth) in enumerate((("", "43"), (closed, "43"), (closed, None),
+                    (closed.replace("fe80::2", "2001:db8::9"), "43"), (closed + sample("", ""), "43"))):
+                w.observe(sample(10+i, 5, local=5001)+row, {51:"42", 52:birth}, self.t+i*5, 100+i*5)
+            self.assertTrue(w.close())
+            self.assertEqual([(len(c.args[2]), c.args[3]) for c in observe.call_args_list],
+                             [(1,False), (1,True), (0,False), (0,False), (0,False)])
+
+    def test_coverage_groups_legacy_and_current_without_rewriting(self):
+        with closing(ledger._open(self.root)) as db:
+            for reason in ("Partial socket sample · 1 no counters", "2 ambiguous or incomplete rows",
+                           "Sampling interrupted", "Source unavailable", "Collector resumed"):
+                db.execute(ledger.INSERT, ledger.event(self.t, "gap", reason=reason))
+            stats = ledger._stats(db)
+            self.assertEqual((stats["gaps"], stats["partials"], stats["interruptions"]), (5, 2, 2))
+
     def test_partial_reason_and_duplicate_at_capacity(self):
         rows = "".join(sample(10, 2, local=20000+i) for i in range(2048))
         reasons, missing = {}, {}

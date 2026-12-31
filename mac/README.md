@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc25 · build 150
+# Asterlane desktop guide · 1.0.0rc26 · build 151
 
 ## Before you start
 
@@ -15,6 +15,12 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 151
+
+In Network or Downloads, check the sample time and coverage. Connection history groups partial samples separately from interruptions. A TCP closure reported by macOS without byte counts is kept as a socket observation with unknown totals. The last change in bytes cannot be measured. A connection with the same addresses and ports later starts a fresh baseline. A blank reading with no confirmed closure still produces a partial sample notice. Incomplete endpoints cannot be attributed safely.
+
+A partial sample can still contain valid readings for other connections. The comparison needs two consecutive usable readings and can remain partial while the next baseline is collected. Older observations retain their original classification. When upgrading from an older collector, expect a new baseline at the sampler transition.
 
 ### Build 150
 

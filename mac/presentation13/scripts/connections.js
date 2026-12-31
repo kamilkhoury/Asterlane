@@ -90,7 +90,8 @@ const historyConnections131 = (() => {
     const sent = r.deltaTx > 0, received = r.deltaRx > 0
     const direct = phases.has(r.kind), start = r.kind === 'operation', residual = r.kind === 'residual', advisory = r.kind === 'review'
     const reported = r.kind === 'connect' && r.reason === 'curl reported peer'
-    const label = reported ? 'curl peer' : direct ? phases.get(r.kind) : residual ? 'Process only' : advisory ? 'Past review' : receipt ? 'Task receipt' : partial ? 'Partial sample' : gap ? 'Coverage gap' :
+    const closed = r.kind === 'baseline' && r.reason === 'TCP closed without byte counters'
+    const label = closed ? 'TCP closed' : reported ? 'curl peer' : direct ? phases.get(r.kind) : residual ? 'Process only' : advisory ? 'Past review' : receipt ? 'Task receipt' : partial ? 'Partial sample' : gap ? 'Coverage gap' :
       r.kind === 'baseline' ? (r.rx == null && r.tx == null ? 'Socket only' : 'First reading') : r.kind === 'reset' ? 'Counter reset' :
       sent && received ? 'Both directions' : sent && r.deltaRx === 0 ? 'Sent only' :
       received && r.deltaTx === 0 ? 'Received only' : sent ? 'Sent' : received ? 'Received' : 'Observation'
@@ -101,7 +102,7 @@ const historyConnections131 = (() => {
     const peer = endpoint(r.peer,r.remote)
     const source = [r.git ? 'Git' : r.source, r.proto].filter(Boolean).join(' · ')
     const activity = start ? 'Terminal' : residual ? 'Peer unknown' : gap ? r.reason : receipt ? r.reason || 'Task' : peer
-    const measurements = terminal && r.rx == null && r.tx == null ? 'Socket totals unknown' :
+    const measurements = closed ? 'Final totals unavailable' : terminal && r.rx == null && r.tx == null ? 'Socket totals unknown' :
       terminal ? 'Total · ↓ ' + amount(r.rx) + '  ↑ ' + amount(r.tx) :
       start ? 'Outcome separate' :
       r.kind === 'attempt' ? 'Attempt only' : direct ? r.outcome || 'Outcome unknown' : advisory ? amount(r.bytes) + ' sent' :
@@ -292,7 +293,7 @@ const historyConnections131 = (() => {
       info.collector === 'local' ? 'In-app collector' :
       info.collector === 'unavailable' ? 'Collector unavailable' : 'Collector unknown'
     const state = !fresh ? (valid ? 'Expired' : 'Unknown') :
-      info.state === 'partial' ? 'Partial' : 'Sampled'
+      info.state === 'partial' ? coverageLabel(info.coverage) : 'Sampled'
     field('sample133', state + (valid ? ' · ' + new Date(info.ts*1000).toLocaleTimeString() : ''),
       !fresh || info.state === 'partial')
     field('scope133', mode + ' · Coverage across all apps unknown')
@@ -386,6 +387,25 @@ const historyConnections131 = (() => {
       m.retryIn > 0 ? ' · Counter cooldown' : ''
   }
 
+  function coverageLabel(c) {
+    if (c?.recovering) return 'Rebuilding baseline'
+    if (c?.closed && !Object.keys(c.issues || {}).length) return 'Limited totals'
+    return 'Partial sample'
+  }
+
+  function sampleDetail(c) {
+    const parts = []
+    if (c.closed > 0) parts.push(count(c.closed) + ' TCP closed without totals')
+    if (c.issues?.['no counters'] > 0) parts.push(count(c.issues['no counters']) + ' without counters')
+    if (c.issues?.endpoints > 0) parts.push(quantity(c.issues.endpoints, 'unresolved endpoint'))
+    const other = Object.entries(c.issues || {}).filter(([k]) => !['no counters','endpoints'].includes(k))
+      .reduce((n, [, v]) => n + (Number.isSafeInteger(v) ? v : 0), 0)
+    if (other) parts.push(quantity(other, 'unusable row'))
+    if (c.recovering) parts.push('Awaiting a second reading')
+    if (!parts.length) return ''
+    return count(c.measured) + ' measured · ' + parts.join(' · ')
+  }
+
   function comparison(info, portable) {
     clearTimeout(comparisonExpiry)
     const c = info.coverage
@@ -398,13 +418,14 @@ const historyConnections131 = (() => {
     const partial = current && (info.state === 'partial' || c.state === 'partial')
     const state = info.state === 'off' ? 'History off' :
       !available || c?.state === 'unavailable' ? 'Comparison unavailable' : expired ? 'Sample expired' :
-      !current ? 'Awaiting paired readings' : partial ? 'Partial sample' : 'Sampled'
+      !current ? 'Awaiting paired readings' : partial ? coverageLabel(c) : 'Sampled'
     const when = dated && available ? ' · ' + new Date(c.ts*1000).toLocaleTimeString() : ''
     const tcp = current ? count(c.tcpSeen) : 'Unknown'
     const mismatch = current && [c.unmatchedRx && 'received', c.unmatchedTx && 'sent'].filter(Boolean).join(' + ')
     const cue = mismatch ? 'Link bytes ' + mismatch + ' · no matching socket change' : ''
     const local = inspection(available ? info : null, current)
-    compactText = state + when + local + (current ? ' · New TCP pairs ' + tcp : '') + (cue ? ' · ' + cue : '') + ' ↗'
+    const detail = current ? sampleDetail(c) : ''
+    compactText = state + when + local + (detail ? ' · ' + detail : current ? ' · New TCP pairs ' + tcp : '') + (cue ? ' · ' + cue : '') + ' ↗'
     showCompact()
     if (current) {
       comparisonExpiry = setTimeout(() => comparison({state:info.state, coverage:c, monitor:info.monitor},false), Math.ceil((18-age)*1000))
@@ -412,7 +433,7 @@ const historyConnections131 = (() => {
     const delta = (label, rx, tx) => '<span role="group" aria-label="' + label + ' · received ' + amount(rx) +
       ' · sent ' + amount(tx) + '">' + label + '<b aria-hidden="true"><span>↓ ' + amount(rx) +
       '</span><i> · </i><span>↑ ' + amount(tx) + '</span></b></span>'
-    const caption = (cue || 'Brief connections can go unseen') + local
+    const caption = (detail || cue || 'Brief connections can go unseen') + local
     const content = '<span><strong>' + state + when + '</strong>' +
       (current ? num(c.seconds,1,' s') + ' · ' : '') + caption + '</span>' +
       (current ? '<span>New TCP pairs<b>' + tcp + '</b></span>' +
@@ -436,7 +457,10 @@ const historyConnections131 = (() => {
     $('coverage131').textContent = frame.portable ? 'Available on the Mac supervisor only.' :
       info.state === 'off' ? 'Off · see Connection history in the Mac guide to opt in.' :
       disabled ? 'Local history unavailable. Check the Mac guide for setup.' :
-      quantity(info.count, 'record') + ' · ' + quantity(info.gaps, 'coverage notice') + ' · ' + count(info.dropped) + (info.dropped === 1 ? ' batch dropped' : ' batches dropped')
+      quantity(info.count, 'record') + ' · ' + quantity(info.gaps, 'coverage notice') +
+      (Number.isSafeInteger(info.partials) ? ' (' + quantity(info.partials, 'partial sample') + ', ' +
+        quantity(info.interruptions, 'interruption') + ', ' + count(info.gaps - info.partials - info.interruptions) + ' other)' : '') +
+      ' · ' + count(info.dropped) + (info.dropped === 1 ? ' batch dropped' : ' batches dropped')
     $('capacity131').textContent = disabled ? '' : 'Estimated history at current intake · ' + projected(info.projectedSeconds)
     $('bounds131').textContent = disabled ? '' : 'Last sample ' + time(info.ts) + '. Local retention up to ' + count(info.retentionDays) +
       ' days or ' + count(info.maxRows) + ' rows, whichever comes first. Oldest record ' + time(info.oldest) + '.'

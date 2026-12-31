@@ -28,6 +28,20 @@ class RecoveryTests(TestCase):
         self.samples = service.stream(self.history, self.stop)
         self.addCleanup(self.samples.close)
 
+    def test_state_column_preserves_owner_and_only_tags_closed_tcp(self):
+        from universal import traffic
+        raw = (",state,bytes_in,bytes_out,\nSome, app.51,,12,99,\n"
+               "tcp4 a<->b,Closed,,,\ntcp6 a<->b,CloseWait,,,\n"
+               "udp4 a<->b,Closed,,,\ntcp6 a<->b,Closed,0,9,\n")
+        result = service._normalize(raw)
+        self.assertEqual(traffic(result), {("Some, app", 51): (12, 99)})
+        self.assertEqual(result.splitlines()[1:], ["tcp4 a<->b,,,Closed", "tcp6 a<->b,,,",
+                                                    "udp4 a<->b,,,", "tcp6 a<->b,0,9,"])
+        self.assertEqual(service._normalize(",bytes_in,bytes_out,"), ",bytes_in,bytes_out,")
+        for bad in ("", ",other,state,", ",state,bytes_in,bytes_out,\nbroken"):
+            with self.assertRaises(ValueError):
+                service._normalize(bad)
+
     def test_bounded_retry_then_local(self):
         with patch.object(service, "frames", side_effect=EOFError) as attach, \
                 patch.object(service, "collect", return_value=("", {}, 10, 10)):

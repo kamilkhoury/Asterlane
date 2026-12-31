@@ -23,11 +23,33 @@ if __name__ == "__main__":
 from asterlane_core.operations import permission, require_history
 from asterlane_core.private_files import private_file
 
-VERSION = "samples133"
+VERSION = "samples151"
 LIMIT = 1024 * 1024
 GRACE = 35
 INTERVAL = 5
 RETRY_PERIODS = (1, 3, 12)
+
+
+def _normalize(raw):
+    """Preserve the existing byte columns. Forward only explicit TCP closure."""
+    lines = raw.splitlines()
+    if lines and lines[0] == ",bytes_in,bytes_out,":
+        # Older nettop without socket state. Blank counters remain unknown.
+        return raw
+    if not lines or lines[0] != ",state,bytes_in,bytes_out,":
+        raise ValueError("Unrecognized nettop columns")
+    result = []
+    for line in lines[1:]:
+        if not line:
+            continue
+        fields = line.rsplit(",", 4)
+        if len(fields) != 5 or fields[4]:
+            raise ValueError("Incomplete nettop row")
+        label, state, rx, tx, _ = fields
+        closed = (state == "Closed" and label.startswith(("tcp4 ", "tcp6 "))
+                  and "<->" in label and not rx and not tx)
+        result.append(",".join((label, rx, tx, "Closed" if closed else "")))
+    return "\n".join(result)
 
 
 def collect():
@@ -35,9 +57,10 @@ def collect():
     from asterlane_core.attribution import births
 
     raw = subprocess.check_output(
-        ["/usr/bin/nettop", "-L", "1", "-n", "-x", "-J", "bytes_in,bytes_out"],
+        ["/usr/bin/nettop", "-L", "1", "-n", "-x", "-J", "state,bytes_in,bytes_out"],
         timeout=5, stderr=subprocess.DEVNULL, text=True, errors="replace")
     clock = time.monotonic()
+    raw = _normalize(raw)
     return raw, births(traffic(raw)), int(time.time()), clock
 
 

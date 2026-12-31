@@ -117,7 +117,7 @@ def _side(text, version):
     return str(addr), int(number)
 
 
-def parse(raw, births, *, reasons=None, unmeasured=None):
+def parse(raw, births, *, reasons=None, unmeasured=None, closed=None):
     """Filter before enqueue. Neither nettop text nor arbitrary process names leave this call."""
     rows, duplicates, malformed = {}, set(), set()
     owner = None
@@ -176,6 +176,8 @@ def parse(raw, births, *, reasons=None, unmeasured=None):
             duplicates.add(key)
             rows.pop(key, None)
             missing.pop(key, None)
+            if closed is not None:
+                closed.discard(key)
             reject("duplicate", 2)
             continue
         if len(rows) + len(missing) + len(duplicates) + len(malformed) >= 2048:
@@ -185,6 +187,8 @@ def parse(raw, births, *, reasons=None, unmeasured=None):
             # A short-lived socket may exist without totals. Retain its identity
             # only for private history and never use it to calculate byte deltas.
             missing[key] = (None, None, app, source, tool)
+            if closed is not None and mode.startswith("tcp") and fields[2] == "Closed":
+                closed.add(key)
             continue
         try:
             rx, tx = int(fields[0]), int(fields[1])
@@ -196,8 +200,11 @@ def parse(raw, births, *, reasons=None, unmeasured=None):
         rows[key] = (rx, tx, app, source, tool)
     if malformed:
         reject("invalid counters", len(malformed))
-    if missing:
-        reject("no counters", len(missing))
+    terminals = len(closed) if closed is not None else 0
+    # Closed rows are still omitted from byte comparisons and process hints.
+    omitted += terminals
+    if len(missing) > terminals:
+        reject("no counters", len(missing) - terminals)
     return rows, omitted
 
 
@@ -335,7 +342,11 @@ def _trim(db, now):
 def _stats(db):
     return dict(db.execute("""SELECT (SELECT COUNT(*) FROM events) AS count,
         (SELECT MIN(ts) FROM events) AS oldest,
-        (SELECT COUNT(*) FROM events WHERE kind='gap') AS gaps""").fetchone())
+        (SELECT COUNT(*) FROM events WHERE kind='gap') AS gaps,
+        (SELECT COUNT(*) FROM events WHERE kind='gap' AND
+            (reason GLOB 'Partial socket sample · *' OR reason GLOB '[0-9]* ambiguous or incomplete rows')) AS partials,
+        (SELECT COUNT(*) FROM events WHERE kind='gap' AND
+            reason IN ('Sampling interrupted','Source unavailable')) AS interruptions""").fetchone())
 
 
 def _clear_guard(db):
@@ -417,15 +428,15 @@ class ConnectionHistory:
 
     def observe(self, raw, births, ts, now, *, cursor=None, seed=None, links=None):
         try:
-            reasons, unmeasured = {}, {}
-            rows, omitted = parse(raw, births, reasons=reasons, unmeasured=unmeasured)
+            reasons, unmeasured, closed = {}, {}, set()
+            rows, omitted = parse(raw, births, reasons=reasons, unmeasured=unmeasured, closed=closed)
             prior = None
             if seed is not None and cursor:
                 buffered, _ = parse(seed[0], seed[1])
                 # parse() removes ambiguous tuples. Unrelated malformed rows
                 # must not invalidate a matched pair of unambiguous counters.
                 prior = (buffered, seed[2], seed[3])
-            self._put(("sample", ts, now, rows, omitted, cursor, prior, links, reasons, unmeasured))
+            self._put(("sample", ts, now, rows, omitted, cursor, prior, links, reasons, unmeasured, closed))
             return rows, omitted
         except (ValueError, TypeError, AttributeError, OverflowError):
             self._put(("gap", ts))
@@ -576,7 +587,7 @@ class ConnectionHistory:
                     changed = False
                     with db:
                         if op == "sample":
-                            _, ts, clock, rows, skipped, cursor, seed, links, reasons, unmeasured = task
+                            _, ts, clock, rows, skipped, cursor, seed, links, reasons, unmeasured, closed = task
                             if cursor:
                                 epoch, seq = cursor
                                 last = db.execute("SELECT epoch,seq FROM sample_cursor WHERE slot=1").fetchone()
@@ -603,17 +614,25 @@ class ConnectionHistory:
                                 db.execute(INSERT, event(ts, "gap", reason="Sampling interrupted"))
                             elif not previous and self.status["count"]:
                                 db.execute(INSERT, event(ts, "gap", reason="Collector resumed"))
-                            if skipped:
+                            coverage.update(measured=len(rows), closed=len(closed), issues=reasons,
+                                            recovering=bool(continuity and last_skipped and not skipped))
+                            if reasons:
                                 detail = ", ".join(f"{n} {k}" for k, n in sorted(reasons.items()))
                                 db.execute(INSERT, event(ts, "gap", reason="Partial socket sample · " + detail))
-                                for _, row in observations(ts, {}, unmeasured, 0):
-                                    row["reason"] = "Socket observed without byte counters"
-                                    db.execute(INSERT, row)
+                            for key, row in observations(ts, {}, unmeasured, 0):
+                                row["reason"] = ("TCP closed without byte counters" if key in closed else
+                                                 "Socket observed without byte counters")
+                                db.execute(INSERT, row)
+                            # Only proven link-local closures are outside the external
+                            # detector's scope. All other unknowns retain its safety reset.
+                            uncertain = skipped and (bool(reasons) or not closed or any(
+                                not (k[1] and k[1].isdecimal() and ipaddress.ip_address(k[4]).is_link_local)
+                                for k in closed))
                             # The detector reads only earlier rows. Never train on
                             # the observation currently being evaluated.
                             try:
-                                analysis = behavior.observe(db, ts, rows if not skipped else {},
-                                                            continuity and not skipped)
+                                analysis = behavior.observe(db, ts, {} if uncertain else rows,
+                                                            continuity and not uncertain)
                             except (OSError, ValueError, TypeError, KeyError, sqlite3.Error, ArithmeticError):
                                 behavior = Behavior(self.root)
                                 analysis = dict(state="unavailable", ts=ts, reviews=[])
