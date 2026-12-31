@@ -109,8 +109,12 @@ class ElectricalTests(unittest.TestCase):
     def test_raw_policy_unchanged(self):
         raw = dict(registry(), UpdateTime=100, CurrentCapacity=100, ExternalConnected=True)
         with patch.object(macos, "io", return_value=raw), patch.object(
-                macos.power_intelligence, "observe"), patch.object(macos.time, "time", return_value=105):
+                macos.power_intelligence, "observe"), patch.object(
+                macos.domains, "read", return_value={"state": "warming"}) as component, patch.object(
+                macos.time, "time", return_value=105):
             old = macos.power({})
             new = macos.power({}, monitor=True)
+        component.assert_called_once_with(enabled=True, changed_at=None)
+        self.assertEqual(new.pop("domains"), {"state": "warming"})
         self.assertEqual(new.pop("electrical")["stamp"], 100)
         self.assertEqual(old, new)

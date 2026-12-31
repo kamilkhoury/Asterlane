@@ -992,6 +992,7 @@ def run():
         s["processScanValid"] = bool(scan and any(r[1] == os.getpid() for r in scan[0]))
         if scan and not s["processScanValid"]:
             errors.append("Incomplete process scan")
+        s["processInterval148"] = dt if s["processScanValid"] and 0 < dt < 20 else None
         s["jobs"], last, meta = scan if s["processScanValid"] else ([], {}, {})
         from asterlane_core.vm_observation import observe
         s["vm121"] = fetch("VM observations", lambda: observe(s, meta, dt))

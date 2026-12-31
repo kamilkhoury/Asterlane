@@ -7,6 +7,7 @@ from contextlib import closing
 from pathlib import Path
 
 import downloads85
+from . import energy_history
 from .bands import encode, valid
 from .measurements import numeric, storage_pair
 from .update_window import merge_worker
@@ -209,12 +210,14 @@ def _thermal(sample):
     return data
 
 
-def _point(raw):
+def _point(raw, stamp=None):
     row = _decode(raw)
     if not isinstance(row, dict):
         return None
     point = {k: _value(k, v) for k, v in row.items() if k in MEASUREMENTS}
     point.update(_stored_memory(row))
+    if stamp is not None and energy_history.valid(row.get("energy148"), stamp):
+        point["energy148"] = row["energy148"]
     if thermal := _thermal(row.get("thermal142")):
         point["thermal142"] = thermal
     if valid(row.get("band")):
@@ -286,7 +289,7 @@ def _range(db, lower, upper):
           FROM sample WHERE t BETWEEN ? AND ?
         ORDER BY t,hot"""
     rows = {t: raw for t, raw, _ in db.execute(query, (lower, upper) * 2) if type(t) is int}
-    return [(ts, _point(rows[ts]) or {}) for ts in sorted(rows)]
+    return [(ts, _point(rows[ts], ts) or {}) for ts in sorted(rows)]
 
 
 def _bucket(rows):
@@ -326,13 +329,16 @@ def _bucket(rows):
             if before is not None and any(before < gap <= at for gap in cuts):
                 point.setdefault("cuts", []).append(key)
             before = at
-    return rows[0][0], rows[-1], len(rows), stats, sorted(points.items())
+    return rows[0][0], rows[-1], len(rows), stats, sorted(points.items()), energy_history.groups(rows)
 
 
 def _join(buckets, start, end):
     totals, points, data = {}, {}, []
     count = 0
-    for first, row, n, stats, extrema in buckets:
+    energy = energy_history.Totals(start, start)
+    for first, row, n, stats, extrema, groups in buckets:
+        for group in groups:
+            energy.merge(group)
         # Only boundary cut markers are mutable, never mutate a cached bucket.
         count += n
         data.append(list(row))
@@ -365,7 +371,8 @@ def _join(buckets, start, end):
         points[row[0]] = extrema
     for summary in totals.values():
         summary["mean"] = summary.pop("total") / summary["count"]
-    return data, dict(asOf=end, start=start, status="ready", count=count, metrics=totals, points=points)
+    return data, dict(asOf=end, start=start, status="ready", count=count, metrics=totals, points=points,
+                      energy=energy.summary(end))
 
 
 class Window:
@@ -440,6 +447,7 @@ class History:
             self.delayed = DelayedSamples(stop)
         self.db = db
         self.last = self.pruned = 0
+        self.energy_at = self.energy_row = 0
         self.span = ""
         self.data = []
         self.summary = {}
@@ -453,6 +461,10 @@ class History:
         t = s["ts"]
         prune = not self.pruned or t - self.pruned >= 300 or t < self.pruned
         point = aggregate(s)
+        interval = None if portable else energy_history.reading(s["power"], t)
+        # Repeated dashboard frames often carry the same controller update.
+        if interval and (interval[0] > self.energy_at or t <= self.energy_row):
+            point["energy148"] = interval
         delayed = self.delayed if not portable else None
         inserted = []
         with self.db as db:
@@ -471,6 +483,8 @@ class History:
                        (t, json.dumps(point, separators=(",", ":"), allow_nan=False)))
             if prune:
                 _compact(db, t)
+        if "energy148" in point:
+            self.energy_at, self.energy_row = point["energy148"][0], t
         if delayed:
             delayed.committed(t, point)
             if inserted:

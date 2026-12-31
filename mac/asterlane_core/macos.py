@@ -11,7 +11,7 @@ import time
 from xml.parsers.expat import ExpatError
 
 import intelligence
-from . import electrical, power_intelligence
+from . import domains, electrical, power_intelligence
 
 HOME = Path.home()
 L = C.CDLL(None, use_errno=True)
@@ -87,6 +87,12 @@ def power(condition, *, monitor=False):
         r["electrical"] = electrical.sample(r, b, int(time.time()))
     except (ArithmeticError, LookupError, TypeError, ValueError):
         r["electrical"] = {}
+    try:
+        r["domains"] = domains.read(
+            enabled=True, changed_at=(r.get("intelligence") or {}).get("sourceChangedAt")
+        )
+    except (ArithmeticError, LookupError, OSError, TypeError, ValueError, sp.SubprocessError, RuntimeError):
+        r["domains"] = {"state": "unavailable"}
     return r
 
 

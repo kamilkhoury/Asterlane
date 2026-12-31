@@ -1,4 +1,4 @@
-# Asterlane 1.0.0rc22 · build 147
+# Asterlane 1.0.0rc23 · build 148
 
 **Your Mac slowed down. What changed?** Asterlane puts CPU, GPU, memory, disk, battery and network activity on one timeline. Follow a busy process without switching between Activity Monitor, Terminal and menu bar widgets. Check whether a slow transfer is receiving data, writing files or verifying what arrived.
 
@@ -9,6 +9,8 @@
 *Build 134, shown with sample workloads and measurements to protect user privacy.*
 
 **Is traffic leaving this Mac?** Open Connection history to compare network interface changes with a 30-second inspection of traffic inside this Mac. Direct records cover supported clients, including paired devices. Brief connections from other apps can still escape sampling.
+
+**Why is the battery falling while plugged in?** Follow the [power path](../mac/README.md#build-148) from the selected port to system demand. Check recent switches, device estimates and the energy observed over time.
 
 **What is doing the work?** Open the [hardware map](../mac/README.md#build-147) and select a component. Follow a busy processor to its workloads or see which power source is carrying the load.
 
@@ -39,7 +41,7 @@ Keep an eye on memory pressure, GPU load, CPU and battery flow without covering 
 
 ## Get started
 
-This repository contains the source for **1.0.0rc22 · build 147**. The Mac desktop, Sensors helper, command-line tools and browser companion share this version. Mac installers are private.
+This repository contains the source for **1.0.0rc23 · build 148**. The Mac desktop, Sensors helper, command-line tools and browser companion share this version. Mac installers are private.
 
 | If you want to | Start here |
 | --- | --- |

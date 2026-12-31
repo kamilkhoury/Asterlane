@@ -42,6 +42,7 @@ final class Asterlane: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
   let prefs = UserDefaults.standard
   var launched = Date(), lastRecovery = Date.distantPast
   var routingBusy = false
+  var checkingPower = false
   var pending10: DispatchWorkItem?, rearranging10 = false, transition10 = false
   var bigFrame = NSRect.zero
   func loginTitle122() -> String {

@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc22 · build 147
+# Asterlane desktop guide · 1.0.0rc23 · build 148
 
 ## Before you start
 
@@ -15,6 +15,20 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 148
+
+Select the power strip in **Overview** or use **Hardware → Hardware map → Power → Power signals**. The compact Power view shows the selected port when confirmed. Use the full dashboard for diagnostics. The browser companion does not request administrator access.
+
+**Follow a source.** The selected port is the connection macOS chose. A wattage next to a port is an offered or selected rating. It is separate from measured input. A display can also offer power. The new watcher listens for local adapter notifications, briefly samples more often on changes and checks every eight seconds otherwise. Periodic mode is the fallback. Port selections expire after 12 seconds. The short timeline covers observed transitions in the last ten minutes of this session. A return measures time between observed elections. That includes negotiation and is not a cable outage duration. A profile index is not a physical port. Expand the counters for further evidence.
+
+**Check a dropout.** Distinguish a switch to a different input from a new rating on one input. Inspect the time and current draw. An increase in a port counter cannot identify a failed part. If drops recur, wait until work can be interrupted safely and isolate one variable per trial. Compare the power supply alone, a known-good cable and a separate compatible supply. Leave active data and display connections untouched. A missing, conflicting or expired observation cannot support a runtime forecast. Mixed intervals remain useful for whole-system history only.
+
+**Read energy.** History shows energy over the requested range, including observed and uncovered time. Totals begin with the first full interval recorded by this version. Battery gain and draw use the net change within each interval, so shorter changes can cancel out. Mixed intervals may span supplies. No synthetic data is backfilled. In Workload history choose **Session Wh** to rank processes by energy observed during continuous scans. Losing a measurement or the identity of a process starts a new total. Thread activity shows time, not a physical wattmeter.
+
+**Component estimates.** On Apple silicon a local, isolated reader checks the available operating system energy counters about every four seconds. These interfaces can change with macOS. The reader needs no administrator access. A stationary counter cannot establish zero use. Component, process and device estimates can overlap and cannot be added to derive host power. Do not compare these readings as calibrated electrical measurements across machines. Estimates are advisory and do not authorize or prevent work.
+
+**Optional Apple sample.** Choose **Check with Apple powermetrics**, confirm in the desktop app, then authenticate only in macOS if requested. Cancel to stay with the passive reader. This requests one two-second CPU, GPU and Neural Engine sample using Apple's tool. No caller-provided commands, persistent helper, process sampling or automatic retry. Only the parsed estimates and time are shown. A missing or rejected result leaves live monitoring available. An accepted sample remains separate from the live readings until another check or the end of the window session. Hardware support varies.
 
 ### Build 147
 

@@ -339,7 +339,7 @@ function hardware() {
     '</div><p>Allocation and use overlap. The capacity ratio is a raw estimate and may fluctuate. It is separate from the manufacturer’s battery health assessment. Sensor timestamps can differ.</p>'
 }
 function archive() {
-  $('archive').innerHTML =
+  $('archive').innerHTML = powerWork143.energyMarkup(s) +
     '<h2>Stored records · since tracking began</h2><div class="scroll"><table><tr><th>Metric</th><th>Samples</th><th>Low</th><th>Mean</th><th>High</th><th>High recorded</th></tr>' +
     Object.entries(s.diagnosis.records)
       .map(([k, [lo, lt, hi, ht, total, n]]) => {

@@ -63,6 +63,7 @@ const boardMap = (() => {
     const used = live ? s.continuity?.used : null
     const percent = (n,d) => finite(n) && finite(d) && d>0 && n>=0 && n<=d ? 100*n/d : null
     const speed = v => live && finite(v) && v>=0 ? rate(v) : 'Unknown'
+    const estimate = powerPaths.device('gpu')
     const gpuLabel = gpu?.coreConflict ? 'Core counts differ' : gpu ? count(gpu.cores,'GPU cores') : count(cards.length,'GPUs')
     const parts = {
       board:[title, [b.board,platform.target].filter(Boolean).join(' · ') || 'Model pending',
@@ -71,16 +72,16 @@ const boardMap = (() => {
       cpu:[live && finite(s.cpu) ? pc(s.cpu) : 'Unknown',count(platform.physicalCores || s.cores,'cores')+' · '+thermal('cpu'),
         'Runs application threads and coordinates work sent to other engines. Utilization is for the host. Temperatures are sensor group peaks.',
         [['Core classes',cores || 'Unreported'],['Logical CPUs',platform.logicalCores || s.cores],['Cache line',count(platform.cacheLine,'bytes')]],null,0,'cpu',live ? s.cpu : null],
-      gpu:[active && finite(s.gpu) ? pc(s.gpu) : 'Unknown',gpuLabel+' · '+thermal('gpu'),
+      gpu:[active && finite(s.gpu) ? pc(s.gpu) : 'Unknown',gpuLabel+' · '+thermal('gpu')+(estimate && apple && !gpuW && cards.length<=1 ? ' · '+estimate : ''),
         'Renders the display and runs supported parallel compute. Activity is aggregate. Open Graphics to inspect individual devices.',
-        [['Accelerator',gpu?.name || gpuLabel],['Device draw',gpuW ? w(gpu.power) : 'No device watts'],['Sensors',thermal('gpu')]],1,1,'gpu',active ? s.gpu : null],
+        [['Accelerator',gpu?.name || gpuLabel],['Device draw',gpuW ? w(gpu.power) : apple && cards.length<=1 && estimate ? estimate+' · estimated' : 'No device watts'],['Sensors',thermal('gpu')]],1,1,'gpu',active ? s.gpu : null],
       ram:[finite(used) ? gb(used) : 'Unknown',gb(s.ram)+(apple ? ' unified' : ' installed'),
         apple ? 'CPU and GPU share this physical pool. Graphics allocations are not extra RAM.' : 'Stores active code and data. Capacity and memory pressure are different signals.',
         [['In use',gb(used)],['Installed',gb(s.ram)],['OS pressure',live ? s.pressure : null]],3,5,'memory',percent(used,s.ram)],
       media:[media.length ? media.length+' drivers' : 'Unreported',dev.ane ? 'Neural Engine present' : 'Media services',
         'Engine drivers expose specialized work such as video codecs and inference. Registration does not establish utilization or current power.',
         [['Registered drivers',media.join(' · ') || 'Unreported'],['Camera driver',dev.camera ? 'Registered' : 'Unreported'],['Security processor',dev.secureEnclave ? 'Registered' : 'Unreported']]],
-      power:[ready ? supply.load : 'Unknown',ready ? 'Flow '+supply.signed : supply.age,
+      power:[ready ? supply.load : 'Unknown',ready ? [powerPaths.current()?.name,'Flow '+supply.signed].filter(Boolean).join(' · ') : supply.age,
         'Demand covers the whole computer. Input is measured at the host. Negative flow draws from the battery. Individual device watts require separate counters.',
         [['Adapter input',ready ? supply.input : null],['System demand',ready ? supply.load : null],['Battery flow',ready ? supply.signed : null]],null,3],
       cooling:[fans.length ? Math.max(...fans)+' rpm' : thermal('board'),fans.length ? 'Fastest reported fan' : 'Board peak',

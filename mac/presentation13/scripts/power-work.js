@@ -1,22 +1,69 @@
-// Keep only the leaders observed near each power sample. No process history leaves this page.
+// Keep process identities in this view only. Store energy totals only for surviving identities.
 const powerWork143 = (() => {
-  const history = [], labels = ['Estimated W', 'GPU ms/s', 'CPU %']
+  const history = [], labels = ['Estimated W', 'GPU ms/s', 'CPU %', 'Session Wh']
   let live, pinned, selected = 0, serial = 0, pending, expires
   const now = () => Date.now() / 1000
   const stamp = t => new Date(t * 1000).toLocaleTimeString()
   const valid = n => Number.isFinite(n) && n >= 0
-  const value = (v,i) => valid(v) ? v.toFixed(i ? 1 : 2) + [' W',' ms/s','%'][i] : 'N/A'
+  const value = (v,i) => !valid(v) ? 'N/A' : i === 3 ? energyText(v) :
+    v.toFixed(i ? 1 : 2) + [' W',' ms/s','%'][i]
+  function energyText(wh) {
+    if (!valid(wh)) return 'Unavailable'
+    if (wh > 0 && wh < .0001) return '<0.1 mWh'
+    return wh > 0 && wh < .1 ? (wh * 1000).toFixed(1)+' mWh' : wh.toFixed(2)+' Wh'
+  }
+  function elapsed(seconds) {
+    if (seconds < 60) return seconds.toFixed(1)+' s'
+    return seconds < 3600 ? (seconds/60).toFixed(1)+' min' : (seconds/3600).toFixed(2)+' h'
+  }
+  function energyMarkup(frame) {
+    if (!frame || frame.portable) return ''
+    const meta = frame.history130, e = meta?.energy
+    const span = {'1h':3600, '24h':86400, '7d':604800}[frame.range]
+    if (!span || meta?.status !== 'ready' || meta.asOf - meta.start !== span) return ''
+    const head = '<div class="energy148" role="group" aria-label="Host energy history"><h3>Energy · '+esc(frame.range)+'</h3>'
+    if (!e || !e.covered || !e.intervals || ![e.covered,e.missing,e.intervals,e.mixed,e.demandWh,e.inputWh,
+        e.drawWh,e.chargeWh,e.meanW].every(valid) || e.covered+e.missing !== span)
+      return head + '<small>No complete power intervals in this range. Earlier snapshots alone cannot establish energy.</small></div>'
+    const percent = 100*e.covered/span
+    const cells = [['System demand',energyText(e.demandWh)],['Adapter input',energyText(e.inputWh)],
+                   ['Battery supplied',energyText(e.drawWh)],['Battery gained',energyText(e.chargeWh)]]
+    return head + '<div class="energy148grid">'+cells.map(([name,text])=>
+      '<div><small>'+name+'</small><b>'+esc(text)+'</b></div>').join('')+'</div>'+
+      '<div aria-hidden="true" class="energy148bar"><i style="width:'+percent+'%"></i></div>'+
+      '<small><b>'+elapsed(e.covered)+' observed</b> · '+elapsed(e.missing)+' uncovered · '+
+      e.meanW.toFixed(1)+' W mean demand · Through '+esc(new Date(meta.asOf*1000).toLocaleString())+'</small>'+
+      '<small>Estimated from '+e.intervals+' complete intervals. Battery figures use the net flow in each interval. '+
+      (e.mixed ? e.mixed+' crossed a source change. ' : '')+'Missing time is excluded.</small></div>'
+  }
+  let costs = new Map()
   function collect(frame) {
-    const ranks = [[],[],[]]
+    const ranks = labels.map(()=>[])
+    const previous = costs, dt = frame.processInterval148
+    costs = new Map()
     if (frame.processScanValid !== true) return ranks
+    const integrate = valid(dt) && dt > 0 && dt < 20
     for (const r of frame.jobs || []) {
-      const pid = r[1], scores = [r[13], frame.gpuJobs?.scores?.[pid]?.[0], r[12]]
-      if (!Number.isSafeInteger(pid) || pid < 2) continue
+      const pid = r[1], birth = frame.control?.ids?.[pid]
+      if (!Number.isSafeInteger(pid) || pid < 2 || costs.has(pid)) continue
+      // Only count intervals actually received. A PID alone cannot establish continuity.
+      let cost
+      if (integrate && valid(r[13]) && r[13] <= 500 && typeof birth === 'string' &&
+          /^[1-9]\d*$/.test(birth) && costs.size < 4096) {
+        const old = previous.get(pid)
+        cost = {birth, seconds:dt, joules:r[13]*dt}
+        if (old?.birth === birth) {
+          cost.seconds += old.seconds
+          cost.joules += old.joules
+        }
+        costs.set(pid,cost)
+      }
+      const scores = [r[13], frame.gpuJobs?.scores?.[pid]?.[0], r[12], cost ? cost.joules/3600 : null]
       let row
-      for (let i=0; i<3; i++) {
+      for (let i=0; i<labels.length; i++) {
         const list = ranks[i], n = scores[i]
         if (!valid(n) || n === 0 || (list.length === 5 && n <= list[4].scores[i])) continue
-        row ??= {pid, name:r[10] || r[0], parent:r[2], birth:frame.control?.ids?.[pid],
+        row ??= {pid, name:r[10] || r[0], parent:r[2], birth, seconds:cost?.seconds,
           origin:originText112([r],frame), scores}
         const pos = list.findIndex(item => item.scores[i] < n)
         list.splice(pos < 0 ? list.length : pos,0,row)
@@ -51,11 +98,13 @@ const powerWork143 = (() => {
   function observe(frame) {
     if (frame?.portable) { history.length = 0; pinned = null }
     if (!frame || frame.portable || frame.frozen || !live13(frame.ts,now())) {
+      costs.clear()
       live = null
       updateTop()
       return
     }
     if (live?.ts !== frame.ts) {
+      if (live && live.ts > frame.ts) costs.clear()
       const b = frame.power || {}, at = b.stamp
       live = {ts:frame.ts, ranks:collect(frame)}
       if (valid(b.load) && valid(at) && Math.abs(frame.ts-at) <= 6 &&
@@ -77,7 +126,9 @@ const powerWork143 = (() => {
       <input type="range" min="0" id="pw143range" aria-label="Review recorded demand and workloads">
       <div id="pw143when"></div><div id="pw143rows"></div>
       <div id="pw143threads" role="status"></div>
-      <small>Session history · up to 30 min · click a demand sample or use the slider. Snapshots match nearby process intervals within 6 s. Rankings show positive measurements only. GPU time can overlap. CPU uses 100% per core. Process energy excludes some device costs.</small>`
+      <small>Session history · up to 30 min · select a demand sample or use the slider. Process samples are within 6 s. Rankings show positive measurements only. CPU uses 100% per core. GPU time can overlap.</small>
+      <small>Session Wh accumulates estimated energy for the same PID and start time across observed scan intervals. It resets on identity or measurement loss. Process estimates exclude some device costs and must not be added to system demand.</small>
+      <div id="pw143budget"></div>`
     $('pw143rank').onchange = e => { selected = Number(e.target.value); render(true) }
     $('pw143range').oninput = e => pin(history[Number(e.target.value)])
     $('pw143now').onclick = () => pin(null)
@@ -158,7 +209,9 @@ const powerWork143 = (() => {
       updateText(task.firstElementChild,row.name+' · '+row.pid)
       updateText(task.lastElementChild,[row.parent ? 'Parent '+row.parent : '',row.origin].filter(Boolean).join(' · '))
       updateText(metrics.firstElementChild,value(row.scores[selected],selected))
-      updateText(metrics.lastElementChild,labels.map((l,i)=>i===selected?'':l.split(' ')[0]+' '+value(row.scores[i],i)).filter(Boolean).join(' · '))
+      const other = labels.map((l,i)=>i===selected || i===3 ? '' : l.split(' ')[0]+' '+value(row.scores[i],i))
+      if (row.seconds) other.push((selected===3 ? '' : energyText(row.scores[3])+' · ')+elapsed(row.seconds).replace(' ','\u00a0')+' sampled')
+      updateText(metrics.lastElementChild,other.filter(Boolean).join(' · '))
       const canRead = !pinned && row.birth && /^\d+$/.test(row.birth) && window.webkit?.messageHandlers?.pulse
       if (canRead && action.tagName !== 'BUTTON') {
         const button = document.createElement('button')
@@ -186,6 +239,7 @@ const powerWork143 = (() => {
     if (box.hidden) return
     if (!$('pw143rank')) mount(box)
     plot()
+    updateLiveRegion($('pw143budget'), energyMarkup(s))
     const rows = $('pw143rows')
     // Only passive refreshes hold a target. Explicit history and ranking changes always win.
     if (!explicit && !pinned && (rows.matches(':active') || rows.contains(document.activeElement) ||
@@ -239,5 +293,5 @@ const powerWork143 = (() => {
     target.textContent = 'PID '+pid+' · '+stamp(now())+' · '+data.paired+' paired threads over '+data.ms+
       ' ms · CPU time only   /   '+rows.join('   /   ')
   }
-  return {observe,render,receive}
+  return {observe,render,receive,energyMarkup}
 })()

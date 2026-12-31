@@ -17,7 +17,7 @@ const power143 = (() => {
     const recent = (t,limit) => finite(t) && t > 0 && t <= now && now-t <= limit && live13(s.ts,now)
     const changed = t => finite(t) && t > 0 && t >= b.stamp && t <= now
     const switched = changed(info.sourceChangedAt) || rows(info.events).some(e =>
-      ['rating','attached','detached'].includes(e.kind) && changed(e.at))
+      ['rating','source','attached','detached'].includes(e.kind) && changed(e.at))
     const partial = !valid(b.input) || b.input > 500 || !valid(b.load) || b.load > 500 ||
       !finite(b.net) || Math.abs(b.net) > 500 || info.diagnosis?.includes?.('unknown')
     const codes = new Set(Array.isArray(info.diagnosis) ? info.diagnosis : [])
@@ -39,7 +39,7 @@ const power143 = (() => {
     const a = info.average
     const average = !status && !conflict && a && recent(a.at,90) && valid(a.input) && valid(a.load) && finite(a.net) &&
       Number.isInteger(a.count) && a.count > 0 && finite(a.seconds) && a.seconds > 0 ? a : null
-    const minutes = average && average.net < 0 && !status && !conflict && flow.out &&
+    const minutes = average && !average.mixed && average.net < 0 && !status && !conflict && flow.out &&
       valid(info.minutes) && b.level > 5 ? Math.floor(info.minutes) : null
     const reserve = minutes == null ? '' : (minutes < 1 ? '<1 min' :
       (minutes >= 60 ? Math.floor(minutes/60) + ' h ' : '') + (minutes%60) + ' min') + ' to 5%'
@@ -62,14 +62,14 @@ const power143 = (() => {
     const {b,status,age,average,reserve,direction,when} = r
     const {input,load,signed} = r.display
     const ac = !status && b.ac === true ? 'AC input' : 'Input'
-    const source = b.ac === false ? 'On battery' : valid(b.rated) && b.rated > 0 ? rated(b.rated) + ' rated' : 'From adapter'
+    const source = powerPaths.current()?.name || (b.ac === false ? 'On battery' : valid(b.rated) && b.rated > 0 ? rated(b.rated) + ' rated' : 'From adapter')
     const battery = {in:'Gaining charge',out:'Supplying Mac',balanced:'Balanced',unknown:'Unconfirmed'}[direction]
     const cell = (key,title,value,sub) => '<span class="pi143-node"><span>' + icon(key) + esc(title) +
       '</span><b>' + esc(value) + '</b><span>' + esc(sub) + '</span></span>'
     const arrow = dir => '<span aria-hidden="true" class="pi143-arrow" data-dir="' + dir + '"></span>'
     const alert = r.codes.has('reconnections') || r.codes.has('source_changes')
     const summary = status ? when || 'Awaiting sample' : alert ? 'Check connection' : reserve ? '≈ ' + reserve :
-      average ? 'Avg in ' + w(average.input) : r.label
+      average && !average.mixed ? 'Avg in ' + w(average.input) : r.label
     const note = status || age
     const label = [when || age,ac + ' ' + input, 'System demand ' + load,'Battery flow ' + signed,
       r.label, when ? '' : summary,'Inspect power sources and battery history'].filter(Boolean).join('. ')
@@ -137,8 +137,9 @@ const power143 = (() => {
 
   function events(info) {
     const list = rows(info.events).filter(e => finite(e.at) && e.at > 0 && e.at <= s.ts).slice(0,4).map(e => {
-      const label = e.kind === 'rating' ? rated(e.before) + ' → ' + rated(e.after) :
-        e.kind === 'reconnect' ? String(e.port || 'Port') + ' reconnected' +
+      const label = e.kind === 'source' ? 'Selected profile changed · ' + rated(e.after) :
+        e.kind === 'rating' ? rated(e.before) + ' → ' + rated(e.after) :
+        e.kind === 'reconnect' ? String(e.port || 'Port') + ' · reconnect count increased' +
           (Number.isInteger(e.count) && e.count > 1 ? ' ×' + e.count : '') :
         e.kind === 'attached' ? 'Power connected' : e.kind === 'detached' ? 'Power disconnected' : ''
       return label ? '<li><time>' + esc(stamp(e.at)) + '</time> ' + esc(label) + '</li>' : ''
@@ -155,12 +156,12 @@ const power143 = (() => {
       esc(r.age) + '</small></div><div class="pi143-comparison" role="table" aria-label="Snapshot and interval power in watts">' +
       amounts('Power', ['Input','Demand','Battery flow'],'columnheader') +
       amounts(r.when ? 'Last sample' : 'Snapshot', [r.display.input,r.display.load,r.display.signed]) +
-      (a ? amounts('Avg · ' + Math.round(a.seconds) + ' s',[w(a.input),w(a.load),(a.net > 0 ? '+' : '') + w(a.net)]) : '') +
-      '</div><small>' + (a ? esc(a.count + (a.count === 1 ? ' sample ending ' : ' samples ending ') + stamp(a.at)) + '. Average flow is input minus demand.' :
+      (a ? amounts((a.mixed ? 'Mixed · ' : 'Avg · ') + Math.round(a.seconds) + ' s',[w(a.input),w(a.load),(a.net > 0 ? '+' : '') + w(a.net)]) : '') +
+      '</div><small>' + (a ? esc((a.mixed ? 'Historical interval spanning a source change. ' : '') + a.count + (a.count === 1 ? ' sample ending ' : ' samples ending ') + stamp(a.at)) + '. Average flow is input minus demand.' :
         'Waiting for paired energy counters.') + ' Held means the source has not refreshed.</small>' +
       '<p>Input comes from the adapter. Demand is the whole Mac. Positive flow charges the battery. Negative flow powers the Mac.</p>' +
       '<p class="pi143-advice" data-state="' + r.direction + '">' + esc(diagnosis(r)) + '</p>' +
-      powerSignals(r) + connections(r) + events(r.info) + '</div>'
+      powerPaths.panel(r) + powerSignals(r) + '<details class="sourceRaw148"><summary>Port counters and adapter observations</summary>' + connections(r) + events(r.info) + '</details>' + '</div>'
   }
   return {read,overview,detail,diagnosis}
 })()

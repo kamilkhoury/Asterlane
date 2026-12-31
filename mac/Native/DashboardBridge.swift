@@ -343,6 +343,8 @@ extension Asterlane {
           name + " · Ask the owning app to continue. Confirm this was not deliberately paused.",
           "Resume")
       }
+    case "powerDiagnostic":
+      if v.isEmpty { inspectComponentPower() }
     case "batterySettings":
       if win.isVisible && !win.isMiniaturized,
         let url = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension")

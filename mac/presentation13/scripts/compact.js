@@ -351,7 +351,7 @@ function miniLead() {
     plot = graph84()
   } else {
     const {b,status,label,age,reserve,when} = power143.read()
-    const source = b.ac === true ? 'Plugged in' : b.ac === false ? 'On battery' : 'Source unknown'
+    const source = b.ac === true ? powerPaths.current()?.name || 'Plugged in' : b.ac === false ? 'On battery' : 'Source unknown'
     head = named84(status ? 'Battery' : pc(b.level) + ' · ' + source, label,
       status ? when || powerLast() : [age,reserve || b.condition].filter(Boolean).join(' · '))
     const signal = signal115('level', status ? null : b.level)
