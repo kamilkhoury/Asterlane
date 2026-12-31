@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc21 · build 146
+# Asterlane desktop guide · 1.0.0rc22 · build 147
 
 ## Before you start
 
@@ -15,6 +15,14 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 147
+
+Choose **Hardware** or **System map → Hardware map** to inspect this computer. Select a component to see its function and readings. With the keyboard, Tab to a component and press Return or Space. Select **Workload detail** to follow its activity to Overview. Select **Power signals** for adapter, battery and system measurements. Open Graphics or Network hardware for the corresponding device views.
+
+The center identifies the system model and platform target where reported. This is a functional map. A line does not establish PCIe wiring, data movement or a power rail. Use PCIe & slots for confirmed OS links. A driver confirms registration only. CPU groups and caches come from the host. Shared memory is counted once. A temperature is the peak of its reported group. Fan readings may lag activity. Storage and network rates cover the host. Whole-system demand is not distributed across components. Device power appears only when the GPU driver reports it.
+
+Board details refresh on the existing inventory cycle and expire after 135 seconds. Device activity and thermal reports have shorter validity windows. Missing readings remain unknown. This map is local to the desktop. The portable browser view retains aggregate metrics. No hardware identifier unique to the unit, new permission or background service is required by the map.
 
 ### Build 146
 

@@ -10,7 +10,7 @@ const viewSections = {
   downloads: ['ledger14:Records', 'mirror85:Models', 'bandwidth107:Bandwidth', 'watch86:Coverage', 'desk105:Decisions', 'receipt85:Manual checks', 'live131:Connections'],
   queue: ['queue84:Stages', 'policy:Pacing', 'queueBody:Work'],
   priorities: ['decision:Active policy', 'ranked:Candidates', 'changes:Changes'],
-  system: ['chip120:Compute', 'groups120:Inventory', 'machine80:Topology', 'equipment:Components', 'energy:Power'],
+  system: ['chip120:Compute', 'groups120:Inventory', 'machine80:Hardware map', 'equipment:Components', 'energy:Power'],
   storage: ['volumes:Capacity', 'storageSMB138:SMB', 'detail95:Selection', 'traffic:Activity', 'auditDisk:Space accounting'],
   network: ['grid90:Map', 'sourceCoverage111:Coverage', 'networkSMB138:SMB', 'trail92:Trends', 'service125:Services', 'links82:Ports', 'devices51:Inventory', 'netBody:Interfaces'],
   iot: ['fieldMap10:Controllers', 'discovery10:Discovery', 'room96:Channels', 'help96:Setup'],

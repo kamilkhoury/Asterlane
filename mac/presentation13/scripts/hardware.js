@@ -19,16 +19,16 @@ function draw80() {
   if (!panel || !s) return
   $('brief80').textContent = alerts.length
     ? alerts[0]
-    : cards.length +
+    : (cards.length || "Unknown") +
       ' GPU · ' +
-      pci.length +
+      (Array.isArray(b.pci) ? pci.length : "Unknown") +
       ' PCIe entries · ' +
       (p.ms ? num(p.ms, 3, ' ms reference task') : 'Calibration pending')
   $('brief80').style.color = alerts.length ? 'var(--amber)' : 'var(--green)'
   if (tab !== 'system' && (!panel.open || tab !== 'overview')) return
   const target = tab === 'system' ? $('machine80') : $('body80')
   const buttons = [
-    'Topology',
+    'Hardware map',
     'Graphics',
     'PCIe & slots',
     'Health',
@@ -46,57 +46,7 @@ function draw80() {
   const unit = (x, u) => (x == null ? '—' : x + ' ' + u),
     link = (x) => (x ? 'Gen ' + x[0] + ' ×' + x[1] : '—')
   const mode = (c) => (c.backend === 'Metal' ? 'Shared memory' : c.backend)
-  const info = (name, value, extra, index) =>
-    '<button class="chip80" onclick="choose80(' +
-    index +
-    ')"><small>' +
-    esc(name) +
-    '</small><b>' +
-    esc(value) +
-    '</b><small>' +
-    esc(extra) +
-    '</small></button>'
-  let out = ''
-  if (view80 === 0) {
-    out =
-      '<div class="hub80">' +
-      info(
-        'Board · ' + (b.os || 'Discovering'),
-        b.board || 'Not reported',
-        (b.sockets || '—') + ' · package / SoC',
-        2,
-      ) +
-      '<span>→</span>' +
-      info(
-        'Processor',
-        s.hw?.model || b.processor || 'Unknown',
-        unit(b.threads || s.cores, 'logical cores'),
-        4,
-      ) +
-      '</div><div class="nodes80">' +
-      info('Memory', gb(s.ram), s.pressure, 3) +
-      info('Accelerators', cards.length + ' detected', cards.map((c) => mode(c)).join(' · '), 1) +
-      info('PCI Express', pci.length + ' devices / bridges', slots.length + ' slot records', 2) +
-      info(
-        'Storage',
-        s.local ? gb(s.local[1]) + ' free' : 'Unknown',
-        (b.controllers || []).slice(0, 3).join(' · '),
-        3,
-      ) +
-      info('Network', status52().route, rate(s.physicalRx) + ' received', 4) +
-      info(
-        'Scheduler',
-        s.portable ? 'Observe' : ctr.enabled ? 'Adaptive' : 'Off',
-        (ctr.active || []).length + ' reduced',
-        5,
-      ) +
-      '</div>' +
-      note53(
-        'Logical inventory · use PCIe & slots for reported parent connections. Unknown wiring is left unmapped. Board sample ' +
-          (f.scan ? ago(f.scan) : 'pending') +
-          '.',
-      )
-  }
+  let out = view80 === 0 ? boardMap.render() : ''
   if (view80 === 1) {
     const matches = card80 == null ? cards.slice(0, 1) : cards.filter(c => gpuIdentity(c) === card80)
     const c = matches.length === 1 ? matches[0] : null
@@ -286,11 +236,9 @@ function draw80() {
   if (view80 === 7) out = network81()
   if (view80 === 5 && ctr.protected81?.length)
     out += table53(['Protected PID', 'Job', 'Reason'], ctr.protected81)
-  const old = target.querySelector('.scroll')?.scrollTop || 0
   if (!target.matches(':active')) {
-    target.innerHTML = '<div class="row">' + opts + '</div>' + out
-    const scroll = target.querySelector('.scroll')
-    if (scroll) scroll.scrollTop = old
+    const html = '<div class="row">' + opts + '</div>' + out
+    if (target.dataset.render !== html) updateLiveRegion(target, html)
   }
 }
 function loopView70() {

@@ -202,7 +202,7 @@ const thermal142 = (() => {
     refresh()
   }
   $('sensors142').onclick = open
-  return {refresh, summary, compactSummary, open, fresh,
+  return {refresh, current, summary, compactSummary, open, fresh,
     expired:() => {
       const changed = freshness && freshness !== timings()
       if (changed) freshness = timings()

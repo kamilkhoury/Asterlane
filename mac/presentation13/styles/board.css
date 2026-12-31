@@ -1,0 +1,63 @@
+.hm147 {container-type:inline-size;min-width:0;margin-top:14px;font-variant-numeric:tabular-nums}
+.hm147 .hm-caption {display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+.hm147 .hm-field {
+  position:relative;display:grid;grid-auto-rows:1fr;grid-template-columns:29% 28% 29%;justify-content:space-between;
+  grid-template-areas:"cpu board power" "gpu board cooling" "ram board disk" "media board network";
+  row-gap:10px;isolation:isolate;margin:12px 0 7px;padding:16px;
+  border:1px solid var(--edge);border-radius:14px;
+  background:radial-gradient(circle,var(--edge) .8px,transparent 1px) center/16px 16px var(--layer);
+}
+.hm147 .hm-traces {position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hm147 .hm-traces path {fill:none;stroke:var(--secondary);opacity:.44;stroke-width:1.25;vector-effect:non-scaling-stroke}
+.hm147 .hm-traces path[data-lit=true] {stroke:var(--action);opacity:1;stroke-width:2}
+.hm147 .hm-cpu {grid-area:cpu}
+.hm147 .hm-gpu {grid-area:gpu}
+.hm147 .hm-ram {grid-area:ram}
+.hm147 .hm-media {grid-area:media}
+.hm147 .hm-board {grid-area:board;align-self:center}
+.hm147 .hm-power {grid-area:power}
+.hm147 .hm-cooling {grid-area:cooling}
+.hm147 .hm-disk {grid-area:disk}
+.hm147 .hm-network {grid-area:network}
+html body .hm147 button.hm-node {
+  display:flex;flex-direction:column;justify-content:center;align-items:stretch;min-width:0;
+  gap:4px;min-height:98px;padding:12px 15px;border-radius:10px;border:1px solid var(--edge);
+  text-align:left;background:var(--panel,var(--layer));color:var(--text);
+  line-height:1.25;box-shadow:0 2px 4px #071f1810;overflow-wrap:anywhere;
+}
+html body .hm147 button.hm-node[aria-pressed=true] {border-color:var(--action);box-shadow:inset 0 0 0 1px var(--action)}
+html body .hm147 button.hm-node:hover {border-color:var(--action);background:color-mix(in srgb,var(--layer) 91%,var(--action))}
+html body .hm147 button.hm-node:focus-visible {outline:2px solid var(--action);outline-offset:3px}
+.hm-node>span {display:flex;align-items:center;gap:7px;color:var(--action);font:600 12px/1.3 -apple-system,sans-serif}
+.hm-node svg {width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.hm-node strong {letter-spacing:-.025em;font-size:clamp(17px,2.4cqw,25px);font-weight:640}
+.hm147 small {color:var(--secondary);line-height:1.45;font-size:12px}
+.hm-node .hm-meter {display:block;background:var(--edge);height:3px;border-radius:3px;overflow:hidden}
+.hm-meter i {height:100%;display:block}
+html body .hm147 button.hm-board {display:grid;text-align:center;justify-items:center;padding-block:22px;gap:8px}
+.hm-node .hm-die {
+  width:clamp(58px,10cqw,112px);aspect-ratio:1;display:grid;grid-template-columns:3fr 2fr;gap:4px;
+  padding:8px;border-radius:10px;outline:1px solid var(--action);outline-offset:3px;
+  background:var(--layer);border:1px solid var(--edge);margin:6px auto 12px
+}
+.hm-die i {height:100%;background:var(--action);border-radius:2px}
+.hm-die i:nth-child(2),.hm-die i:nth-child(3) {background:repeating-linear-gradient(90deg,var(--action) 0 3px,transparent 3px 5px)}
+.hm-die i:nth-child(4) {opacity:.52}
+.hm147 .hm-inspector {margin-top:14px;border-top:1px solid var(--edge);padding:15px 0 0;overflow-wrap:anywhere}
+.hm147 .hm-inspector>strong {font-size:18px}
+.hm147 .hm-inspector p {font-size:13px;line-height:1.5;margin:6px 0}
+.hm147 dl {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:12px 0;gap:12px}
+.hm147 dl div {padding-inline-start:10px;border-inline-start:2px solid var(--edge)}
+.hm147 dt,.hm147 li {font-size:12px;color:var(--secondary);line-height:1.55}
+.hm147 dd {font-size:14px;font-weight:620;margin:3px 0}
+@container (max-width:680px) {
+  .hm147 .hm-field {grid-auto-rows:auto;grid-template-columns:1fr 1fr;grid-template-areas:"board board" "cpu gpu" "ram media" "power cooling" "disk network";padding:10px;gap:8px}
+  .hm147 .hm-traces {display:none}
+  html body .hm147 button.hm-node {padding:9px}
+  html body .hm147 button.hm-board {grid-template-columns:76px 1fr;justify-items:start;justify-content:start;text-align:left;gap:4px 12px}
+  .hm-node .hm-die {grid-row:1/4;margin:6px}
+  .hm147 dl {grid-template-columns:1fr}
+}
+@container (max-width:365px) {
+  .hm147 .hm-field {grid-template-columns:1fr;grid-template-areas:"board" "cpu" "gpu" "ram" "media" "power" "cooling" "disk" "network"}
+}

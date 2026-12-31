@@ -86,12 +86,15 @@ def apple(nodes):
 
 
 def mac():
+    from asterlane_core.board import mac_platform
+
     raw = subprocess.check_output(
         ["/usr/sbin/ioreg", "-a", "-r", "-d", "1", "-c", "IOPCIDevice"], timeout=4
     )
     return dict(
         board=run(["/usr/sbin/sysctl", "-n", "hw.model"]).strip(),
         sockets="SoC",
+        platform=mac_platform(),
         pci=apple(plistlib.loads(raw)),
         slots=[],
         controllers=["Unified memory · CPU and GPU share RAM"],
