@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc26 · build 151
+# Asterlane desktop guide · 1.0.0rc27 · build 152
 
 ## Before you start
 
@@ -15,6 +15,14 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 152
+
+In Overview, move over the resource timeline to compare readings at the same time. Click to hold a reading while new samples arrive. With the chart focused, use the arrow keys to move between samples and Escape to return to live readings. Check the selected timestamp before comparing it with current workload or power information.
+
+Read incoming and outgoing traffic separately. A gap means the Mac has no usable reading for that interval. A measured zero means the source reported no activity. Neither a change in traffic nor a simultaneous CPU peak identifies which app caused it.
+
+For current power flow, follow input to the Mac and check whether the battery is charging or helping supply demand. Readings in watts describe power. The battery percentage shows how much charge remains.
 
 ### Build 151
 

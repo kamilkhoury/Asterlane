@@ -525,3 +525,39 @@ body.stale .alive111 i:after {
     transition:fill 160ms ease-out,transform 160ms ease-out;
   }
 }
+
+/* Time is synchronized across links. Direction is encoded by lane and line style. */
+html body #network .scope92, #review152 {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+}
+#review152 {margin-block:12px 6px;color:var(--text);font:550 13px/1.4 var(--mono)}
+#review152 button {font:600 13px/1.4 var(--sans,system-ui);padding:6px 12px}
+html body #network .routeTrends {container-type:inline-size}
+html body #network #trail92 {grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@container (max-width:710px) {
+  html body #network #trail92 {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width:292px) {
+  html body #network #trail92 {grid-template-columns:1fr}
+}
+html body #network #trail92 button {
+  padding:11px;min-height:0;display:flex;flex-direction:column;align-items:stretch;
+  gap:5px;background:var(--panel);color:var(--text);border:1px solid var(--edge);
+}
+html body #network #trail92 button:is(:hover,[aria-expanded="true"]) {
+  background:var(--layer);border-color:var(--action);
+}
+html body #network #trail92 button:focus-visible {outline:2px solid var(--action);outline-offset:2px}
+html body #network #trail92 b {font-size:14px;line-height:1.4;flex:1;display:flex;justify-content:space-between}
+html body #network #trail92 b::after {content:'+';color:var(--secondary)}
+html body #network #trail92 button[aria-expanded="true"] b::after {content:'−'}
+html body #network #trail92 small {color:var(--secondary);font-size:12px;line-height:1.4;text-align:start}
+html body #network #trail92 svg {margin:0;height:80px;cursor:crosshair;touch-action:pan-y}
+html body #network #trail92 span {font:550 13px/1.4 var(--mono);white-space:normal;overflow-wrap:anywhere}
+html body #network #trail92 .down91 {color:var(--info102)}
+html body #network #trail92 .up91 {color:var(--link102)}
+#guide152 {display:block;line-height:1.5;color:var(--secondary)}
+html body #network #expand92 {background:var(--layer);border-color:var(--edge);color:var(--text)}
+html body #pw143plot .probe152 {stroke:var(--text);stroke-width:4}
+#pw143plot path,#lensPlot .chart path {stroke-linecap:round}
+#powerProbe152 {font-variant-numeric:tabular-nums;color:var(--secondary);overflow-wrap:anywhere}

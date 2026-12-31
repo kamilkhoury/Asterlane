@@ -122,7 +122,7 @@ const powerWork143 = (() => {
     box.innerHTML = `<div class="pw143head"><h3>Workloads at a glance</h3>
       <select id="pw143rank" aria-label="Rank by resource">${labels.map((l,i)=>'<option value="'+i+'">'+l+'</option>').join('')}</select>
       <button id="pw143peak">Peak demand</button><button id="pw143now">Live</button></div>
-      <div id="pw143plot"></div>
+      <div id="pw143plot"></div><small id="powerProbe152"></small>
       <input type="range" min="0" id="pw143range" aria-label="Review recorded demand and workloads">
       <div id="pw143when"></div><div id="pw143rows"></div>
       <div id="pw143threads" role="status"></div>
@@ -133,12 +133,12 @@ const powerWork143 = (() => {
     $('pw143range').oninput = e => pin(history[Number(e.target.value)])
     $('pw143now').onclick = () => pin(null)
     $('pw143peak').onclick = () => pin(history.reduce((a,b)=>a && a.demand>b.demand ? a : b,null))
-    $('pw143plot').onclick = e => {
-      if (!history.length) return
-      const bounds = e.currentTarget.getBoundingClientRect()
-      const f = (e.clientX-bounds.left)/bounds.width
-      const target = history[0].at + f*(history.at(-1).at-history[0].at)
-      pin(history.reduce((a,b)=>Math.abs(b.at-target)<Math.abs(a.at-target)?b:a))
+    const graph = $('pw143plot')
+    graph.onpointermove = e => { if (e.pointerType !== 'touch') probe(e,false) }
+    graph.onpointerleave = graph.onpointercancel = clearProbe
+    graph.onclick = e => probe(e,true)
+    $('pw143range').onkeydown = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); pin(null) }
     }
     $('pw143rows').addEventListener('focusout', () => queueMicrotask(render))
     $('pw143rows').addEventListener('pointerout', e => {
@@ -148,6 +148,35 @@ const powerWork143 = (() => {
       const button = e.target.closest('button')
       if (button) inspect(Number(button.dataset.pid),button.dataset.birth)
     }
+  }
+  function clearProbe() {
+    $('powerProbe152').textContent = history.length ? 'Point to preview demand. Select a bar to hold its workloads.' : ''
+    $('pw143plot').querySelector('.probe152')?.classList.remove('probe152')
+  }
+  function probe(e,hold) {
+    const graph = $('pw143plot'), rect = graph.querySelector('svg')?.getBoundingClientRect()
+    if (!rect?.width || !history.length) return
+    const start = history[0].at, span = history.at(-1).at - start
+    const f = ((e.clientX-rect.left)*800/rect.width - 4)/792
+    const time = start + f*span
+    // Bars are discrete observations. Restrict hit testing to the visible bar
+    // and a small pointer tolerance. Empty space never picks a remote sample.
+    const radius = e.pointerType === 'touch' ? 8 : 3
+    const index = probeIndex152(history,time, (a,b) => b.at-a.at > 8,
+      radius*span*800/(792*rect.width), h => h.at)
+    const row = history[index]
+    clearProbe()
+    if (!row || Math.abs((span ? (row.at-start)/span : .5)-f)*rect.width*792/800 > radius) {
+      $('powerProbe152').textContent = 'No demand sample here'
+      return
+    }
+    if (hold) {
+      pin(row)
+      $('pw143range').focus({preventScroll:true})
+      return
+    }
+    graph.querySelector('svg').children[index].classList.add('probe152')
+    $('powerProbe152').textContent = 'Preview · '+stamp(row.at)+' · '+value(row.demand,0)
   }
   function pin(row) {
     pinned = row
@@ -166,13 +195,14 @@ const powerWork143 = (() => {
     slider.setAttribute('aria-valuetext',current ? stamp(current.at)+' · '+value(current.demand,0) : 'No samples')
     const graph = $('pw143plot')
     graph.hidden = !n
+    clearProbe()
     if (!n) return
     const ceiling = Math.max(1,...history.map(h=>h.demand)), start = history[0].at
     const width = Math.max(1,history[n-1].at-start)
     graph.innerHTML = '<svg viewBox="0 0 800 54" preserveAspectRatio="none" aria-hidden="true">' +
       history.map(h=>{
         const x = n===1 ? 400 : 4+792*(h.at-start)/width
-        return '<path class="'+(h===current?'point':'sample')+'" d="M'+x+' 52V'+(52-48*h.demand/ceiling)+'"><title>'+
+        return '<path class="'+(h===current?'point':'sample')+'" d="M'+x+' 52V'+(52-48*h.demand/ceiling)+'h.01'+'"><title>'+
           esc(stamp(h.at)+' · '+value(h.demand,0))+'</title></path>'
       }).join('')+'</svg>'
   }
@@ -255,7 +285,7 @@ const powerWork143 = (() => {
     const frame = pinned || (active ? live : null)
     const last = history.at(-1)
     $('pw143when').textContent = pinned ?
-      stamp(pinned.at)+' · Demand '+value(pinned.demand,0)+' · Input '+value(pinned.input,0)+
+      'Held · '+stamp(pinned.at)+' · Demand '+value(pinned.demand,0)+' · Input '+value(pinned.input,0)+
       ' · Battery '+(Number.isFinite(pinned.flow) ? pinned.flow.toFixed(1)+' W' : 'N/A')+
       ' · Processes '+stamp(pinned.ts) :
       (active ? 'Live processes · '+stamp(live.ts) : 'Live process sample unavailable') +

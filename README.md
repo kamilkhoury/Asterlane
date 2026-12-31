@@ -1,12 +1,14 @@
-# Asterlane 1.0.0rc26 · build 151
+# Asterlane 1.0.0rc27 · build 152
 
 **Your Mac slowed down. What changed?** Asterlane puts CPU, GPU, memory, disk, battery and network activity on one timeline. Follow a busy process without switching between Activity Monitor, Terminal and menu bar widgets. Check whether a slow transfer is receiving data, writing files or verifying what arrived.
 
 [First run](#first-run) · [Mac guide](mac/README.md) · [Clients and permissions](docs/delivery.md)
 
-[![Asterlane for Mac showing 15 minutes of CPU, GPU, memory, disk, battery and network activity beside four running jobs.](docs/images/desktop.png)](docs/images/desktop.png)
+[![Asterlane for Mac showing resource history, network activity and power flow for a sample workload.](docs/images/desktop.png)](docs/images/desktop.png)
 
-*Build 150 dashboard rendered in WebKit with sample workloads and measurements to protect user privacy.*
+*Build 152 desktop and compact views rendered in WebKit with sample workloads and measurements to protect user privacy.*
+
+**What happened at the peak?** [Inspect a point on the resource timeline](mac/README.md#build-152). Compare incoming and outgoing traffic at the selected time, then check the current power flow.
 
 **Why are some connections missing byte counts?** [Check socket coverage](mac/README.md#build-151). See when macOS reports a TCP closure without final totals or when a sample needs another reading.
 

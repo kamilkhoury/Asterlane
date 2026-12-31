@@ -89,3 +89,61 @@ function compactCoverage109(series) {
   return valid + ' of 64 intervals with readings · last 5 minutes'
 }
 
+
+// A peak belongs to an observed sample, independent of plot decimation and cursor position.
+const extremes152 = document.createElement('div')
+extremes152.id = 'extremes152'
+extremes152.setAttribute('role','group')
+extremes152.setAttribute('aria-label','Inspect extremes in this interval')
+$('sensors').append(extremes152)
+$('periodBar88').insertAdjacentHTML('beforeend',
+  '<button id="reveal152" aria-controls="extremes152" aria-expanded="false">Peaks</button>')
+$('reveal152').onclick = () => {
+  const show = extremes152.classList.toggle('expanded')
+  $('reveal152').setAttribute('aria-expanded', String(show))
+  if (show) extremes152.querySelector('button:enabled')?.focus()
+}
+const jumps152 = [0,1,6,2,3,4].map(slot => {
+  const el = document.createElement('button')
+  el.innerHTML = '<span><svg aria-hidden="true" viewBox="0 0 18 12" width="18" height="12">' +
+    '<path d="M1 10h3l4-8 4 8 2-4 3 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>' +
+    '<span></span></span><b></b><small></small>'
+  el.onclick = () => {
+    if (el.at == null) return
+    hold84(el.at)
+    if ($('reveal152').offsetWidth) {
+      $('reveal152').click()
+      $('hold84').focus()
+      $('bar83').scrollIntoView({block:'center'})
+    }
+  }
+  extremes152.append(el)
+  return {slot, el}
+})
+function syncExtremes152() {
+  const picks = Array(7).fill(null)
+  for (const pair of frames83) {
+    for (let k=0; k<7; k++) {
+      const n = pair[1][k]
+      if (!Number.isFinite(n) || n<0 || ((k<2 || k===3 || k===6) && n>100)) continue
+      if (!picks[k] || (k===3 ? n<=picks[k][1][k] : n>=picks[k][1][k])) picks[k] = pair
+    }
+  }
+  for (const {slot,el} of jumps152) {
+    const k = slot===4 && (picks[5]?.[1][5] ?? -1) > (picks[4]?.[1][4] ?? -1) ? 5 : slot
+    const pair = picks[k], t = pair?.[0] ?? null
+    const label = ['CPU peak','GPU peak','I/O peak','Battery low','Rx peak','Tx peak','RAM peak'][k]
+    const value = pair ? (k===6 ? num(pair[1][6],1,'%') : fmt83(pair[1][k], k===5 ? 4 : k)) : 'N/A'
+    const key = [k,t,value].join('/')
+    if (el.dataset.key===key) continue
+    el.dataset.key = key
+    el.at = t
+    el.disabled = !pair
+    el.firstChild.lastChild.textContent = label
+    el.children[1].textContent = value
+    el.lastChild.textContent = pair ? stamp(t) : 'No sample'
+    const hint = k===4 || k===5 ? 'Highest one-way rate · ' : ''
+    el.title = hint + label + ' · ' + value + (pair ? ' · ' + new Date(t*1000).toLocaleString() + ' · Pin this sample' : '')
+    el.setAttribute('aria-label',el.title)
+  }
+}

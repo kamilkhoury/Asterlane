@@ -1,5 +1,10 @@
 // Comparison stays read-only. A process identity is never inferred from a chart.
 let held84 = null
+// Announce deliberate selections, never each hover or sample refresh.
+$('at83').setAttribute('aria-live', 'off')
+$('at83').insertAdjacentHTML('afterend',
+  '<span id="sampleStatus152" role="status" aria-atomic="true" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></span>')
+$('at85').setAttribute('aria-hidden', 'true')
 $('rank83').insertAdjacentHTML(
   'afterend',
   '<aside id="compare84" hidden><div class="top83"><b>Change over time</b><button id="release84">Return live</button></div><div id="delta84"></div><small id="interval84"></small></aside>',
@@ -15,7 +20,10 @@ $('periodBar88').insertAdjacentHTML('beforeend',
 function step150(direction) {
   const t = held84 ?? cursor83 ?? edge88()
   const pair = direction < 0 ? frames83.findLast(([at])=>at<t) : frames83.find(([at])=>at>t)
-  if (pair) hold84(pair[0])
+  if (!pair) return
+  const focused = document.activeElement
+  hold84(pair[0])
+  if (focused?.disabled) $('hold84').focus({preventScroll:true})
 }
 $('prior150').onclick = () => step150(-1)
 $('next150').onclick = () => step150(1)
@@ -40,25 +48,28 @@ function hold84(t) {
   $('compare84').hidden = false
   $('rank83').hidden = true
   $('hold84').setAttribute('aria-pressed', 'true')
-  $('hold84').textContent = 'Held'
+  $('hold84').textContent = 'Unpin'
   $('sheet83').classList.add('held84')
   inspect83()
+  const focused = document.activeElement?.closest('.sensor')
+  $('sampleStatus152').textContent = focused?.children[0].title || $('at83').textContent
 }
 $('hold84').onclick = () => (held84 == null ? hold84(cursor83 ?? frames83.at(-1)?.[0]) : end84())
 $('release84').onclick = () => {
-  end84()
+  page88(0)
   $('hold84').focus({ preventScroll: true })
 }
 $('sensors').addEventListener(
   'click',
   (e) => {
-    if (!e.detail || !e.target.closest('.sensor')) return
-    const r = $('sensors').querySelector('.wave83').getBoundingClientRect()
-    if (!r.width || e.clientX < r.left || e.clientX > r.right) return
+    const sensor = e.target.closest('.sensor')
+    if (!e.detail || !sensor) return
+    const t = sampleTime152(sensor, e.clientX)
+    if (t == null) return
     e.stopPropagation()
     e.preventDefault()
-    e.target.closest('.sensor').focus({preventScroll:true})
-    hold84(edge88() - (span83 * 60 * (r.right - e.clientX)) / r.width)
+    sensor.focus({preventScroll:true})
+    hold84(t)
   },
   true,
 )
@@ -93,35 +104,29 @@ document.addEventListener(
 function compare84(pair) {
   const start = nearest84(frames83, pair[0] - 60)
   const valid = start && !inGap83(pair[0] - 60) && Math.abs(start[0] + 60 - pair[0]) <= 5
-  const v = pair[1]
-  $('delta84').innerHTML = labels83
-    .map((label, slot) => {
-      const i = seriesIndex115(slot)
-      const a = valid ? start[1][i] : null,
-        z = v[i],
-        ok = Number.isFinite(a) && Number.isFinite(z),
-        diff = ok ? z - a : 0
-      const text = ok
-        ? diff === 0
-          ? 'Unchanged'
-          : (diff < 0 ? '−' : '+') +
-            ([2, 4].includes(i) ? rate52(Math.abs(diff)) : Math.abs(diff).toFixed(1) + ' pp')
-        : 'No comparison'
-      const arr = frames83.filter((r) => r[0] >= pair[0] - 60 && r[0] <= pair[0] && Number.isFinite(r[1][i]))
-      const top = arr.reduce((m, x) => (m == null || x[1][i] > m[1][i] ? x : m), null)
-      const peak = top ? 'Peak ' + fmt83(top[1][i], i) + ' at ' + stamp(top[0]) : 'No samples'
-      return (
-        '<div class="change84"><div><b>' +
-        esc(i === 4 ? 'Download' : label) +
-        '</b><strong>' +
-        esc(text) +
-        '</strong></div><small>' +
-        esc(peak) +
-        '</small></div>'
-      )
-    })
-    .join('')
-  $('interval84').textContent = valid
-    ? stamp(start[0]) + ' → ' + stamp(pair[0]) + ' · pp = percentage points'
-    : 'Insufficient earlier readings'
+  const from = valid ? start[0] : pair[0] - 60
+  const windowRows = frames83.filter(([t]) => t >= from && t <= pair[0])
+  const interrupted = gaps83.some(([a,b]) => a < pair[0] && b > from)
+  const labels = ['CPU', 'GPU', 'Disk I/O', 'Battery', 'Received', 'Sent', 'Memory']
+  const html = [0,1,6,2,3,4,5].map(i => {
+    const samples = windowRows.filter(row => Number.isFinite(row[1][i]))
+    const complete = valid && !interrupted && samples.length === windowRows.length
+    const diff = complete ? pair[1][i] - start[1][i] : null
+    const isRate = [2,4,5].includes(i)
+    const magnitude = Math.abs(diff)
+    const text = !complete ? 'No comparison' : diff === 0 ? 'Unchanged' :
+      (diff < 0 ? '−' : '+') + (isRate ? rate52(magnitude) :
+        (magnitude < .05 ? '<0.1' : magnitude.toFixed(1)) + ' pp')
+    const top = samples.reduce((m, x) => (!m || x[1][i] > m[1][i] ? x : m), null)
+    const peak = top ? 'Peak ' + fmt83(top[1][i], i === 5 ? 4 : i) + ' at ' + stamp(top[0]) +
+      (complete ? '' : ' · partial') : 'No samples'
+    return '<div class="change84"><div><b>' + labels[i] + '</b><strong>' +
+      esc(text) + '</strong></div><small>' + esc(peak) + '</small></div>'
+  }).join('')
+  if ($('delta84')._html !== html) {
+    $('delta84').innerHTML = html
+    $('delta84')._html = html
+  }
+  $('interval84').textContent = !valid ? 'Insufficient earlier readings' : interrupted ? 'Sampling gap in this minute' :
+    stamp(start[0]) + ' → ' + stamp(pair[0]) + ' · pp = percentage points'
 }

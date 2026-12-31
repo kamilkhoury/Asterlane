@@ -29,7 +29,9 @@ function meter111(el, i, v, up, pair) {
     notes.push(name + (known ? i === 5 ? num(x,1,'%') : fmt83(x,i) : 'No sample') + detail + ' · ' + signal.label +
       (inspecting && !j ? recordedNote116(key,x,at) : ''))
     bar.style.setProperty('--p',pct + '%')
-    bar.style.setProperty('--c',signal.tone)
+    const tone = j && signal.state === 'activity' ? sendInk152 : signal.tone
+    if (j) el.style.setProperty('--sendTone152', tone)
+    bar.style.setProperty('--c',tone)
     bar.dataset.band = signal.state
     if (!j) {
       el.dataset.band = signal.state
@@ -37,9 +39,13 @@ function meter111(el, i, v, up, pair) {
       el.style.setProperty('--selected115',signal.tone)
     }
   }
-  const msg = labels83[i] + ' · ' + notes.join(' · ') + ' · ' + $('at83').textContent
-  el.setAttribute('aria-label', msg + ' · Enter for details, arrow keys to pin and step, Escape to release')
-  el.children[0].title = msg
+  const directions = i === 4 ? ' · Receive above, send below, including LAN' : ''
+  const msg = labels83[i] + ' · ' + notes.join(' · ') + ' · ' + $('at83').textContent +
+    directions + ' · Plot scale ' + fmt83(scale,i)
+  if (el.children[0].title !== msg) {
+    el.setAttribute('aria-label', msg + ' · Enter for details, arrow keys to pin and step, Escape to release')
+    el.children[0].title = msg
+  }
 }
 
 // Track actual samples at ingestion even when another view is open.

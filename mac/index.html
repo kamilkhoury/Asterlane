@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="sage"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"><title>Asterlane 1.0.0rc26</title>
+<!doctype html><html lang="en" class="sage"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"><title>Asterlane 1.0.0rc27</title>
 <style>
 :root {
   color-scheme: dark;
@@ -1032,7 +1032,7 @@ tbody tr.chosen {
   border-right: 1px solid var(--line);
   color: var(--mut);
 }
-.sensor:last-child {
+.sensor:last-of-type {
   border: 0;
 }
 .sensor span {
@@ -2235,7 +2235,7 @@ button[aria-pressed='true']:not(.sensor) {
   #sensors {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  #sensors .sensor:last-child {
+  #sensors .sensor:last-of-type {
     grid-column: span 2;
   }
   #transports52 {
@@ -2929,7 +2929,7 @@ body:not(.mini) tbody tr:hover {
   #overview #sensors {
     grid-template-columns: 1fr 1fr;
   }
-  #sensors .sensor:last-child {
+  #sensors .sensor:last-of-type {
     grid-column: 1/-1;
   }
   .route82 {
@@ -3172,7 +3172,7 @@ body:not(.mini) td {
   line-height: 1.1;
 }
 #sheet83 #sensors .sensor:nth-child(3) strong,
-#sheet83 #sensors .sensor:last-child strong {
+#sheet83 #sensors .sensor:last-of-type strong {
   font-size: clamp(17px, 1.86cqw, 26px);
 }
 #sheet83 #sensors .sensor small {
@@ -3343,7 +3343,7 @@ body:not(.mini) td {
     transition: background 0.14s;
   }
 }
-#sheet83 #sensors .sensor:last-child small {
+#sheet83 #sensors .sensor:last-of-type small {
   display: block;
   grid-area: 3/1;
   line-height: 13px;
@@ -3351,13 +3351,13 @@ body:not(.mini) td {
   color: #994323;
   font: 11px var(--mono);
 }
-#sheet83 #sensors .sensor:last-child {
+#sheet83 #sensors .sensor:last-of-type {
   grid-template-rows: 16px 24px 14px;
 }
-#sheet83 #sensors .sensor:last-child .wave83 {
+#sheet83 #sensors .sensor:last-of-type .wave83 {
   grid-row: 1/4;
 }
-#sheet83 #sensors .sensor:last-child strong {
+#sheet83 #sensors .sensor:last-of-type strong {
   color: #165580;
 }
 #jobs83 .job83 strong {
@@ -3380,7 +3380,7 @@ body:not(.mini) td {
   background: var(--tint101, #363c3d);
 }
 @media (max-width: 680px) {
-  #sheet83 #sensors .sensor:last-child strong {
+  #sheet83 #sensors .sensor:last-of-type strong {
     font-size: 15px;
   }
 }
@@ -8815,13 +8815,13 @@ html body article.volume95 .base97 {padding-top:11px;margin-top:11px;border-top:
 </style>
 
 <button id="skipContent105" onclick="focusView()">Skip to active view</button>
-<div id="head"><header><button id="changeBrand111" class="brand" aria-haspopup="dialog" aria-label="What changed in Asterlane 1.0.0rc26 build 151" title="What changed in Asterlane 1.0.0rc26 · Build 151"><svg class="sig84" viewBox="0 0 64 64" color="#79dfc6" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M4.2 43.7 21.7 11A11.65 11.65 0 0 1 42.3 11L54 32.9Q48 30 41.1 31.4L33.6 16.6Q32 13.8 30.4 16.6L13.5 47.6Q12.9 49.1 14.8 48.7L41.3 40.4Q53.8 36.5 59 48.2L63 57.5H51.6L49.4 52.4Q48.1 49.4 44.4 50.5L18.1 58.5Q8.7 61.2 4.5 54.2Q1.3 49.5 4.2 43.7Z"/><circle class="seed" fill="#96c9ff" cx="32" cy="31.5" r="5.9"/><path class="absent84" d="M26 31.5H38" stroke="#ffc277" stroke-width="5" stroke-linecap="round"/></svg><span><svg xmlns="http://www.w3.org/2000/svg" class="letter84" viewBox="-1 -1 185 38" fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 31 13 6Q15 2 17 6L27 31 M8 21H22 M45 14C40 10 31 12 31 17S45 20 45 26S35 33 30 29 M54 6V25Q54 32 62 31 M50 13H62 M68 21H85C85 8 67 9 67 22Q68 36 84 29 M92 31V13 M92 21Q94 12 102 12 M109 4V31 M132 13V31 M132 22C132 8 115 10 115 22S132 35 132 22 M140 31V13 M140 20Q141 12 148 12Q156 12 156 20V31 M163 21H180C180 8 162 9 162 22Q163 36 179 29"/></svg></span><em>1.0.0rc26<br>151</em></button>
+<div id="head"><header><button id="changeBrand111" class="brand" aria-haspopup="dialog" aria-label="What changed in Asterlane 1.0.0rc27 build 152" title="What changed in Asterlane 1.0.0rc27 · Build 152"><svg class="sig84" viewBox="0 0 64 64" color="#79dfc6" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M4.2 43.7 21.7 11A11.65 11.65 0 0 1 42.3 11L54 32.9Q48 30 41.1 31.4L33.6 16.6Q32 13.8 30.4 16.6L13.5 47.6Q12.9 49.1 14.8 48.7L41.3 40.4Q53.8 36.5 59 48.2L63 57.5H51.6L49.4 52.4Q48.1 49.4 44.4 50.5L18.1 58.5Q8.7 61.2 4.5 54.2Q1.3 49.5 4.2 43.7Z"/><circle class="seed" fill="#96c9ff" cx="32" cy="31.5" r="5.9"/><path class="absent84" d="M26 31.5H38" stroke="#ffc277" stroke-width="5" stroke-linecap="round"/></svg><span><svg xmlns="http://www.w3.org/2000/svg" class="letter84" viewBox="-1 -1 185 38" fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 31 13 6Q15 2 17 6L27 31 M8 21H22 M45 14C40 10 31 12 31 17S45 20 45 26S35 33 30 29 M54 6V25Q54 32 62 31 M50 13H62 M68 21H85C85 8 67 9 67 22Q68 36 84 29 M92 31V13 M92 21Q94 12 102 12 M109 4V31 M132 13V31 M132 22C132 8 115 10 115 22S132 35 132 22 M140 31V13 M140 20Q141 12 148 12Q156 12 156 20V31 M163 21H180C180 8 162 9 162 22Q163 36 179 29"/></svg></span><em>1.0.0rc27<br>152</em></button>
 <button id="clock" aria-haspopup="dialog" title="Inspect this sample, workload evidence and collector costs"><span id="live">LIVE</span> <small id="stamp"></small></button><div class="row"><select id="jump86" hidden aria-label="Jump to section"></select><button hidden id="outboundList" aria-haspopup="dialog" aria-label="LuLu outbound rules" title="Review LuLu rules for new outbound connections across all apps and ports"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2 17 5v5q0 4-7 8-7-4-7-8V5Z"/><path d="M7 12l6-5m-4 0h4v4"/></svg>LuLu</button><button id="appearance101" onclick="theme101(!document.documentElement.classList.contains('sage'),true)"></button><button id="pin" title="Keep on top on this display. Unpin before moving to another display." onclick="send('pinWindow')">Pin</button><button id="compact" onclick="send('toggle')">Compact</button><button id="export" onclick="send('export')">Export</button><button id="exit" onclick="send('quit')">Quit</button></div></header>
 <div id="rail46"><button id="watts46" onclick="energy46()"></button><button id="manage46" onclick="panel46()">Processes</button></div>
 <div id="notice"></div><nav id="nav" aria-label="Views"></nav></div><div id="mini"><div id="miniTabs" role="group" aria-label="Compact views"><button onclick="miniPage=0;paint()">Overview</button><button onclick="miniPage=1;paint()">Work</button><button onclick="miniPage=2;paint()">Traffic</button><button onclick="miniPage=3;paint()">Power</button></div><button id="miniNote" onclick="go('signals')"></button><div id="miniBody"></div><button id="mJump" onclick="go('overview')">Full dashboard ↗</button></div>
 <dialog id="whatChanged111" aria-labelledby="changeTitle111">
   <div class="spread">
-    <div><small>Asterlane 1.0.0rc26 · Build 151</small><h2 id="changeTitle111">What changed</h2></div>
+    <div><small>Asterlane 1.0.0rc27 · Build 152</small><h2 id="changeTitle111">What changed</h2></div>
     <button id="closeChanges111">Close</button>
   </div>
   <div class="releaseSwitch" role="group" aria-label="Change source">
@@ -8831,6 +8831,8 @@ html body article.volume95 .base97 {padding-top:11px;margin-top:11px;border-top:
   <button id="openSample130" aria-haspopup="dialog">Inspect measurements</button>
   <div id="releasePanel111">
     <div id="buildNotes111">
+      <h3>Build 151 → 152</h3>
+      <p>Inspect a point on the resource timeline by clicking or using the arrow keys. Check the time, compare incoming and outgoing traffic and spot gaps in the readings. The power view shows how the Mac draws power and whether the battery is charging.</p>
       <h3>Build 150 → 151</h3>
       <p>Network and Downloads distinguish a TCP closure without totals from a missing reading. Check Connection history for partial samples and interruptions.</p>
       <h3>Build 149 → 150</h3>
@@ -9947,6 +9949,42 @@ body.stale .alive111 i:after {
     transition:fill 160ms ease-out,transform 160ms ease-out;
   }
 }
+
+/* Time is synchronized across links. Direction is encoded by lane and line style. */
+html body #network .scope92, #review152 {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+}
+#review152 {margin-block:12px 6px;color:var(--text);font:550 13px/1.4 var(--mono)}
+#review152 button {font:600 13px/1.4 var(--sans,system-ui);padding:6px 12px}
+html body #network .routeTrends {container-type:inline-size}
+html body #network #trail92 {grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@container (max-width:710px) {
+  html body #network #trail92 {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (max-width:292px) {
+  html body #network #trail92 {grid-template-columns:1fr}
+}
+html body #network #trail92 button {
+  padding:11px;min-height:0;display:flex;flex-direction:column;align-items:stretch;
+  gap:5px;background:var(--panel);color:var(--text);border:1px solid var(--edge);
+}
+html body #network #trail92 button:is(:hover,[aria-expanded="true"]) {
+  background:var(--layer);border-color:var(--action);
+}
+html body #network #trail92 button:focus-visible {outline:2px solid var(--action);outline-offset:2px}
+html body #network #trail92 b {font-size:14px;line-height:1.4;flex:1;display:flex;justify-content:space-between}
+html body #network #trail92 b::after {content:'+';color:var(--secondary)}
+html body #network #trail92 button[aria-expanded="true"] b::after {content:'−'}
+html body #network #trail92 small {color:var(--secondary);font-size:12px;line-height:1.4;text-align:start}
+html body #network #trail92 svg {margin:0;height:80px;cursor:crosshair;touch-action:pan-y}
+html body #network #trail92 span {font:550 13px/1.4 var(--mono);white-space:normal;overflow-wrap:anywhere}
+html body #network #trail92 .down91 {color:var(--info102)}
+html body #network #trail92 .up91 {color:var(--link102)}
+#guide152 {display:block;line-height:1.5;color:var(--secondary)}
+html body #network #expand92 {background:var(--layer);border-color:var(--edge);color:var(--text)}
+html body #pw143plot .probe152 {stroke:var(--text);stroke-width:4}
+#pw143plot path,#lensPlot .chart path {stroke-linecap:round}
+#powerProbe152 {font-variant-numeric:tabular-nums;color:var(--secondary);overflow-wrap:anywhere}
 </style>
 <script>
 // Pure view model. The snapshot clock can lead the display by up to ten seconds.
@@ -10441,7 +10479,9 @@ function meter111(el, i, v, up, pair) {
     notes.push(name + (known ? i === 5 ? num(x,1,'%') : fmt83(x,i) : 'No sample') + detail + ' · ' + signal.label +
       (inspecting && !j ? recordedNote116(key,x,at) : ''))
     bar.style.setProperty('--p',pct + '%')
-    bar.style.setProperty('--c',signal.tone)
+    const tone = j && signal.state === 'activity' ? sendInk152 : signal.tone
+    if (j) el.style.setProperty('--sendTone152', tone)
+    bar.style.setProperty('--c',tone)
     bar.dataset.band = signal.state
     if (!j) {
       el.dataset.band = signal.state
@@ -10449,9 +10489,13 @@ function meter111(el, i, v, up, pair) {
       el.style.setProperty('--selected115',signal.tone)
     }
   }
-  const msg = labels83[i] + ' · ' + notes.join(' · ') + ' · ' + $('at83').textContent
-  el.setAttribute('aria-label', msg + ' · Enter for details, arrow keys to pin and step, Escape to release')
-  el.children[0].title = msg
+  const directions = i === 4 ? ' · Receive above, send below, including LAN' : ''
+  const msg = labels83[i] + ' · ' + notes.join(' · ') + ' · ' + $('at83').textContent +
+    directions + ' · Plot scale ' + fmt83(scale,i)
+  if (el.children[0].title !== msg) {
+    el.setAttribute('aria-label', msg + ' · Enter for details, arrow keys to pin and step, Escape to release')
+    el.children[0].title = msg
+  }
 }
 
 // Track actual samples at ingestion even when another view is open.
@@ -11145,7 +11189,7 @@ function fresh(ingesting = false) {
   const expired = previousInference &&
     (previousInference.rate !== output.rate || previousInference.status !== output.status)
   previousInference = output
-  $('changeBrand111').title = 'What changed in Asterlane 1.0.0rc26 · Build 151 · ' +
+  $('changeBrand111').title = 'What changed in Asterlane 1.0.0rc27 · Build 152 · ' +
     (stale ? 'Readings stale' : 'Receiving readings')
   $('live').textContent = stale ? 'STALE' : 'LIVE'
   // Ingestion already schedules one paint, including the board, downloads and header.
@@ -17532,6 +17576,7 @@ function open61(i, query = '') {
   panel.scrollIntoView({ block: 'start' })
 }
 function activity61(i) {
+  const combined = (a,b) => Number.isFinite(a) && Number.isFinite(b) && a>=0 && b>=0 ? a+b : null
   const o = s.origin || {},
     u = o.system || {},
     flows = u.flows?.rows || {},
@@ -17561,7 +17606,7 @@ function activity61(i) {
       text = num(v, 3, ' W estimated')
     }
     if (i === 2) {
-      v = (r[7] || 0) + (r[8] || 0)
+      v = combined(r[7], r[8])
       text = 'R ' + rate(r[7]) + ' · W ' + rate(r[8])
     }
     if (i === 5) {
@@ -17581,7 +17626,7 @@ function activity61(i) {
           : '')
     }
     if (i === 4 && f) {
-      v = f[0] + f[1]
+      v = combined(f[0], f[1])
       text = '↓ ' + rate(f[0]) + ' × ' + f[2] + ' · ↑ ' + rate(f[1]) + ' × ' + f[3]
     }
     if (!(v > 0)) continue
@@ -18669,6 +18714,32 @@ function chips(list) {
 function watchRow() {
   $('watch').innerHTML = chips(pinned)
 }
+// Binary lookup over the points that were actually plotted. Only the painted
+// endpoint itself is selectable across a break, within one screen pixel.
+function probeIndex152(rows, time, broken, pixel, at = row => row[0]) {
+  if (!rows.length || !Number.isFinite(time) || !Number.isFinite(pixel)) return -1
+  let low = 0, high = rows.length
+  while (low < high) {
+    const mid = (low + high) >> 1
+    if (at(rows[mid]) < time) low = mid + 1
+    else high = mid
+  }
+  const i = low && (low === rows.length || time-at(rows[low-1]) < at(rows[low])-time) ? low-1 : low
+  const delta = Math.abs(time-at(rows[i]))
+  if (!delta) return i
+  if (!low || low === rows.length) return delta <= pixel ? i : -1
+  const left = rows[low-1], right = rows[low]
+  if (broken(left,right,low) && delta > Math.min(pixel,(at(right)-at(left))/4)) return -1
+  return i
+}
+function detailValue152(key,v) {
+  if (!Number.isFinite(v)) return 'unavailable'
+  const format = metrics[key][1]
+  if (format === pc) return num(v,1,'%')
+  if (format === gb) return num(v / 1073741824,3,' GiB')
+  return format(v,true)
+}
+const lensBreak152 = (a,b) => b[2] !== a[2]+1 || traceGap85(a[0],b[0])
 function lens(k) {
   watchKey = k
   basePoint = null
@@ -18694,10 +18765,10 @@ function lens(k) {
         a
           .map(
             ([t, x], i) =>
-              (!i || a[i][2] !== a[i - 1][2] + 1 || traceGap85(a[i - 1][0], t) ? 'M' : 'L') +
+              (!i || lensBreak152(a[i-1],a[i]) ? 'M' : 'L') +
               position(t) +
               ' ' +
-              (hi === lo ? 65 : 120 - (110 * (x - lo)) / (hi - lo)),
+              (hi === lo ? 65 : 120 - (110 * (x - lo)) / (hi - lo)) + 'h.01',
           )
           .join('') +
         '" fill="none" style="stroke:' + ink.stroke + '" stroke-width="1.5" vector-effect="non-scaling-stroke"/>' +
@@ -18721,7 +18792,7 @@ function lens(k) {
 function position42() {
   const a = inspectData,
     i = +$('metricSeek').value,
-    f = metrics[watchKey][1]
+    f = v => detailValue152(watchKey,v)
   const p = a[i]
   $('lensBase').textContent = basePoint ? 'Clear baseline' : 'Set baseline'
   $('lensPoint').textContent = p
@@ -18731,22 +18802,36 @@ function position42() {
       ' · ' + signal115(watchKey, p[1], p[0]).label +
       (basePoint ? '   Δ ' + f(p[1] - basePoint[1]) + ' from ' + stamp(basePoint[0]) : '')
     : 'No readings collected for this sensor.'
+  $('metricSeek').setAttribute('aria-valuetext',$('lensPoint').textContent)
+  $('lensBase').disabled = a.length < 2
   if ($('cursor42') && p) {
+    $('cursor42').style.visibility = 'visible'
     let x = (460 * (p[0] - a[0][0])) / (a.at(-1)[0] - a[0][0] || 1)
     for (let k of ['x1', 'x2']) $('cursor42').setAttribute(k, x)
   }
 }
-function atPoint(el, e, a) {
-  let r = el.getBoundingClientRect(),
-    t = a[0][0] + ((a.at(-1)[0] - a[0][0]) * (e.clientX - r.left)) / r.width
-  return a.reduce((j, p, i) => (Math.abs(p[0] - t) < Math.abs(a[j][0] - t) ? i : j), 0)
+function atPoint(el, e, rows, broken, domain = rows) {
+  const r = el.getBoundingClientRect()
+  if (!r.width || !domain.length) return -1
+  const scale = (domain.at(-1)[0] - domain[0][0]) / r.width
+  return probeIndex152(rows,domain[0][0]+(e.clientX-r.left)*scale,broken,scale)
 }
-$('lensPlot').onpointermove = (e) => {
-  if (inspectData.length) {
-    $('metricSeek').value = atPoint(e.currentTarget, e, inspectData)
-    position42()
+function lensProbe152(e) {
+  const chart = $('lensPlot').querySelector('svg')
+  if (!chart) return
+  const index = atPoint(chart,e,inspectData,lensBreak152)
+  if (index < 0) {
+    $('cursor42').style.visibility = 'hidden'
+    $('lensPoint').textContent = 'No reading in this interval'
+    $('lensBase').disabled = true
+    return
   }
+  $('metricSeek').value = index
+  position42()
 }
+$('lensPlot').onpointermove = e => { if (e.pointerType !== 'touch') lensProbe152(e) }
+$('lensPlot').onclick = lensProbe152
+$('lensPlot').onpointerleave = $('lensPlot').onpointercancel = () => position42()
 $('lensPin').onclick = () => {
   if (pinned.has(watchKey)) pinned.delete(watchKey)
   else pinned.add(watchKey)
@@ -18858,14 +18943,16 @@ function compareHistory(key, timeline) {
     values.length + ' plotted points' + esc(scale) + '</small>' + graph(other, 'mint', true, timeline) + '</div>'
 }
 let inspectedTime = null
-function pointHistory(inspection = true) {
-  const key = $('metric').value,
-    rows = series(key),
-    v = rows[+$('scrub').value]
-  if (inspection) inspectedTime = v?.[0] ?? null
+function pointHistory(inspection = true, rows = series($('metric').value), preview = undefined) {
+  const key = $('metric').value, other = $('compareMetric').value
+  const t = preview !== undefined ? preview : rows[+$('scrub').value]?.[0]
+  if (inspection) inspectedTime = t ?? null
   for (const chart of $('historyTrace').querySelectorAll('.chart')) {
-    if (!v) continue
     let mark = chart.querySelector('.hist84')
+    if (t == null || !rows.length) {
+      mark?.remove()
+      continue
+    }
     if (!mark) {
       mark = document.createElementNS('http://www.w3.org/2000/svg', 'line')
       mark.setAttribute('class', 'hist84')
@@ -18874,19 +18961,21 @@ function pointHistory(inspection = true) {
       mark.setAttribute('y2', 175)
       chart.append(mark)
     }
-    const x = (500 * (v[0] - rows[0][0])) / Math.max(1, rows.at(-1)[0] - rows[0][0])
+    const x = (500 * (t - rows[0][0])) / (rows.at(-1)[0] - rows[0][0] || 1)
     mark.setAttribute('x1', x)
     mark.setAttribute('x2', x)
   }
-  const other = $('compareMetric').value
-  let label = v ? new Date(v[0] * 1000).toLocaleString() + ' · ' + metrics[key][0] + ' ' + metrics[key][1](v[1]) : 'No samples yet'
-  if (v) label += ' · ' + signal115(key, v[1], v[0]).label + recordedNote116(key, v[1], v[0])
-  if (v && other && other !== key) {
-    const value = seriesRow116(v[0])?.[other]
-    label += ' · ' + metrics[other][0] + ' ' + (Number.isFinite(value) ? metrics[other][1](value) : 'unavailable')
-    if (Number.isFinite(value)) label += ' · ' + signal115(other, value, v[0]).label
+  const row = t == null ? null : seriesRow116(t)
+  let label = t == null ? (rows.length ? 'No reading in this interval' : 'No samples yet') :
+    (preview !== undefined && !inspection ? 'Preview' : inspectedTime == null ? 'Latest' : 'Held') +
+    ' · ' + new Date(t * 1000).toLocaleString()
+  for (const k of other && other !== key ? [key,other] : [key]) {
+    if (t == null) break
+    const value = row?.[k]
+    label += ' · ' + metrics[k][0] + ' ' + detailValue152(k,value)
+    if (Number.isFinite(value)) label += ' · ' + signal115(k,value,t).label + recordedNote116(k,value,t)
   }
-  $('scrub').setAttribute('aria-valuetext', label)
+  if (preview === undefined || inspection) $('scrub').setAttribute('aria-valuetext', label)
   $('point42').textContent = label
   $('follow109').disabled = inspectedTime == null
 }
@@ -19002,17 +19091,43 @@ function after42() {
       inspectedTime = null
       window.lastHistory = s.range
     }
+    const other = $('compareMetric').value
+    const secondary = a.length && other && other !== $('metric').value ?
+      series(other).filter(([t]) => t >= a[0][0] && t <= a.at(-1)[0]) : []
     const saved = inspectedTime == null ? -1 : a.findIndex(row => row[0] === inspectedTime)
-    const expired = inspectedTime != null && saved < 0
-    $('scrub').value = saved < 0 ? Math.max(0, a.length - 1) : saved
-    pointHistory(false)
-    if (expired) $('point42').prepend('Selected sample no longer available. Latest · ')
+    const expired = inspectedTime != null && saved < 0 && !secondary.some(row => row[0] === inspectedTime)
+    if (expired) inspectedTime = null
+    function restore() {
+      const index = inspectedTime == null ? a.length-1 : a.findIndex(row => row[0] >= inspectedTime)
+      $('scrub').value = Math.max(0,index)
+      if (inspectedTime != null && a[index]?.[0] !== inspectedTime) pointHistory(true,a,inspectedTime)
+      else pointHistory(false,a)
+    }
+    restore()
+    if (expired) $('point42').prepend('Selected sample no longer available. ')
+    $('scrub').onkeydown = e => {
+      if (e.key === 'Escape') $('follow109').click()
+    }
     for (const chart of $('historyTrace').querySelectorAll('.chart')) {
-      if (!a.length) continue
-      chart.onpointermove = (e) => {
-        $('scrub').value = atPoint(chart, e, a)
-        pointHistory()
+      const points = chart.closest('.comparison') ? secondary : a
+      const locate = (e,hold) => {
+        const index = atPoint(chart,e,points,(_,__,i)=>break130(points,i),a)
+        if (index < 0) {
+          if (inspectedTime == null) pointHistory(false,a,null)
+          return
+        }
+        const t = points[index][0]
+        if (hold) {
+          inspectedTime = t
+          restore()
+          $('scrub').focus({preventScroll:true})
+        } else pointHistory(false,a,t)
       }
+      chart.onpointermove = e => {
+        if (inspectedTime == null && e.pointerType !== 'touch') locate(e,false)
+      }
+      chart.onclick = e => locate(e,true)
+      chart.onpointerleave = chart.onpointercancel = restore
     }
     for (const row of $('archive').querySelectorAll('tr[data-k]'))
       if (metrics[row.dataset.k])
@@ -20584,6 +20699,12 @@ function inspect83() {
   const t = cursor83 === null ? edge88() : cursor83
   const pair = nearest84(frames83, cursor83)
   const ok = !!pair && !inGap83(t) && Math.abs(pair[0] - t) <= gap85(t)
+  const mode = !ok ? 'missing' : held84 != null ? 'pinned' : cursor83 != null ? 'preview' :
+    past88 != null ? 'history' : current85() ? 'live' : 'delayed'
+  const state = {live:'Live', delayed:'Delayed', history:'History', pinned:'Pinned', preview:'Preview'}
+  const caption = ok ? state[mode] + ' · ' + stamp(pair[0]) : 'No sample'
+  if ($('sheet83').dataset.reading !== mode) $('sheet83').dataset.reading = mode
+  if ($('at83').textContent !== caption) $('at83').textContent = caption
   $('hold84').disabled = held84 == null && !ok
   $('now88').disabled = !inspecting
   $('prior150').disabled = !frames83.length || t <= frames83[0][0]
@@ -20592,22 +20713,24 @@ function inspect83() {
   if (!ok && cursor83 != null) {
     $('sheet83').classList.remove('looking')
     $('at85').hidden = true
-    $('at83').textContent = 'No sample'
     const v = []
     ;sensors115.forEach((el, i) => {
       meter111(el, i, null, null)
       el.querySelector('.wave83')?.classList.remove('sample84')
       el.children[1].textContent = (i === 4 ? '↓ ' : '') + fmt83(v[i], i)
-      if (i === 4) el.children[2].textContent = '↑ ' + fmt83(v[5], 4)
+      if (i === 4) {
+        el.children[2].textContent = '↑ ' + fmt83(v[5], 4)
+        const mark = el.querySelector('.sentMarker152')
+        if (mark) mark.hidden = true
+      }
       if (i === 5) el.children[2].textContent = 'No sample'
     })
     return
   }
-  $('at83').textContent = ok ? stamp(pair[0]) : 'No sample'
   $('sheet83').classList.toggle('looking', cursor83 !== null)
   const position = 100 - ((edge88() - (ok ? pair[0] : t)) * 100) / (60 * span83)
   $('sheet83').style.setProperty('--pos', cap84(position) + '%')
-  $('at85').textContent = $('at83').textContent
+  $('at85').textContent = ok ? stamp(pair[0]) : 'No sample'
   if (cursor83 !== null) $('at85').style.bottom = ($('sheet83').clientHeight - $('ruler83').offsetTop - $('ruler83').offsetHeight + 4) + 'px'
   $('at85').hidden = cursor83 === null
   $('at85').style.left =
@@ -20638,7 +20761,15 @@ function inspect83() {
       el.children[2].textContent = !ram ? 'No sample' : stale ? 'Last reading' :
         ram.m.used == null ? 'No usage data' : num(v,1,'%') + ' · ' + (memoryCue115(pair).label === 'High RAM use' ? 'High use' : ram.pressure)
     }
-    if (i === 4) el.children[2].textContent = '↑ ' + fmt83(ok ? pair[1][5] : null, 4)
+    if (i === 4) {
+      const sent = ok ? pair[1][5] : null
+      el.children[2].textContent = '↑ ' + fmt83(sent, 4)
+      const dot = mark?.querySelector('.sentMarker152')
+      if (dot) {
+        dot.hidden = cursor83 === null || !Number.isFinite(sent) || (sent === 0 && v === 0)
+        if (!dot.hidden) mark.style.setProperty('--sendY152', (30 + 27 * sent / el._scale84) / .6 + '%')
+      }
+    }
   })
 }
 function render83() {
@@ -20648,27 +20779,25 @@ function render83() {
   ;[...$('range83').children].forEach((el, i) =>
     el.setAttribute('aria-pressed', [5, 10, 15, 60, 360, 1440][i] === span83),
   )
-  $('ruler83').innerHTML = [4, 3, 2, 1, 0]
-    .map(
-      (j) =>
-        '<span>' +
-        (!j && past88 == null
-          ? 'Now'
-          : new Date((edge88() - span83 * j * 15) * 1000).toLocaleTimeString([], {
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: false,
-            })) +
-        '</span>',
-    )
-    .join('')
+  // Align the label anchor to its actual time even when the last label is shorter.
+  const clock = new Intl.DateTimeFormat([], {
+    hour:'2-digit', minute:'2-digit', second:span83 <= 15 ? '2-digit' : undefined, hourCycle:'h23',
+  })
+  $('ruler83').innerHTML = [4, 3, 2, 1, 0].map(j => {
+    const when = new Date((edge88() - span83 * j * 15) * 1000)
+    const text = j === 0 && past88 == null && current85() ? 'Now' : clock.format(when)
+    const shift = j === 4 ? 0 : j === 0 ? -100 : -50
+    return '<span style="left:' + (100 - j * 25) + '%;transform:translateX(' + shift + '%)" title="' +
+      esc(when.toLocaleString()) + '">' + esc(text) + '</span>'
+  }).join('')
   ;sensors115.forEach((el, i) => {
     if (!el.querySelector('.wave83')) {
       el.removeAttribute('title')
       el.children[0].lastChild.textContent = labels83[i]
       el.insertAdjacentHTML(
         'beforeend',
-        '<div class="wave83"><svg viewBox="0 0 576 60" preserveAspectRatio="none" aria-hidden="true"></svg></div>',
+        '<div class="wave83"><svg viewBox="0 0 576 60" preserveAspectRatio="none" aria-hidden="true"></svg>' +
+        (i === 4 ? '<i class="sentMarker152" hidden aria-hidden="true"></i>' : '') + '</div>',
       )
       el.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') cursor83 = null
@@ -20699,25 +20828,21 @@ function render83() {
       svg.innerHTML = html
       svg._trace = html
     }
-    el.setAttribute(
-      'aria-label',
-      labels83[i] +
-        ' · Measured samples · ' +
-        (i === 4 ? 'Received above / sent below including LAN · ' : '') +
-        'Scale ' +
-        fmt83(max, i) +
-        ' · Select the label for details, or click a trace to pin. Arrow keys step through samples.',
-    )
   })
+  window.syncExtremes152?.()
   inspect83()
   rank83()
 }
-track84($('sensors'), (x) => {
-  if (held84 != null) return
-  const r = $('sensors').querySelector('.wave83')?.getBoundingClientRect()
-  if (!r || !r.width) return
-  const next = x == null || x < r.left || x > r.right ? null :
+// Share hit testing between preview and pinning. Sibling peak controls are not plots.
+function sampleTime152(sensor, x) {
+  if (x == null) return null
+  const r = sensor.querySelector('.wave83')?.getBoundingClientRect()
+  return !r?.width || x < r.left || x > r.right ? null :
     edge88() - (span83 * 60 * (r.right - x)) / r.width
+}
+for (const sensor of sensors115) track84(sensor, x => {
+  if (held84 != null) return
+  const next = sampleTime152(sensor, x)
   if (cursor83 === next) return
   cursor83 = next
   inspect83()
@@ -20729,16 +20854,24 @@ function rank83() {
     list = activity61(i).slice(0, 5)
   const title = $('pick83').parentElement.querySelector('b')
   const unit = ['100% = one core', 'GPU time per second', 'Reads + writes', 'Estimated watts', 'Sent + received', 'Footprint or RSS'][i]
-  if (title.dataset.unit !== unit) {
-    title.innerHTML = 'Live workloads<small>' + unit + '</small>'
+  const fresh = current85()
+  const titleText = fresh ? 'Live workloads' : 'Last workloads'
+  if (title.dataset.unit !== unit || title.dataset.status !== titleText) {
+    title.innerHTML = titleText + '<small>' + unit + ' · bars relative to leader</small>'
     title.dataset.unit = unit
+    title.dataset.status = titleText
   }
-  const animate = document.hasFocus() && !document.hidden && current85() &&
+  const previous = box._rank152
+  const animate = fresh && document.hasFocus() && !document.hidden &&
+    !$('sheet83').hasAttribute('data-inspecting') && previous?.metric === i &&
+    s.ts > previous.at && !traceGap85(previous.at, s.ts) &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches
-  const old = new Map()
-  if (animate)
-    for (const row of box.querySelectorAll('.job83'))
-      old.set(row.dataset.pid, parseFloat(row.querySelector('i').style.width))
+  const rows = new Map()
+  for (const item of list) {
+    const birth = s.control?.ids?.[item.pid]
+    if (birth) rows.set(item.pid, {birth, value:item.v, width:cap84(100 * item.v / list[0].v)})
+  }
+  box._rank152 = fresh ? {metric:i, at:s.ts, rows} : null
   box.innerHTML =
     list
       .map(
@@ -20758,14 +20891,15 @@ function rank83() {
           '</div></div>',
       )
       .join('') || '<p>No attributed activity in this sample.</p>'
-  if (old.size)
+  if (animate)
     for (const row of box.querySelectorAll('.job83')) {
-      const bar = row.querySelector('i'),
-        before = old.get(row.dataset.pid),
-        after = parseFloat(bar.style.width)
-      if (before > 0 && after > 0 && before !== after)
-        bar.animate([{ transform: 'scaleX(' + before / after + ')' }, { transform: 'scaleX(1)' }],
-          { duration: 220, easing: 'ease-out' })
+      const id = Number(row.dataset.pid)
+      const before = previous.rows.get(id), after = rows.get(id)
+      if (before && after && before.birth === after.birth && before.value !== after.value &&
+          before.width !== after.width && after.width > 0)
+        row.querySelector('.meter83 i').animate([
+          {transform:'scaleX(' + before.width / after.width + ')'}, {transform:'scaleX(1)'},
+        ], {duration:180, easing:'ease-out'})
     }
 }
 // Scope each visual to the current view. Use the same snapshots as the detail controls.
@@ -21211,7 +21345,10 @@ function mini84() {
     chart.setAttribute('viewBox', '0 0 200 32')
     chart.style.color = 'var(--info102)'
     chart.innerHTML = profile84(a, hi - lo, 'mini' + i, 30, 28, 200, key, times, lo)
-    let coverage = compactCoverage109(a)
+    // Each short tick marks a measured interval, including a true zero.
+    const ticks = times.map((t,j) => t==null ? '' : 'M'+((j+.5)*200/64).toFixed(1)+' 30v2').join('')
+    if (ticks) chart.insertAdjacentHTML('beforeend','<path stroke="var(--action)" stroke-width="2" d="'+ticks+'"/>')
+    let coverage = compactCoverage109(a) + ' · Ticks show sampled intervals'
     if (key === 'compressed') {
       const m = memoryCapacity112(s)
       const signal = memorySignal114(m, s.pressure, current85())
@@ -21338,6 +21475,11 @@ function profile84(values, max, id, base, h, width, key, times, low = 0) {
 }
 // Comparison stays read-only. A process identity is never inferred from a chart.
 let held84 = null
+// Announce deliberate selections, never each hover or sample refresh.
+$('at83').setAttribute('aria-live', 'off')
+$('at83').insertAdjacentHTML('afterend',
+  '<span id="sampleStatus152" role="status" aria-atomic="true" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden"></span>')
+$('at85').setAttribute('aria-hidden', 'true')
 $('rank83').insertAdjacentHTML(
   'afterend',
   '<aside id="compare84" hidden><div class="top83"><b>Change over time</b><button id="release84">Return live</button></div><div id="delta84"></div><small id="interval84"></small></aside>',
@@ -21353,7 +21495,10 @@ $('periodBar88').insertAdjacentHTML('beforeend',
 function step150(direction) {
   const t = held84 ?? cursor83 ?? edge88()
   const pair = direction < 0 ? frames83.findLast(([at])=>at<t) : frames83.find(([at])=>at>t)
-  if (pair) hold84(pair[0])
+  if (!pair) return
+  const focused = document.activeElement
+  hold84(pair[0])
+  if (focused?.disabled) $('hold84').focus({preventScroll:true})
 }
 $('prior150').onclick = () => step150(-1)
 $('next150').onclick = () => step150(1)
@@ -21378,25 +21523,28 @@ function hold84(t) {
   $('compare84').hidden = false
   $('rank83').hidden = true
   $('hold84').setAttribute('aria-pressed', 'true')
-  $('hold84').textContent = 'Held'
+  $('hold84').textContent = 'Unpin'
   $('sheet83').classList.add('held84')
   inspect83()
+  const focused = document.activeElement?.closest('.sensor')
+  $('sampleStatus152').textContent = focused?.children[0].title || $('at83').textContent
 }
 $('hold84').onclick = () => (held84 == null ? hold84(cursor83 ?? frames83.at(-1)?.[0]) : end84())
 $('release84').onclick = () => {
-  end84()
+  page88(0)
   $('hold84').focus({ preventScroll: true })
 }
 $('sensors').addEventListener(
   'click',
   (e) => {
-    if (!e.detail || !e.target.closest('.sensor')) return
-    const r = $('sensors').querySelector('.wave83').getBoundingClientRect()
-    if (!r.width || e.clientX < r.left || e.clientX > r.right) return
+    const sensor = e.target.closest('.sensor')
+    if (!e.detail || !sensor) return
+    const t = sampleTime152(sensor, e.clientX)
+    if (t == null) return
     e.stopPropagation()
     e.preventDefault()
-    e.target.closest('.sensor').focus({preventScroll:true})
-    hold84(edge88() - (span83 * 60 * (r.right - e.clientX)) / r.width)
+    sensor.focus({preventScroll:true})
+    hold84(t)
   },
   true,
 )
@@ -21431,37 +21579,31 @@ document.addEventListener(
 function compare84(pair) {
   const start = nearest84(frames83, pair[0] - 60)
   const valid = start && !inGap83(pair[0] - 60) && Math.abs(start[0] + 60 - pair[0]) <= 5
-  const v = pair[1]
-  $('delta84').innerHTML = labels83
-    .map((label, slot) => {
-      const i = seriesIndex115(slot)
-      const a = valid ? start[1][i] : null,
-        z = v[i],
-        ok = Number.isFinite(a) && Number.isFinite(z),
-        diff = ok ? z - a : 0
-      const text = ok
-        ? diff === 0
-          ? 'Unchanged'
-          : (diff < 0 ? '−' : '+') +
-            ([2, 4].includes(i) ? rate52(Math.abs(diff)) : Math.abs(diff).toFixed(1) + ' pp')
-        : 'No comparison'
-      const arr = frames83.filter((r) => r[0] >= pair[0] - 60 && r[0] <= pair[0] && Number.isFinite(r[1][i]))
-      const top = arr.reduce((m, x) => (m == null || x[1][i] > m[1][i] ? x : m), null)
-      const peak = top ? 'Peak ' + fmt83(top[1][i], i) + ' at ' + stamp(top[0]) : 'No samples'
-      return (
-        '<div class="change84"><div><b>' +
-        esc(i === 4 ? 'Download' : label) +
-        '</b><strong>' +
-        esc(text) +
-        '</strong></div><small>' +
-        esc(peak) +
-        '</small></div>'
-      )
-    })
-    .join('')
-  $('interval84').textContent = valid
-    ? stamp(start[0]) + ' → ' + stamp(pair[0]) + ' · pp = percentage points'
-    : 'Insufficient earlier readings'
+  const from = valid ? start[0] : pair[0] - 60
+  const windowRows = frames83.filter(([t]) => t >= from && t <= pair[0])
+  const interrupted = gaps83.some(([a,b]) => a < pair[0] && b > from)
+  const labels = ['CPU', 'GPU', 'Disk I/O', 'Battery', 'Received', 'Sent', 'Memory']
+  const html = [0,1,6,2,3,4,5].map(i => {
+    const samples = windowRows.filter(row => Number.isFinite(row[1][i]))
+    const complete = valid && !interrupted && samples.length === windowRows.length
+    const diff = complete ? pair[1][i] - start[1][i] : null
+    const isRate = [2,4,5].includes(i)
+    const magnitude = Math.abs(diff)
+    const text = !complete ? 'No comparison' : diff === 0 ? 'Unchanged' :
+      (diff < 0 ? '−' : '+') + (isRate ? rate52(magnitude) :
+        (magnitude < .05 ? '<0.1' : magnitude.toFixed(1)) + ' pp')
+    const top = samples.reduce((m, x) => (!m || x[1][i] > m[1][i] ? x : m), null)
+    const peak = top ? 'Peak ' + fmt83(top[1][i], i === 5 ? 4 : i) + ' at ' + stamp(top[0]) +
+      (complete ? '' : ' · partial') : 'No samples'
+    return '<div class="change84"><div><b>' + labels[i] + '</b><strong>' +
+      esc(text) + '</strong></div><small>' + esc(peak) + '</small></div>'
+  }).join('')
+  if ($('delta84')._html !== html) {
+    $('delta84').innerHTML = html
+    $('delta84')._html = html
+  }
+  $('interval84').textContent = !valid ? 'Insufficient earlier readings' : interrupted ? 'Sampling gap in this minute' :
+    stamp(start[0]) + ' → ' + stamp(pair[0]) + ' · pp = percentage points'
 }
 // Alerts use the collector's severity. One finding can point to a destination
 // and the Alerts index, but is counted only once in the global total.
@@ -21712,6 +21854,7 @@ function gapLabel85(a, b) {
     (seconds >= 60 ? Math.floor(seconds % 3600 / 60) + 'm ' : '') + seconds % 60 + 's'
   return clock(from) + ' – ' + clock(to) + ' · ' + duration
 }
+const sendInk152 = 'var(--send152,var(--link102))'
 function trace85(k, max) {
   const base = k === 4 || k === 5 ? 30 : 57,
     h = k === 5 ? -27 : k === 4 ? 27 : 53,
@@ -21750,7 +21893,7 @@ function trace85(k, max) {
       continue
     }
     if (traceGap85(prior, t)) close()
-    const x = (576 * (1 - (edge88() - t) / (span83 * 60))).toFixed(3),
+    const x = xAt(t).toFixed(3),
       y = (base - (h * v) / max).toFixed(2)
     if (!part) {
       first = x
@@ -21766,15 +21909,23 @@ function trace85(k, max) {
   close()
   const lastPoint = frames83.at(-1)
   const lastValue = lastPoint?.[1][k]
-  const latest = lastPoint && Number.isFinite(lastValue) && lastPoint[0] === edge88()
+  const latest = lastPoint && Number.isFinite(lastValue) && lastPoint[0] === edge88() &&
+    (past88 != null || current85())
   const endpoint = latest && (k === 6 ? memoryCue115(lastPoint) : signal115(channels115[k],lastValue,lastPoint[0]))
-  const mark = latest ? '<circle cx="574" cy="' + (base - h * lastValue / max) +
-    '" r="2" fill="' + endpoint.tone + '"/>' : ''
+  // A round, non-scaling path stays circular in the responsive SVG viewport.
+  const tipTone = k === 5 && endpoint?.state === 'activity' ? sendInk152 : endpoint?.tone
+  const mark = latest ? '<path class="tip152" vector-effect="non-scaling-stroke" d="M' +
+    xAt(lastPoint[0]) + ' ' + (base - h * lastValue / max) +
+    'h-.001" stroke-linecap="round" stroke-width="5" stroke="' + tipTone + '"/>' : ''
+  const direction = k === 5 ? ' class="sent152" stroke-dasharray="5 3"' :
+    k === 4 ? ' class="received152"' : ''
   const reserve = guide ? '<path class="reserve115" d="' + guide +
     '" fill="none" stroke="var(--note102)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" opacity=".62"/>' : ''
-  return paint.defs + '<path d="' + fill + '" fill="' + ink + '" opacity=".09"/>' +
-    reserve + '<path vector-effect="non-scaling-stroke" d="' + line + points +
-    '" style="stroke:' + ink + '" fill="none" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>' + mark
+  // Only activity ink varies by direction. Preserve measured health and unavailable states.
+  const defs = k === 5 ? paint.defs.replaceAll(tones115.activity, sendInk152) : paint.defs
+  return defs + '<path d="' + fill + '" fill="' + ink + '" opacity=".09"/>' +
+    reserve + '<path' + direction + ' vector-effect="non-scaling-stroke" d="' + line + points +
+    '" style="stroke:' + ink + '" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>' + mark
 }
 $('score83').insertAdjacentHTML(
   'afterend',
@@ -24689,8 +24840,7 @@ function points88() {
   $('earlier88').disabled = start <= oldest
   $('later88').disabled = $('now88').disabled = past88 == null
   $('period88').textContent =
-    (past88 == null ? 'Live' : 'History') +
-    ' · ' +
+    'Ends ' +
     new Date(end * 1000).toLocaleString([], {
       month: 'short',
       day: 'numeric',
@@ -26788,20 +26938,29 @@ function mb92(v) {
           ? (v / 1e3).toFixed(1) + ' Kbps'
           : (v / 1e6).toFixed(2) + ' Mbps'
 }
+let heldTrend152 = null, trendRange152
 function trail92(v) {
   lastView92 = v
   const end = v?.ts || 0,
     span = +$('scope92').value,
     series = (s.network90?.trend92 || []).filter((x) => x[0] <= end && x[0] >= end - span)
+  const root = $('trail92'), range = span + '/' + (target90 || 0)
+  const expired = heldTrend152 != null && !series.some(row => row[0] === heldTrend152)
+  if (expired || trendRange152 !== range) heldTrend152 = null
+  trendRange152 = range
   const r = v?.router
   const current = [
     [r?.down, r?.up],
     v?.wired92 || [],
-    ...[0, 1].map((i) => (r?.match && r.bands?.[i]?.[2] === r.counts?.[i + 1] ? r.bands[i] : [])),
+    ...[0, 1].map((i) => (r?.match && r.bands?.[i]?.[2] > 0 && r.bands[i][2] === r.counts?.[i + 1] ? r.bands[i] : [])),
   ]
+  const byTime = new Map(series.map(row => [row[0],row]))
+  const peaks = []
   function chart(i) {
     const col = 1 + i * 2,
-      hi = Math.max(1, ...series.flatMap((x) => [x[col], x[col + 1]]).filter(Number.isFinite))
+      values = series.flatMap(x => [x[col],x[col+1]]).filter(Number.isFinite),
+      hi = Math.max(1, ...values)
+    peaks[i] = values.length ? 'Peak ' + mb92(Math.max(...values)) : 'No readings'
     function line(j) {
       // Router and band throughput share no measured ceiling with the Mac's interface.
       const base = j ? 'var(--link102)' : 'var(--info102)'
@@ -26814,8 +26973,8 @@ function trail92(v) {
           continue
         }
         const x = (198 * (1 - (end - a[0]) / span) + 2).toFixed(2),
-          y = (37 - (34 * a[col + j]) / hi).toFixed(2)
-        d += (!prior || a[0] <= prior || a[0] - prior > 20 ? 'M' : 'L') + x + ' ' + y
+          y = (j ? 41 + 34 * a[col + j] / hi : 37 - 34 * a[col + j] / hi).toFixed(2)
+        d += (!prior || a[0] <= prior || a[0] - prior > 20 ? 'M' : 'L') + x + ' ' + y + 'h.01'
         const present = i === 1 && a[0] === end && a[col + j] === current[i][j] && Number.isFinite(v.wiredAt)
         const tone = present ? signal115(j ? 'lanTx' : 'lanRx', a[col + j] / 8, v.wiredAt).tone : base
         point = '<circle cx="' + x + '" cy="' + y + '" r="2.2" fill="' + tone + '"/>'
@@ -26825,45 +26984,99 @@ function trail92(v) {
         '<g><path d="' +
         d +
         '" fill="none" style="stroke:' + base + '" stroke-dasharray="' + (j ? '4 2' : 'none') +
-        '" stroke-width="1.7" vector-effect="non-scaling-stroke"/>' +
+        '" stroke-width="1.7" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
         point +
         '</g>'
       )
     }
     return (
-      '<svg aria-hidden="true" viewBox="0 0 202 40" preserveAspectRatio="none"><path d="M0 19H202 M0 37H202" stroke="var(--edge)"/>' +
-      line(0) +
-      line(1) +
-      '</svg>'
+      '<svg aria-hidden="true" viewBox="0 0 202 78" preserveAspectRatio="none">' +
+      '<path d="M2 4H200 M2 74H200" stroke="var(--edge)" stroke-dasharray="2 4"/>' +
+      '<path d="M2 39H200" stroke="var(--edge)"/>' + line(0) + line(1) +
+      '<path class="cursor152" d="M0 0V78" stroke="var(--text)" vector-effect="non-scaling-stroke" opacity="0"/></svg>'
     )
   }
   const titles = ['Internet', 'Ethernet · Mac', 'Wi-Fi · 2.4 GHz', 'Wi-Fi · 5 GHz']
-  $('trail92').innerHTML = titles
-    .map(
-      (name, i) =>
-        '<button aria-expanded="' +
-        (i === trace92) +
-        '" aria-pressed="' +
-        (i === trace92) +
-        '" aria-controls="expand92" onclick="trace92=trace92===' +
-        i +
-        '?-1:' +
-        i +
-        ";trail92(lastView92);$('trail92').children[" +
-        i +
-        '].focus({preventScroll:true})"><b>' +
-        name +
-        '　' +
-        (i === trace92 ? '−' : '+') +
-        '</b>' +
-        chart(i) +
-        '<span class="down91">↓ ' +
-        mb92(current[i][0]) +
-        '</span><span class="up91">↑ ' +
-        mb92(current[i][1]) +
-        '</span></button>',
-    )
-    .join('')
+  if (!$('review152')) {
+    root.insertAdjacentHTML('beforebegin','<div id="review152"><span id="status152" role="status"></span>' +
+      '<button type="button" id="latest152">Latest</button></div>')
+    root.insertAdjacentHTML('afterend','<small id="guide152">Move over a trace to compare links. Select a point to hold it or use the arrow keys. Esc returns to the latest sample. Select a heading for details.</small>')
+  }
+  updateLiveRegion(root,titles.map((name, i) =>
+    '<button type="button" aria-expanded="' + (i === trace92) + '" aria-pressed="' + (i === trace92) +
+    '" aria-describedby="status152 guide152" aria-controls="expand92"><b>' + name +
+    '</b><span class="down91"></span>' +
+    chart(i) + '<span class="up91"></span><small>' + peaks[i] + '</small></button>').join(''))
+  const cards = Array.from(root.children)
+  const latest = $('latest152')
+  let previous
+  function show(t, preview = false) {
+    const row = byTime.get(t)
+    const state = t != null ? !row ? 'No sample' : preview ? 'Preview' : 'Held' :
+      !end ? 'Waiting' : target90 ? 'Replay' : !current85() || !fresh95(end,30) ? 'Delayed' : 'Latest'
+    const at = t ?? end
+    if (previous?.at === at && previous.state === state) return
+    previous = {at,state}
+    const text = state + (at ? ' · ' + stamp(at) : '') +
+      (expired && t == null ? ' · Previous selection expired' : '')
+    if ($('status152').textContent !== text) $('status152').textContent = text
+    latest.disabled = heldTrend152 == null
+    cards.forEach((card,i) => {
+      const values = t == null ? current[i] : row?.slice(1+i*2,3+i*2)
+      card.querySelector('.down91').textContent = '↓ ' + mb92(values?.[0])
+      card.querySelector('.up91').textContent = '↑ ' + mb92(values?.[1])
+      const cursor = card.querySelector('.cursor152')
+      cursor.setAttribute('opacity', t == null ? 0 : 1)
+      if (t != null) cursor.setAttribute('transform','translate(' + (2 + 198 * (1 - (end - t)/span)) + ')')
+    })
+  }
+  function release() {
+    heldTrend152 = null
+    show(null)
+  }
+  latest.onclick = () => { release(); cards[Math.max(trace92,0)].focus({preventScroll:true}) }
+  show(heldTrend152)
+  cards.forEach((card,i) => {
+    function locate(e, hold) {
+      const bounds = card.querySelector('svg').getBoundingClientRect()
+      if (!bounds.width) return
+      const f = Math.min(1, Math.max(0, ((e.clientX-bounds.left)*202/bounds.width-2)/198))
+      const t = end - span*(1-f)
+      const index = probeIndex152(series,t, (a,b) => b[0]-a[0] > 20, span/bounds.width)
+      if (index < 0) {
+        if (heldTrend152 == null) show(t,true)
+        return
+      }
+      if (hold) heldTrend152 = series[index][0]
+      show(series[index][0],!hold)
+    }
+    card.onpointermove = e => {
+      if (heldTrend152 != null || e.pointerType === 'touch') return
+      if (e.target.closest('svg')) locate(e,false)
+      else show(null)
+    }
+    card.onpointercancel = card.onpointerleave = () => show(heldTrend152)
+    card.onclick = e => {
+      if (e.detail && e.target.closest('svg')) locate(e,true)
+      else {
+        trace92 = trace92 === i ? -1 : i
+        trail92(lastView92)
+      }
+      card.focus({preventScroll:true})
+    }
+    card.onkeydown = e => {
+      if (!['ArrowLeft','ArrowRight','Home','End','Escape'].includes(e.key)) return
+      e.preventDefault()
+      e.stopPropagation()
+      if (e.key === 'Escape') return release()
+      if (!series.length) return
+      const n = series.length-1
+      const at = heldTrend152 == null ? n : series.findIndex(a => a[0] === heldTrend152)
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? n : at + (e.key === 'ArrowLeft' ? -1 : 1)
+      heldTrend152 = series[Math.max(0,Math.min(n,next))][0]
+      show(heldTrend152)
+    }
+  })
   const box = $('expand92')
   box.hidden = trace92 < 0
   if (trace92 < 0) return
@@ -26875,7 +27088,7 @@ function trail92(v) {
     'Ethernet received and sent by this Mac, including LAN transfers. Other wired clients need managed port counters. Never subtract Wi-Fi from WAN.',
     ...[0, 1].map(
       (j) =>
-        (r?.bands?.[j]?.[2] ?? 0) +
+        (r?.bands?.[j]?.[2] ?? 'unknown') +
         ' of ' +
         (r?.counts?.[j + 1] ?? 'unknown') +
         ' client counters available. Down is router transmit to clients. Up is router receive from clients. Includes local traffic.',
@@ -26897,13 +27110,18 @@ function trail92(v) {
         : 'No samples')
     )
   })
-  box.innerHTML =
-    '<button aria-label="Close trend details" onclick="trace92=-1;trail92(lastView92)">×</button><b>' +
+  updateLiveRegion(box,
+    '<button aria-label="Close trend details">×</button><b>' +
     esc(i ? panels92[i] : 'Internet · provider link') +
     '</b><br>' +
     esc(desc) + ' Solid lines show incoming traffic. Dashed lines show outgoing traffic.' +
     '<br>' +
-    summary.map(esc).join('<br>')
+    summary.map(esc).join('<br>'))
+  box.firstChild.onclick = () => {
+    trace92 = -1
+    trail92(lastView92)
+    cards[i].focus({preventScroll:true})
+  }
 }
 function fit92(svg, pad = 48) {
   const ctx = document.createElement('canvas').getContext('2d')
@@ -28895,6 +29113,83 @@ html body #history #record84 button:disabled :is(span,small,b,strong) {color:inh
   #overview #bar83 {row-gap:2px;padding-block:4px}
 }
 
+
+/* Persistent controls and chart ink share a baseline in both palettes. */
+:root {--send152:#d3baff}
+:root.sage {--send152:#714491}
+html body #head #nav label {display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.09em}
+html body #head #nav label::after {content:"";height:1px;flex:1;background:var(--edge)}
+html body #head #nav button.active:not(#jump) {box-shadow:inset 3px 0 var(--action);background:var(--picked);color:var(--action)}
+html body:not(.mini) section.show .sectionLinks {gap:4px;padding-block:5px;border-block:1px solid var(--edge)}
+html body:not(.mini) section.show .sectionLinks button:not(:hover,[aria-pressed=true]) {background:transparent;color:var(--secondary)}
+html body:not(.mini) section.show .sectionLinks button[aria-pressed=true] {box-shadow:inset 0 -2px var(--action);border-color:transparent}
+html body:not(.mini) section.show > .card {border-radius:14px}
+html body:not(.mini) section.show .scroll thead th {font-variant-numeric:tabular-nums;letter-spacing:.02em}
+html body:not(.mini) section.show .scroll tbody tr:focus-within {background:var(--picked)}
+@media (prefers-reduced-motion:no-preference) {
+  #nav button,.sectionLinks button,#extremes152 button,#circuit150 button {transition:background-color .14s,color .14s}
+}
+#overview #score83 #sheet83 {container:history152 / inline-size}
+#overview #sheet83 #bar83 #at83 {width:155px;max-width:100%;display:inline-flex;align-items:center;
+  justify-content:center;white-space:nowrap;letter-spacing:0;font:12px var(--mono);padding:4px;border-radius:5px}
+#overview #sheet83[data-reading=live] #bar83 #at83 {background:var(--picked);color:var(--action)}
+#overview #sheet83[data-reading=delayed] #bar83 #at83 {color:var(--watch109)}
+#overview #sheet83 #periodBar88 {justify-content:flex-start;gap:6px;padding-block:5px;background:var(--layer)}
+#overview #sheet83 #period88 {flex:none;font-size:12px;font-variant-numeric:tabular-nums}
+#overview #sheet83 #now88 {margin-left:auto}
+#overview #sheet83 #sensors {position:relative;padding-right:var(--peaks152)}
+#overview #sheet83 :is(#sensors,#ruler83) {--peaks152:118px}
+#overview #sheet83 #ruler83 {position:relative;opacity:1;margin-right:calc(var(--in) + var(--peaks152))}
+#overview #sheet83 #ruler83 span {position:absolute;top:50%;translate:0 -50%;white-space:nowrap}
+#overview #sheet83 #at85 {visibility:hidden}
+#overview #sheet83 #sensors .sensor:last-of-type small {color:var(--sendTone152,var(--send152))}
+#overview #sheet83.looking .wave83 .sentMarker152 {position:absolute;left:var(--pos);top:var(--sendY152);
+  width:8px;height:8px;transform:translate(-50%,-50%);background:var(--sendTone152);
+  box-shadow:0 0 0 2px var(--panel);border-radius:50%;pointer-events:none}
+#overview #sheet83 #sensors .wave83 {
+  background:linear-gradient(to right,var(--edge) 1px,transparent 1px) 0 0/25% 100%,
+    linear-gradient(var(--edge) 1px,transparent 1px) 0 0/100% 50%,
+    linear-gradient(to bottom,transparent,color-mix(in srgb,var(--action) 4%,transparent))}
+#overview #sheet83 #reveal152 {display:none}
+#extremes152 {position:absolute;inset:0 0 0 auto;width:var(--peaks152);display:grid;
+  grid-template-rows:repeat(6,minmax(0,1fr));background:var(--layer);border-left:1px solid var(--edge)}
+#overview #sheet83 #extremes152 button {display:flex;align-items:center;justify-content:center;gap:2px;
+  flex-direction:column;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--edge);
+  border-radius:0;padding:3px;box-shadow:none;line-height:1.22;font-size:14px;font-variant-numeric:tabular-nums}
+#overview #sheet83 #extremes152 button > span {display:flex;align-items:center;gap:5px;font-weight:600;font-size:12px;color:var(--action)}
+#overview #sheet83 #extremes152 button:nth-child(5) svg {transform:scaleY(-1)}
+#overview #sheet83 #extremes152 small {color:var(--secondary);font:11px var(--mono)}
+#overview #sheet83 #extremes152 button:is(:hover,:focus-visible):enabled,
+#overview #circuit150 button:is(:hover,:focus-visible) {background:var(--picked);outline-offset:-3px}
+#overview #circuit150 {background:none;margin-top:4px}
+#overview #circuit150 .split152 {width:100%;padding:2px 4px 8px;background:transparent;color:var(--text);border:0;
+  white-space:normal;box-shadow:none;font-variant-numeric:tabular-nums}
+#overview #circuit150 .split152 span {display:block;border-top:1px solid var(--edge);padding-top:10px;font-size:13px}
+#overview #circuit150 .unpaired152 {padding:18px 0;line-height:1.5}
+#overview #circuit150 .unpaired152 small {display:block}
+@container history152 (max-width:675px) {
+  #overview #sheet83 :is(#sensors,#ruler83) {--peaks152:0px}
+  #overview #sheet83 #reveal152 {display:inline-flex;align-items:center}
+  #extremes152 {display:none;position:static;width:100%;grid-template-columns:repeat(3,1fr);grid-template-rows:auto}
+  #extremes152.expanded {display:grid}
+  #overview #sheet83 #extremes152 button {padding:8px 1px}
+  #overview #sheet83 #ruler83 span:nth-child(even) {display:none}
+}
+@container history152 (max-width:415px) {
+  #overview #sheet83 #ruler83 span:nth-child(3) {display:none}
+  #extremes152 {grid-template-columns:repeat(2,1fr)}
+}
+html body #overview #sheet83 #sensors .sensor:last-of-type strong {font-size:16px !important;letter-spacing:-.02em}
+html body #overview #sheet83 #sensors .sensor:last-of-type small:not(.cause123) {color:var(--sendTone152,var(--send152))}
+#overview #sheet83 #sensors .wave83 svg {overflow:visible}
+@container history152 (max-width:465px) {
+  #overview #sheet83 #bar83 {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #overview #sheet83 #bar83 #at83 {grid-column:1/-1;justify-self:center}
+  #overview #sheet83 #bar83 b {display:none}
+  #overview #sheet83 #bar83 #range83 {grid-column:1/-1;justify-content:space-between}
+  #overview #sheet83 #bar83 #range83 button {flex:1}
+  html body #overview #sheet83 #sensors .sensor:last-of-type strong {font-size:14px !important}
+}
 html body #head #changeBrand111 {
   border: 0;
   box-shadow:none;
@@ -30068,27 +30363,39 @@ const power143 = (() => {
       codes:new Set(),label:status || 'Recorded values'}
   }
 
-  function circuit(r) {
-    const {direction,display,status,b} = r
-    const output = direction==='out', drawing = !status && b.input>0
-    const flow = direction==='in' || output
-    const line = flow ? (output?'var(--danger109)':'var(--action)') : 'var(--edge)'
-    const feed = drawing?'var(--action)':'var(--edge)'
-    const box = (y,name,text,color) => '<g transform="translate(1 '+y+')">' +
-      '<rect width="95" height="48" rx="8" fill="var(--layer)" stroke="var(--edge)"/>' +
-      '<text x="47" y="17">'+name+'</text><text x="47" y="36" fill="'+color+'" font-size="15" font-weight="650">'+esc(text)+'</text></g>'
-    return '<svg aria-hidden="true" viewBox="0 0 288 122" text-anchor="middle" fill="var(--secondary)" font-size="12">' +
-      '<g fill="none" stroke-width="3"><path d="M94 30H119C151 30 123 61 159 61" stroke="'+feed+'"/>' +
-      '<path d="M94 92H119C151 92 123 61 159 61" stroke="'+line+'"/>' +
-      '<path d="M158 61H195" stroke="'+(status?'var(--edge)':'var(--text)')+'"/></g>' +
-      (drawing ? '<path d="M106 24l9 6-9 6Z" fill="'+feed+'"/>' : '') +
-      (flow ? '<path d="'+(output?'M106 86l9 6-9 6Z':'M115 86l-9 6 9 6Z')+'" fill="'+line+'"/>' : '') +
-      box(6,'Input',display.input,drawing?feed:'var(--text)') +
-      box(68,'Battery',display.signed,flow?line:'var(--text)') +
-      '<g stroke="var(--secondary)" stroke-width="2">'+Array.from({length:8},(_,i)=>
-        '<path d="M'+(204+i*10)+' 14v8m0 78v8M189 '+(26+i*10)+'h10m78 0h10"/>').join('')+'</g>' +
-      '<rect x="197" y="20" width="82" height="82" rx="11" fill="var(--text)"/>' +
-      '<g fill="var(--panel)"><text x="238" y="55">Demand</text><text x="238" y="76" font-size="15" font-weight="650">'+esc(display.load)+'</text></g></svg>'
+  // Compare simultaneous readings only. A rating is never a measured supply.
+  function circuit({direction,display,status,b,held,archived}) {
+    const charging = direction==='in'
+    const total = charging ? b.input : b.load
+    const first = charging ? b.load : b.input
+    const second = Math.abs(b.net)
+    const labels = charging ? ['System','Charging','Adapter input'] : ['Adapter','Battery','System demand']
+    const values = charging ? [display.load,display.signed,display.input] : [display.input,display.signed,display.load]
+    const summary = labels.map((label,i)=>label+' '+values[i]).join(' · ')
+    if (status || !(total>0) || first>total || second>total || Math.abs(first+second-total)>.16)
+      return '<div class="unpaired152">'+esc(status || 'No matched power split')+'<small>'+esc(summary)+'</small></div>'
+    const share = second / total
+    const pct = share===0 ? '0%' : share===1 ? '100%' : share<.01 ? '<1%' : share>.99 ? '>99%' : Math.round(100*share)+'%'
+    const note = pct + (charging ? ' of input charging the battery' : ' of demand from battery')
+    const accent = charging ? 'var(--action)' : 'var(--danger109)'
+    const upper = charging ? 'var(--trace)' : 'var(--action)'
+    const ribbon = (y,h,offset,color) => {
+      if (!h) return ''
+      const d = 'M100 '+y+' C150 '+y+' 135 '+offset+' 184 '+offset
+      return '<path d="'+d+'" stroke="'+color+'" stroke-width="'+h+'" opacity=".24"/>' +
+        '<path d="'+d+'" stroke="'+color+'" stroke-width="1.6"/>' +
+        '<path d="M'+(charging ? '119 '+(y-5)+'l-6 5 6 5' : '110 '+(y-5)+'l6 5-6 5')+'" stroke="'+color+'" stroke-width="2"/>'
+    }
+    const node = (x,y,i,color) => '<text x="'+x+'" y="'+y+'">'+labels[i]+'</text>' +
+      '<text x="'+x+'" y="'+(y+21)+'" font-size="16" font-weight="650" fill="'+color+'">'+esc(values[i])+'</text>'
+    const h = share*42
+    return '<button class="split152" onclick="open61(3)" aria-label="'+esc(summary+' · '+note+' · Inspect power')+'">' +
+      '<svg viewBox="0 0 302 128" aria-hidden="true" font-size="12" fill="var(--secondary)">' +
+      '<g fill="none">'+ribbon(31,42-h,64-h/2,upper)+ribbon(97,h,85-h/2,accent)+'</g>' +
+      '<path d="M184 43v'+(42-h)+'" stroke="'+upper+'" stroke-width="5"/>' +
+      '<path d="M184 85v-'+h+'" stroke="'+accent+'" stroke-width="5"/>' +
+      node(0,25,0,upper)+node(0,91,1,h ? accent : 'var(--secondary)')+node(198,58,2,'var(--text)')+'</svg>' +
+      '<span>'+esc(note)+(held || archived ? '' : ' ↗')+'</span></button>'
   }
   function eventLink() {
     const link = $('change150')
@@ -30113,8 +30420,16 @@ const power143 = (() => {
     $('source150').textContent = r.archived ? r.age : r.when || r.age
     const svg = circuit(r)
     if ($('circuit150').dataset.render!==svg) {
-      $('circuit150').innerHTML = svg
-      $('circuit150').dataset.render = svg
+      const host = $('circuit150')
+      const template = document.createElement('template')
+      template.innerHTML = svg
+      const next = template.content.firstElementChild
+      const button = host.querySelector('button')
+      if (button && next.matches('button')) {
+        button.setAttribute('aria-label',next.getAttribute('aria-label'))
+        button.replaceChildren(...next.childNodes)
+      } else host.replaceChildren(next)
+      host.dataset.render = svg
     }
     eventLink()
     if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label',label)
@@ -30517,7 +30832,7 @@ const powerWork143 = (() => {
     box.innerHTML = `<div class="pw143head"><h3>Workloads at a glance</h3>
       <select id="pw143rank" aria-label="Rank by resource">${labels.map((l,i)=>'<option value="'+i+'">'+l+'</option>').join('')}</select>
       <button id="pw143peak">Peak demand</button><button id="pw143now">Live</button></div>
-      <div id="pw143plot"></div>
+      <div id="pw143plot"></div><small id="powerProbe152"></small>
       <input type="range" min="0" id="pw143range" aria-label="Review recorded demand and workloads">
       <div id="pw143when"></div><div id="pw143rows"></div>
       <div id="pw143threads" role="status"></div>
@@ -30528,12 +30843,12 @@ const powerWork143 = (() => {
     $('pw143range').oninput = e => pin(history[Number(e.target.value)])
     $('pw143now').onclick = () => pin(null)
     $('pw143peak').onclick = () => pin(history.reduce((a,b)=>a && a.demand>b.demand ? a : b,null))
-    $('pw143plot').onclick = e => {
-      if (!history.length) return
-      const bounds = e.currentTarget.getBoundingClientRect()
-      const f = (e.clientX-bounds.left)/bounds.width
-      const target = history[0].at + f*(history.at(-1).at-history[0].at)
-      pin(history.reduce((a,b)=>Math.abs(b.at-target)<Math.abs(a.at-target)?b:a))
+    const graph = $('pw143plot')
+    graph.onpointermove = e => { if (e.pointerType !== 'touch') probe(e,false) }
+    graph.onpointerleave = graph.onpointercancel = clearProbe
+    graph.onclick = e => probe(e,true)
+    $('pw143range').onkeydown = e => {
+      if (e.key === 'Escape') { e.stopPropagation(); pin(null) }
     }
     $('pw143rows').addEventListener('focusout', () => queueMicrotask(render))
     $('pw143rows').addEventListener('pointerout', e => {
@@ -30543,6 +30858,35 @@ const powerWork143 = (() => {
       const button = e.target.closest('button')
       if (button) inspect(Number(button.dataset.pid),button.dataset.birth)
     }
+  }
+  function clearProbe() {
+    $('powerProbe152').textContent = history.length ? 'Point to preview demand. Select a bar to hold its workloads.' : ''
+    $('pw143plot').querySelector('.probe152')?.classList.remove('probe152')
+  }
+  function probe(e,hold) {
+    const graph = $('pw143plot'), rect = graph.querySelector('svg')?.getBoundingClientRect()
+    if (!rect?.width || !history.length) return
+    const start = history[0].at, span = history.at(-1).at - start
+    const f = ((e.clientX-rect.left)*800/rect.width - 4)/792
+    const time = start + f*span
+    // Bars are discrete observations. Restrict hit testing to the visible bar
+    // and a small pointer tolerance. Empty space never picks a remote sample.
+    const radius = e.pointerType === 'touch' ? 8 : 3
+    const index = probeIndex152(history,time, (a,b) => b.at-a.at > 8,
+      radius*span*800/(792*rect.width), h => h.at)
+    const row = history[index]
+    clearProbe()
+    if (!row || Math.abs((span ? (row.at-start)/span : .5)-f)*rect.width*792/800 > radius) {
+      $('powerProbe152').textContent = 'No demand sample here'
+      return
+    }
+    if (hold) {
+      pin(row)
+      $('pw143range').focus({preventScroll:true})
+      return
+    }
+    graph.querySelector('svg').children[index].classList.add('probe152')
+    $('powerProbe152').textContent = 'Preview · '+stamp(row.at)+' · '+value(row.demand,0)
   }
   function pin(row) {
     pinned = row
@@ -30561,13 +30905,14 @@ const powerWork143 = (() => {
     slider.setAttribute('aria-valuetext',current ? stamp(current.at)+' · '+value(current.demand,0) : 'No samples')
     const graph = $('pw143plot')
     graph.hidden = !n
+    clearProbe()
     if (!n) return
     const ceiling = Math.max(1,...history.map(h=>h.demand)), start = history[0].at
     const width = Math.max(1,history[n-1].at-start)
     graph.innerHTML = '<svg viewBox="0 0 800 54" preserveAspectRatio="none" aria-hidden="true">' +
       history.map(h=>{
         const x = n===1 ? 400 : 4+792*(h.at-start)/width
-        return '<path class="'+(h===current?'point':'sample')+'" d="M'+x+' 52V'+(52-48*h.demand/ceiling)+'"><title>'+
+        return '<path class="'+(h===current?'point':'sample')+'" d="M'+x+' 52V'+(52-48*h.demand/ceiling)+'h.01'+'"><title>'+
           esc(stamp(h.at)+' · '+value(h.demand,0))+'</title></path>'
       }).join('')+'</svg>'
   }
@@ -30650,7 +30995,7 @@ const powerWork143 = (() => {
     const frame = pinned || (active ? live : null)
     const last = history.at(-1)
     $('pw143when').textContent = pinned ?
-      stamp(pinned.at)+' · Demand '+value(pinned.demand,0)+' · Input '+value(pinned.input,0)+
+      'Held · '+stamp(pinned.at)+' · Demand '+value(pinned.demand,0)+' · Input '+value(pinned.input,0)+
       ' · Battery '+(Number.isFinite(pinned.flow) ? pinned.flow.toFixed(1)+' W' : 'N/A')+
       ' · Processes '+stamp(pinned.ts) :
       (active ? 'Live processes · '+stamp(live.ts) : 'Live process sample unavailable') +
@@ -30781,6 +31126,64 @@ function compactCoverage109(series) {
   return valid + ' of 64 intervals with readings · last 5 minutes'
 }
 
+
+// A peak belongs to an observed sample, independent of plot decimation and cursor position.
+const extremes152 = document.createElement('div')
+extremes152.id = 'extremes152'
+extremes152.setAttribute('role','group')
+extremes152.setAttribute('aria-label','Inspect extremes in this interval')
+$('sensors').append(extremes152)
+$('periodBar88').insertAdjacentHTML('beforeend',
+  '<button id="reveal152" aria-controls="extremes152" aria-expanded="false">Peaks</button>')
+$('reveal152').onclick = () => {
+  const show = extremes152.classList.toggle('expanded')
+  $('reveal152').setAttribute('aria-expanded', String(show))
+  if (show) extremes152.querySelector('button:enabled')?.focus()
+}
+const jumps152 = [0,1,6,2,3,4].map(slot => {
+  const el = document.createElement('button')
+  el.innerHTML = '<span><svg aria-hidden="true" viewBox="0 0 18 12" width="18" height="12">' +
+    '<path d="M1 10h3l4-8 4 8 2-4 3 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>' +
+    '<span></span></span><b></b><small></small>'
+  el.onclick = () => {
+    if (el.at == null) return
+    hold84(el.at)
+    if ($('reveal152').offsetWidth) {
+      $('reveal152').click()
+      $('hold84').focus()
+      $('bar83').scrollIntoView({block:'center'})
+    }
+  }
+  extremes152.append(el)
+  return {slot, el}
+})
+function syncExtremes152() {
+  const picks = Array(7).fill(null)
+  for (const pair of frames83) {
+    for (let k=0; k<7; k++) {
+      const n = pair[1][k]
+      if (!Number.isFinite(n) || n<0 || ((k<2 || k===3 || k===6) && n>100)) continue
+      if (!picks[k] || (k===3 ? n<=picks[k][1][k] : n>=picks[k][1][k])) picks[k] = pair
+    }
+  }
+  for (const {slot,el} of jumps152) {
+    const k = slot===4 && (picks[5]?.[1][5] ?? -1) > (picks[4]?.[1][4] ?? -1) ? 5 : slot
+    const pair = picks[k], t = pair?.[0] ?? null
+    const label = ['CPU peak','GPU peak','I/O peak','Battery low','Rx peak','Tx peak','RAM peak'][k]
+    const value = pair ? (k===6 ? num(pair[1][6],1,'%') : fmt83(pair[1][k], k===5 ? 4 : k)) : 'N/A'
+    const key = [k,t,value].join('/')
+    if (el.dataset.key===key) continue
+    el.dataset.key = key
+    el.at = t
+    el.disabled = !pair
+    el.firstChild.lastChild.textContent = label
+    el.children[1].textContent = value
+    el.lastChild.textContent = pair ? stamp(t) : 'No sample'
+    const hint = k===4 || k===5 ? 'Highest one-way rate · ' : ''
+    el.title = hint + label + ' · ' + value + (pair ? ' · ' + new Date(t*1000).toLocaleString() + ' · Pin this sample' : '')
+    el.setAttribute('aria-label',el.title)
+  }
+}
 // Keep only aggregate transitions from the current renderer session.
 const changes111 = (() => {
   const dialog = $('whatChanged111')

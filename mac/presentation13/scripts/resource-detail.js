@@ -10,6 +10,7 @@ function open61(i, query = '') {
   panel.scrollIntoView({ block: 'start' })
 }
 function activity61(i) {
+  const combined = (a,b) => Number.isFinite(a) && Number.isFinite(b) && a>=0 && b>=0 ? a+b : null
   const o = s.origin || {},
     u = o.system || {},
     flows = u.flows?.rows || {},
@@ -39,7 +40,7 @@ function activity61(i) {
       text = num(v, 3, ' W estimated')
     }
     if (i === 2) {
-      v = (r[7] || 0) + (r[8] || 0)
+      v = combined(r[7], r[8])
       text = 'R ' + rate(r[7]) + ' · W ' + rate(r[8])
     }
     if (i === 5) {
@@ -59,7 +60,7 @@ function activity61(i) {
           : '')
     }
     if (i === 4 && f) {
-      v = f[0] + f[1]
+      v = combined(f[0], f[1])
       text = '↓ ' + rate(f[0]) + ' × ' + f[2] + ' · ↑ ' + rate(f[1]) + ' × ' + f[3]
     }
     if (!(v > 0)) continue

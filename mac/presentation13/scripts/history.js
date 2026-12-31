@@ -81,6 +81,12 @@ function inspect83() {
   const t = cursor83 === null ? edge88() : cursor83
   const pair = nearest84(frames83, cursor83)
   const ok = !!pair && !inGap83(t) && Math.abs(pair[0] - t) <= gap85(t)
+  const mode = !ok ? 'missing' : held84 != null ? 'pinned' : cursor83 != null ? 'preview' :
+    past88 != null ? 'history' : current85() ? 'live' : 'delayed'
+  const state = {live:'Live', delayed:'Delayed', history:'History', pinned:'Pinned', preview:'Preview'}
+  const caption = ok ? state[mode] + ' · ' + stamp(pair[0]) : 'No sample'
+  if ($('sheet83').dataset.reading !== mode) $('sheet83').dataset.reading = mode
+  if ($('at83').textContent !== caption) $('at83').textContent = caption
   $('hold84').disabled = held84 == null && !ok
   $('now88').disabled = !inspecting
   $('prior150').disabled = !frames83.length || t <= frames83[0][0]
@@ -89,22 +95,24 @@ function inspect83() {
   if (!ok && cursor83 != null) {
     $('sheet83').classList.remove('looking')
     $('at85').hidden = true
-    $('at83').textContent = 'No sample'
     const v = []
     ;sensors115.forEach((el, i) => {
       meter111(el, i, null, null)
       el.querySelector('.wave83')?.classList.remove('sample84')
       el.children[1].textContent = (i === 4 ? '↓ ' : '') + fmt83(v[i], i)
-      if (i === 4) el.children[2].textContent = '↑ ' + fmt83(v[5], 4)
+      if (i === 4) {
+        el.children[2].textContent = '↑ ' + fmt83(v[5], 4)
+        const mark = el.querySelector('.sentMarker152')
+        if (mark) mark.hidden = true
+      }
       if (i === 5) el.children[2].textContent = 'No sample'
     })
     return
   }
-  $('at83').textContent = ok ? stamp(pair[0]) : 'No sample'
   $('sheet83').classList.toggle('looking', cursor83 !== null)
   const position = 100 - ((edge88() - (ok ? pair[0] : t)) * 100) / (60 * span83)
   $('sheet83').style.setProperty('--pos', cap84(position) + '%')
-  $('at85').textContent = $('at83').textContent
+  $('at85').textContent = ok ? stamp(pair[0]) : 'No sample'
   if (cursor83 !== null) $('at85').style.bottom = ($('sheet83').clientHeight - $('ruler83').offsetTop - $('ruler83').offsetHeight + 4) + 'px'
   $('at85').hidden = cursor83 === null
   $('at85').style.left =
@@ -135,7 +143,15 @@ function inspect83() {
       el.children[2].textContent = !ram ? 'No sample' : stale ? 'Last reading' :
         ram.m.used == null ? 'No usage data' : num(v,1,'%') + ' · ' + (memoryCue115(pair).label === 'High RAM use' ? 'High use' : ram.pressure)
     }
-    if (i === 4) el.children[2].textContent = '↑ ' + fmt83(ok ? pair[1][5] : null, 4)
+    if (i === 4) {
+      const sent = ok ? pair[1][5] : null
+      el.children[2].textContent = '↑ ' + fmt83(sent, 4)
+      const dot = mark?.querySelector('.sentMarker152')
+      if (dot) {
+        dot.hidden = cursor83 === null || !Number.isFinite(sent) || (sent === 0 && v === 0)
+        if (!dot.hidden) mark.style.setProperty('--sendY152', (30 + 27 * sent / el._scale84) / .6 + '%')
+      }
+    }
   })
 }
 function render83() {
@@ -145,27 +161,25 @@ function render83() {
   ;[...$('range83').children].forEach((el, i) =>
     el.setAttribute('aria-pressed', [5, 10, 15, 60, 360, 1440][i] === span83),
   )
-  $('ruler83').innerHTML = [4, 3, 2, 1, 0]
-    .map(
-      (j) =>
-        '<span>' +
-        (!j && past88 == null
-          ? 'Now'
-          : new Date((edge88() - span83 * j * 15) * 1000).toLocaleTimeString([], {
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: false,
-            })) +
-        '</span>',
-    )
-    .join('')
+  // Align the label anchor to its actual time even when the last label is shorter.
+  const clock = new Intl.DateTimeFormat([], {
+    hour:'2-digit', minute:'2-digit', second:span83 <= 15 ? '2-digit' : undefined, hourCycle:'h23',
+  })
+  $('ruler83').innerHTML = [4, 3, 2, 1, 0].map(j => {
+    const when = new Date((edge88() - span83 * j * 15) * 1000)
+    const text = j === 0 && past88 == null && current85() ? 'Now' : clock.format(when)
+    const shift = j === 4 ? 0 : j === 0 ? -100 : -50
+    return '<span style="left:' + (100 - j * 25) + '%;transform:translateX(' + shift + '%)" title="' +
+      esc(when.toLocaleString()) + '">' + esc(text) + '</span>'
+  }).join('')
   ;sensors115.forEach((el, i) => {
     if (!el.querySelector('.wave83')) {
       el.removeAttribute('title')
       el.children[0].lastChild.textContent = labels83[i]
       el.insertAdjacentHTML(
         'beforeend',
-        '<div class="wave83"><svg viewBox="0 0 576 60" preserveAspectRatio="none" aria-hidden="true"></svg></div>',
+        '<div class="wave83"><svg viewBox="0 0 576 60" preserveAspectRatio="none" aria-hidden="true"></svg>' +
+        (i === 4 ? '<i class="sentMarker152" hidden aria-hidden="true"></i>' : '') + '</div>',
       )
       el.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') cursor83 = null
@@ -196,25 +210,21 @@ function render83() {
       svg.innerHTML = html
       svg._trace = html
     }
-    el.setAttribute(
-      'aria-label',
-      labels83[i] +
-        ' · Measured samples · ' +
-        (i === 4 ? 'Received above / sent below including LAN · ' : '') +
-        'Scale ' +
-        fmt83(max, i) +
-        ' · Select the label for details, or click a trace to pin. Arrow keys step through samples.',
-    )
   })
+  window.syncExtremes152?.()
   inspect83()
   rank83()
 }
-track84($('sensors'), (x) => {
-  if (held84 != null) return
-  const r = $('sensors').querySelector('.wave83')?.getBoundingClientRect()
-  if (!r || !r.width) return
-  const next = x == null || x < r.left || x > r.right ? null :
+// Share hit testing between preview and pinning. Sibling peak controls are not plots.
+function sampleTime152(sensor, x) {
+  if (x == null) return null
+  const r = sensor.querySelector('.wave83')?.getBoundingClientRect()
+  return !r?.width || x < r.left || x > r.right ? null :
     edge88() - (span83 * 60 * (r.right - x)) / r.width
+}
+for (const sensor of sensors115) track84(sensor, x => {
+  if (held84 != null) return
+  const next = sampleTime152(sensor, x)
   if (cursor83 === next) return
   cursor83 = next
   inspect83()
@@ -226,16 +236,24 @@ function rank83() {
     list = activity61(i).slice(0, 5)
   const title = $('pick83').parentElement.querySelector('b')
   const unit = ['100% = one core', 'GPU time per second', 'Reads + writes', 'Estimated watts', 'Sent + received', 'Footprint or RSS'][i]
-  if (title.dataset.unit !== unit) {
-    title.innerHTML = 'Live workloads<small>' + unit + '</small>'
+  const fresh = current85()
+  const titleText = fresh ? 'Live workloads' : 'Last workloads'
+  if (title.dataset.unit !== unit || title.dataset.status !== titleText) {
+    title.innerHTML = titleText + '<small>' + unit + ' · bars relative to leader</small>'
     title.dataset.unit = unit
+    title.dataset.status = titleText
   }
-  const animate = document.hasFocus() && !document.hidden && current85() &&
+  const previous = box._rank152
+  const animate = fresh && document.hasFocus() && !document.hidden &&
+    !$('sheet83').hasAttribute('data-inspecting') && previous?.metric === i &&
+    s.ts > previous.at && !traceGap85(previous.at, s.ts) &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches
-  const old = new Map()
-  if (animate)
-    for (const row of box.querySelectorAll('.job83'))
-      old.set(row.dataset.pid, parseFloat(row.querySelector('i').style.width))
+  const rows = new Map()
+  for (const item of list) {
+    const birth = s.control?.ids?.[item.pid]
+    if (birth) rows.set(item.pid, {birth, value:item.v, width:cap84(100 * item.v / list[0].v)})
+  }
+  box._rank152 = fresh ? {metric:i, at:s.ts, rows} : null
   box.innerHTML =
     list
       .map(
@@ -255,14 +273,15 @@ function rank83() {
           '</div></div>',
       )
       .join('') || '<p>No attributed activity in this sample.</p>'
-  if (old.size)
+  if (animate)
     for (const row of box.querySelectorAll('.job83')) {
-      const bar = row.querySelector('i'),
-        before = old.get(row.dataset.pid),
-        after = parseFloat(bar.style.width)
-      if (before > 0 && after > 0 && before !== after)
-        bar.animate([{ transform: 'scaleX(' + before / after + ')' }, { transform: 'scaleX(1)' }],
-          { duration: 220, easing: 'ease-out' })
+      const id = Number(row.dataset.pid)
+      const before = previous.rows.get(id), after = rows.get(id)
+      if (before && after && before.birth === after.birth && before.value !== after.value &&
+          before.width !== after.width && after.width > 0)
+        row.querySelector('.meter83 i').animate([
+          {transform:'scaleX(' + before.width / after.width + ')'}, {transform:'scaleX(1)'},
+        ], {duration:180, easing:'ease-out'})
     }
 }
 // Scope each visual to the current view. Use the same snapshots as the detail controls.

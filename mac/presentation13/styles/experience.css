@@ -163,3 +163,80 @@ html body #history #record84 button:disabled :is(span,small,b,strong) {color:inh
   #overview #bar83 {row-gap:2px;padding-block:4px}
 }
 
+
+/* Persistent controls and chart ink share a baseline in both palettes. */
+:root {--send152:#d3baff}
+:root.sage {--send152:#714491}
+html body #head #nav label {display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.09em}
+html body #head #nav label::after {content:"";height:1px;flex:1;background:var(--edge)}
+html body #head #nav button.active:not(#jump) {box-shadow:inset 3px 0 var(--action);background:var(--picked);color:var(--action)}
+html body:not(.mini) section.show .sectionLinks {gap:4px;padding-block:5px;border-block:1px solid var(--edge)}
+html body:not(.mini) section.show .sectionLinks button:not(:hover,[aria-pressed=true]) {background:transparent;color:var(--secondary)}
+html body:not(.mini) section.show .sectionLinks button[aria-pressed=true] {box-shadow:inset 0 -2px var(--action);border-color:transparent}
+html body:not(.mini) section.show > .card {border-radius:14px}
+html body:not(.mini) section.show .scroll thead th {font-variant-numeric:tabular-nums;letter-spacing:.02em}
+html body:not(.mini) section.show .scroll tbody tr:focus-within {background:var(--picked)}
+@media (prefers-reduced-motion:no-preference) {
+  #nav button,.sectionLinks button,#extremes152 button,#circuit150 button {transition:background-color .14s,color .14s}
+}
+#overview #score83 #sheet83 {container:history152 / inline-size}
+#overview #sheet83 #bar83 #at83 {width:155px;max-width:100%;display:inline-flex;align-items:center;
+  justify-content:center;white-space:nowrap;letter-spacing:0;font:12px var(--mono);padding:4px;border-radius:5px}
+#overview #sheet83[data-reading=live] #bar83 #at83 {background:var(--picked);color:var(--action)}
+#overview #sheet83[data-reading=delayed] #bar83 #at83 {color:var(--watch109)}
+#overview #sheet83 #periodBar88 {justify-content:flex-start;gap:6px;padding-block:5px;background:var(--layer)}
+#overview #sheet83 #period88 {flex:none;font-size:12px;font-variant-numeric:tabular-nums}
+#overview #sheet83 #now88 {margin-left:auto}
+#overview #sheet83 #sensors {position:relative;padding-right:var(--peaks152)}
+#overview #sheet83 :is(#sensors,#ruler83) {--peaks152:118px}
+#overview #sheet83 #ruler83 {position:relative;opacity:1;margin-right:calc(var(--in) + var(--peaks152))}
+#overview #sheet83 #ruler83 span {position:absolute;top:50%;translate:0 -50%;white-space:nowrap}
+#overview #sheet83 #at85 {visibility:hidden}
+#overview #sheet83 #sensors .sensor:last-of-type small {color:var(--sendTone152,var(--send152))}
+#overview #sheet83.looking .wave83 .sentMarker152 {position:absolute;left:var(--pos);top:var(--sendY152);
+  width:8px;height:8px;transform:translate(-50%,-50%);background:var(--sendTone152);
+  box-shadow:0 0 0 2px var(--panel);border-radius:50%;pointer-events:none}
+#overview #sheet83 #sensors .wave83 {
+  background:linear-gradient(to right,var(--edge) 1px,transparent 1px) 0 0/25% 100%,
+    linear-gradient(var(--edge) 1px,transparent 1px) 0 0/100% 50%,
+    linear-gradient(to bottom,transparent,color-mix(in srgb,var(--action) 4%,transparent))}
+#overview #sheet83 #reveal152 {display:none}
+#extremes152 {position:absolute;inset:0 0 0 auto;width:var(--peaks152);display:grid;
+  grid-template-rows:repeat(6,minmax(0,1fr));background:var(--layer);border-left:1px solid var(--edge)}
+#overview #sheet83 #extremes152 button {display:flex;align-items:center;justify-content:center;gap:2px;
+  flex-direction:column;background:transparent;color:var(--text);border:0;border-bottom:1px solid var(--edge);
+  border-radius:0;padding:3px;box-shadow:none;line-height:1.22;font-size:14px;font-variant-numeric:tabular-nums}
+#overview #sheet83 #extremes152 button > span {display:flex;align-items:center;gap:5px;font-weight:600;font-size:12px;color:var(--action)}
+#overview #sheet83 #extremes152 button:nth-child(5) svg {transform:scaleY(-1)}
+#overview #sheet83 #extremes152 small {color:var(--secondary);font:11px var(--mono)}
+#overview #sheet83 #extremes152 button:is(:hover,:focus-visible):enabled,
+#overview #circuit150 button:is(:hover,:focus-visible) {background:var(--picked);outline-offset:-3px}
+#overview #circuit150 {background:none;margin-top:4px}
+#overview #circuit150 .split152 {width:100%;padding:2px 4px 8px;background:transparent;color:var(--text);border:0;
+  white-space:normal;box-shadow:none;font-variant-numeric:tabular-nums}
+#overview #circuit150 .split152 span {display:block;border-top:1px solid var(--edge);padding-top:10px;font-size:13px}
+#overview #circuit150 .unpaired152 {padding:18px 0;line-height:1.5}
+#overview #circuit150 .unpaired152 small {display:block}
+@container history152 (max-width:675px) {
+  #overview #sheet83 :is(#sensors,#ruler83) {--peaks152:0px}
+  #overview #sheet83 #reveal152 {display:inline-flex;align-items:center}
+  #extremes152 {display:none;position:static;width:100%;grid-template-columns:repeat(3,1fr);grid-template-rows:auto}
+  #extremes152.expanded {display:grid}
+  #overview #sheet83 #extremes152 button {padding:8px 1px}
+  #overview #sheet83 #ruler83 span:nth-child(even) {display:none}
+}
+@container history152 (max-width:415px) {
+  #overview #sheet83 #ruler83 span:nth-child(3) {display:none}
+  #extremes152 {grid-template-columns:repeat(2,1fr)}
+}
+html body #overview #sheet83 #sensors .sensor:last-of-type strong {font-size:16px !important;letter-spacing:-.02em}
+html body #overview #sheet83 #sensors .sensor:last-of-type small:not(.cause123) {color:var(--sendTone152,var(--send152))}
+#overview #sheet83 #sensors .wave83 svg {overflow:visible}
+@container history152 (max-width:465px) {
+  #overview #sheet83 #bar83 {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  #overview #sheet83 #bar83 #at83 {grid-column:1/-1;justify-self:center}
+  #overview #sheet83 #bar83 b {display:none}
+  #overview #sheet83 #bar83 #range83 {grid-column:1/-1;justify-content:space-between}
+  #overview #sheet83 #bar83 #range83 button {flex:1}
+  html body #overview #sheet83 #sensors .sensor:last-of-type strong {font-size:14px !important}
+}

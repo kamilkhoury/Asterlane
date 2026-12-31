@@ -24,6 +24,7 @@ function gapLabel85(a, b) {
     (seconds >= 60 ? Math.floor(seconds % 3600 / 60) + 'm ' : '') + seconds % 60 + 's'
   return clock(from) + ' – ' + clock(to) + ' · ' + duration
 }
+const sendInk152 = 'var(--send152,var(--link102))'
 function trace85(k, max) {
   const base = k === 4 || k === 5 ? 30 : 57,
     h = k === 5 ? -27 : k === 4 ? 27 : 53,
@@ -62,7 +63,7 @@ function trace85(k, max) {
       continue
     }
     if (traceGap85(prior, t)) close()
-    const x = (576 * (1 - (edge88() - t) / (span83 * 60))).toFixed(3),
+    const x = xAt(t).toFixed(3),
       y = (base - (h * v) / max).toFixed(2)
     if (!part) {
       first = x
@@ -78,13 +79,21 @@ function trace85(k, max) {
   close()
   const lastPoint = frames83.at(-1)
   const lastValue = lastPoint?.[1][k]
-  const latest = lastPoint && Number.isFinite(lastValue) && lastPoint[0] === edge88()
+  const latest = lastPoint && Number.isFinite(lastValue) && lastPoint[0] === edge88() &&
+    (past88 != null || current85())
   const endpoint = latest && (k === 6 ? memoryCue115(lastPoint) : signal115(channels115[k],lastValue,lastPoint[0]))
-  const mark = latest ? '<circle cx="574" cy="' + (base - h * lastValue / max) +
-    '" r="2" fill="' + endpoint.tone + '"/>' : ''
+  // A round, non-scaling path stays circular in the responsive SVG viewport.
+  const tipTone = k === 5 && endpoint?.state === 'activity' ? sendInk152 : endpoint?.tone
+  const mark = latest ? '<path class="tip152" vector-effect="non-scaling-stroke" d="M' +
+    xAt(lastPoint[0]) + ' ' + (base - h * lastValue / max) +
+    'h-.001" stroke-linecap="round" stroke-width="5" stroke="' + tipTone + '"/>' : ''
+  const direction = k === 5 ? ' class="sent152" stroke-dasharray="5 3"' :
+    k === 4 ? ' class="received152"' : ''
   const reserve = guide ? '<path class="reserve115" d="' + guide +
     '" fill="none" stroke="var(--note102)" stroke-dasharray="3 4" vector-effect="non-scaling-stroke" opacity=".62"/>' : ''
-  return paint.defs + '<path d="' + fill + '" fill="' + ink + '" opacity=".09"/>' +
-    reserve + '<path vector-effect="non-scaling-stroke" d="' + line + points +
-    '" style="stroke:' + ink + '" fill="none" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"/>' + mark
+  // Only activity ink varies by direction. Preserve measured health and unavailable states.
+  const defs = k === 5 ? paint.defs.replaceAll(tones115.activity, sendInk152) : paint.defs
+  return defs + '<path d="' + fill + '" fill="' + ink + '" opacity=".09"/>' +
+    reserve + '<path' + direction + ' vector-effect="non-scaling-stroke" d="' + line + points +
+    '" style="stroke:' + ink + '" fill="none" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/>' + mark
 }

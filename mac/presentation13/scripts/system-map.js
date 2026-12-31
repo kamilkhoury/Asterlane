@@ -475,6 +475,32 @@ function chips(list) {
 function watchRow() {
   $('watch').innerHTML = chips(pinned)
 }
+// Binary lookup over the points that were actually plotted. Only the painted
+// endpoint itself is selectable across a break, within one screen pixel.
+function probeIndex152(rows, time, broken, pixel, at = row => row[0]) {
+  if (!rows.length || !Number.isFinite(time) || !Number.isFinite(pixel)) return -1
+  let low = 0, high = rows.length
+  while (low < high) {
+    const mid = (low + high) >> 1
+    if (at(rows[mid]) < time) low = mid + 1
+    else high = mid
+  }
+  const i = low && (low === rows.length || time-at(rows[low-1]) < at(rows[low])-time) ? low-1 : low
+  const delta = Math.abs(time-at(rows[i]))
+  if (!delta) return i
+  if (!low || low === rows.length) return delta <= pixel ? i : -1
+  const left = rows[low-1], right = rows[low]
+  if (broken(left,right,low) && delta > Math.min(pixel,(at(right)-at(left))/4)) return -1
+  return i
+}
+function detailValue152(key,v) {
+  if (!Number.isFinite(v)) return 'unavailable'
+  const format = metrics[key][1]
+  if (format === pc) return num(v,1,'%')
+  if (format === gb) return num(v / 1073741824,3,' GiB')
+  return format(v,true)
+}
+const lensBreak152 = (a,b) => b[2] !== a[2]+1 || traceGap85(a[0],b[0])
 function lens(k) {
   watchKey = k
   basePoint = null
@@ -500,10 +526,10 @@ function lens(k) {
         a
           .map(
             ([t, x], i) =>
-              (!i || a[i][2] !== a[i - 1][2] + 1 || traceGap85(a[i - 1][0], t) ? 'M' : 'L') +
+              (!i || lensBreak152(a[i-1],a[i]) ? 'M' : 'L') +
               position(t) +
               ' ' +
-              (hi === lo ? 65 : 120 - (110 * (x - lo)) / (hi - lo)),
+              (hi === lo ? 65 : 120 - (110 * (x - lo)) / (hi - lo)) + 'h.01',
           )
           .join('') +
         '" fill="none" style="stroke:' + ink.stroke + '" stroke-width="1.5" vector-effect="non-scaling-stroke"/>' +
@@ -527,7 +553,7 @@ function lens(k) {
 function position42() {
   const a = inspectData,
     i = +$('metricSeek').value,
-    f = metrics[watchKey][1]
+    f = v => detailValue152(watchKey,v)
   const p = a[i]
   $('lensBase').textContent = basePoint ? 'Clear baseline' : 'Set baseline'
   $('lensPoint').textContent = p
@@ -537,22 +563,36 @@ function position42() {
       ' · ' + signal115(watchKey, p[1], p[0]).label +
       (basePoint ? '   Δ ' + f(p[1] - basePoint[1]) + ' from ' + stamp(basePoint[0]) : '')
     : 'No readings collected for this sensor.'
+  $('metricSeek').setAttribute('aria-valuetext',$('lensPoint').textContent)
+  $('lensBase').disabled = a.length < 2
   if ($('cursor42') && p) {
+    $('cursor42').style.visibility = 'visible'
     let x = (460 * (p[0] - a[0][0])) / (a.at(-1)[0] - a[0][0] || 1)
     for (let k of ['x1', 'x2']) $('cursor42').setAttribute(k, x)
   }
 }
-function atPoint(el, e, a) {
-  let r = el.getBoundingClientRect(),
-    t = a[0][0] + ((a.at(-1)[0] - a[0][0]) * (e.clientX - r.left)) / r.width
-  return a.reduce((j, p, i) => (Math.abs(p[0] - t) < Math.abs(a[j][0] - t) ? i : j), 0)
+function atPoint(el, e, rows, broken, domain = rows) {
+  const r = el.getBoundingClientRect()
+  if (!r.width || !domain.length) return -1
+  const scale = (domain.at(-1)[0] - domain[0][0]) / r.width
+  return probeIndex152(rows,domain[0][0]+(e.clientX-r.left)*scale,broken,scale)
 }
-$('lensPlot').onpointermove = (e) => {
-  if (inspectData.length) {
-    $('metricSeek').value = atPoint(e.currentTarget, e, inspectData)
-    position42()
+function lensProbe152(e) {
+  const chart = $('lensPlot').querySelector('svg')
+  if (!chart) return
+  const index = atPoint(chart,e,inspectData,lensBreak152)
+  if (index < 0) {
+    $('cursor42').style.visibility = 'hidden'
+    $('lensPoint').textContent = 'No reading in this interval'
+    $('lensBase').disabled = true
+    return
   }
+  $('metricSeek').value = index
+  position42()
 }
+$('lensPlot').onpointermove = e => { if (e.pointerType !== 'touch') lensProbe152(e) }
+$('lensPlot').onclick = lensProbe152
+$('lensPlot').onpointerleave = $('lensPlot').onpointercancel = () => position42()
 $('lensPin').onclick = () => {
   if (pinned.has(watchKey)) pinned.delete(watchKey)
   else pinned.add(watchKey)
@@ -664,14 +704,16 @@ function compareHistory(key, timeline) {
     values.length + ' plotted points' + esc(scale) + '</small>' + graph(other, 'mint', true, timeline) + '</div>'
 }
 let inspectedTime = null
-function pointHistory(inspection = true) {
-  const key = $('metric').value,
-    rows = series(key),
-    v = rows[+$('scrub').value]
-  if (inspection) inspectedTime = v?.[0] ?? null
+function pointHistory(inspection = true, rows = series($('metric').value), preview = undefined) {
+  const key = $('metric').value, other = $('compareMetric').value
+  const t = preview !== undefined ? preview : rows[+$('scrub').value]?.[0]
+  if (inspection) inspectedTime = t ?? null
   for (const chart of $('historyTrace').querySelectorAll('.chart')) {
-    if (!v) continue
     let mark = chart.querySelector('.hist84')
+    if (t == null || !rows.length) {
+      mark?.remove()
+      continue
+    }
     if (!mark) {
       mark = document.createElementNS('http://www.w3.org/2000/svg', 'line')
       mark.setAttribute('class', 'hist84')
@@ -680,19 +722,21 @@ function pointHistory(inspection = true) {
       mark.setAttribute('y2', 175)
       chart.append(mark)
     }
-    const x = (500 * (v[0] - rows[0][0])) / Math.max(1, rows.at(-1)[0] - rows[0][0])
+    const x = (500 * (t - rows[0][0])) / (rows.at(-1)[0] - rows[0][0] || 1)
     mark.setAttribute('x1', x)
     mark.setAttribute('x2', x)
   }
-  const other = $('compareMetric').value
-  let label = v ? new Date(v[0] * 1000).toLocaleString() + ' · ' + metrics[key][0] + ' ' + metrics[key][1](v[1]) : 'No samples yet'
-  if (v) label += ' · ' + signal115(key, v[1], v[0]).label + recordedNote116(key, v[1], v[0])
-  if (v && other && other !== key) {
-    const value = seriesRow116(v[0])?.[other]
-    label += ' · ' + metrics[other][0] + ' ' + (Number.isFinite(value) ? metrics[other][1](value) : 'unavailable')
-    if (Number.isFinite(value)) label += ' · ' + signal115(other, value, v[0]).label
+  const row = t == null ? null : seriesRow116(t)
+  let label = t == null ? (rows.length ? 'No reading in this interval' : 'No samples yet') :
+    (preview !== undefined && !inspection ? 'Preview' : inspectedTime == null ? 'Latest' : 'Held') +
+    ' · ' + new Date(t * 1000).toLocaleString()
+  for (const k of other && other !== key ? [key,other] : [key]) {
+    if (t == null) break
+    const value = row?.[k]
+    label += ' · ' + metrics[k][0] + ' ' + detailValue152(k,value)
+    if (Number.isFinite(value)) label += ' · ' + signal115(k,value,t).label + recordedNote116(k,value,t)
   }
-  $('scrub').setAttribute('aria-valuetext', label)
+  if (preview === undefined || inspection) $('scrub').setAttribute('aria-valuetext', label)
   $('point42').textContent = label
   $('follow109').disabled = inspectedTime == null
 }
@@ -808,17 +852,43 @@ function after42() {
       inspectedTime = null
       window.lastHistory = s.range
     }
+    const other = $('compareMetric').value
+    const secondary = a.length && other && other !== $('metric').value ?
+      series(other).filter(([t]) => t >= a[0][0] && t <= a.at(-1)[0]) : []
     const saved = inspectedTime == null ? -1 : a.findIndex(row => row[0] === inspectedTime)
-    const expired = inspectedTime != null && saved < 0
-    $('scrub').value = saved < 0 ? Math.max(0, a.length - 1) : saved
-    pointHistory(false)
-    if (expired) $('point42').prepend('Selected sample no longer available. Latest · ')
+    const expired = inspectedTime != null && saved < 0 && !secondary.some(row => row[0] === inspectedTime)
+    if (expired) inspectedTime = null
+    function restore() {
+      const index = inspectedTime == null ? a.length-1 : a.findIndex(row => row[0] >= inspectedTime)
+      $('scrub').value = Math.max(0,index)
+      if (inspectedTime != null && a[index]?.[0] !== inspectedTime) pointHistory(true,a,inspectedTime)
+      else pointHistory(false,a)
+    }
+    restore()
+    if (expired) $('point42').prepend('Selected sample no longer available. ')
+    $('scrub').onkeydown = e => {
+      if (e.key === 'Escape') $('follow109').click()
+    }
     for (const chart of $('historyTrace').querySelectorAll('.chart')) {
-      if (!a.length) continue
-      chart.onpointermove = (e) => {
-        $('scrub').value = atPoint(chart, e, a)
-        pointHistory()
+      const points = chart.closest('.comparison') ? secondary : a
+      const locate = (e,hold) => {
+        const index = atPoint(chart,e,points,(_,__,i)=>break130(points,i),a)
+        if (index < 0) {
+          if (inspectedTime == null) pointHistory(false,a,null)
+          return
+        }
+        const t = points[index][0]
+        if (hold) {
+          inspectedTime = t
+          restore()
+          $('scrub').focus({preventScroll:true})
+        } else pointHistory(false,a,t)
       }
+      chart.onpointermove = e => {
+        if (inspectedTime == null && e.pointerType !== 'touch') locate(e,false)
+      }
+      chart.onclick = e => locate(e,true)
+      chart.onpointerleave = chart.onpointercancel = restore
     }
     for (const row of $('archive').querySelectorAll('tr[data-k]'))
       if (metrics[row.dataset.k])

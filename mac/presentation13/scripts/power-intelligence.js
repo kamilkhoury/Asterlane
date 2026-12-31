@@ -158,27 +158,39 @@ const power143 = (() => {
       codes:new Set(),label:status || 'Recorded values'}
   }
 
-  function circuit(r) {
-    const {direction,display,status,b} = r
-    const output = direction==='out', drawing = !status && b.input>0
-    const flow = direction==='in' || output
-    const line = flow ? (output?'var(--danger109)':'var(--action)') : 'var(--edge)'
-    const feed = drawing?'var(--action)':'var(--edge)'
-    const box = (y,name,text,color) => '<g transform="translate(1 '+y+')">' +
-      '<rect width="95" height="48" rx="8" fill="var(--layer)" stroke="var(--edge)"/>' +
-      '<text x="47" y="17">'+name+'</text><text x="47" y="36" fill="'+color+'" font-size="15" font-weight="650">'+esc(text)+'</text></g>'
-    return '<svg aria-hidden="true" viewBox="0 0 288 122" text-anchor="middle" fill="var(--secondary)" font-size="12">' +
-      '<g fill="none" stroke-width="3"><path d="M94 30H119C151 30 123 61 159 61" stroke="'+feed+'"/>' +
-      '<path d="M94 92H119C151 92 123 61 159 61" stroke="'+line+'"/>' +
-      '<path d="M158 61H195" stroke="'+(status?'var(--edge)':'var(--text)')+'"/></g>' +
-      (drawing ? '<path d="M106 24l9 6-9 6Z" fill="'+feed+'"/>' : '') +
-      (flow ? '<path d="'+(output?'M106 86l9 6-9 6Z':'M115 86l-9 6 9 6Z')+'" fill="'+line+'"/>' : '') +
-      box(6,'Input',display.input,drawing?feed:'var(--text)') +
-      box(68,'Battery',display.signed,flow?line:'var(--text)') +
-      '<g stroke="var(--secondary)" stroke-width="2">'+Array.from({length:8},(_,i)=>
-        '<path d="M'+(204+i*10)+' 14v8m0 78v8M189 '+(26+i*10)+'h10m78 0h10"/>').join('')+'</g>' +
-      '<rect x="197" y="20" width="82" height="82" rx="11" fill="var(--text)"/>' +
-      '<g fill="var(--panel)"><text x="238" y="55">Demand</text><text x="238" y="76" font-size="15" font-weight="650">'+esc(display.load)+'</text></g></svg>'
+  // Compare simultaneous readings only. A rating is never a measured supply.
+  function circuit({direction,display,status,b,held,archived}) {
+    const charging = direction==='in'
+    const total = charging ? b.input : b.load
+    const first = charging ? b.load : b.input
+    const second = Math.abs(b.net)
+    const labels = charging ? ['System','Charging','Adapter input'] : ['Adapter','Battery','System demand']
+    const values = charging ? [display.load,display.signed,display.input] : [display.input,display.signed,display.load]
+    const summary = labels.map((label,i)=>label+' '+values[i]).join(' · ')
+    if (status || !(total>0) || first>total || second>total || Math.abs(first+second-total)>.16)
+      return '<div class="unpaired152">'+esc(status || 'No matched power split')+'<small>'+esc(summary)+'</small></div>'
+    const share = second / total
+    const pct = share===0 ? '0%' : share===1 ? '100%' : share<.01 ? '<1%' : share>.99 ? '>99%' : Math.round(100*share)+'%'
+    const note = pct + (charging ? ' of input charging the battery' : ' of demand from battery')
+    const accent = charging ? 'var(--action)' : 'var(--danger109)'
+    const upper = charging ? 'var(--trace)' : 'var(--action)'
+    const ribbon = (y,h,offset,color) => {
+      if (!h) return ''
+      const d = 'M100 '+y+' C150 '+y+' 135 '+offset+' 184 '+offset
+      return '<path d="'+d+'" stroke="'+color+'" stroke-width="'+h+'" opacity=".24"/>' +
+        '<path d="'+d+'" stroke="'+color+'" stroke-width="1.6"/>' +
+        '<path d="M'+(charging ? '119 '+(y-5)+'l-6 5 6 5' : '110 '+(y-5)+'l6 5-6 5')+'" stroke="'+color+'" stroke-width="2"/>'
+    }
+    const node = (x,y,i,color) => '<text x="'+x+'" y="'+y+'">'+labels[i]+'</text>' +
+      '<text x="'+x+'" y="'+(y+21)+'" font-size="16" font-weight="650" fill="'+color+'">'+esc(values[i])+'</text>'
+    const h = share*42
+    return '<button class="split152" onclick="open61(3)" aria-label="'+esc(summary+' · '+note+' · Inspect power')+'">' +
+      '<svg viewBox="0 0 302 128" aria-hidden="true" font-size="12" fill="var(--secondary)">' +
+      '<g fill="none">'+ribbon(31,42-h,64-h/2,upper)+ribbon(97,h,85-h/2,accent)+'</g>' +
+      '<path d="M184 43v'+(42-h)+'" stroke="'+upper+'" stroke-width="5"/>' +
+      '<path d="M184 85v-'+h+'" stroke="'+accent+'" stroke-width="5"/>' +
+      node(0,25,0,upper)+node(0,91,1,h ? accent : 'var(--secondary)')+node(198,58,2,'var(--text)')+'</svg>' +
+      '<span>'+esc(note)+(held || archived ? '' : ' ↗')+'</span></button>'
   }
   function eventLink() {
     const link = $('change150')
@@ -203,8 +215,16 @@ const power143 = (() => {
     $('source150').textContent = r.archived ? r.age : r.when || r.age
     const svg = circuit(r)
     if ($('circuit150').dataset.render!==svg) {
-      $('circuit150').innerHTML = svg
-      $('circuit150').dataset.render = svg
+      const host = $('circuit150')
+      const template = document.createElement('template')
+      template.innerHTML = svg
+      const next = template.content.firstElementChild
+      const button = host.querySelector('button')
+      if (button && next.matches('button')) {
+        button.setAttribute('aria-label',next.getAttribute('aria-label'))
+        button.replaceChildren(...next.childNodes)
+      } else host.replaceChildren(next)
+      host.dataset.render = svg
     }
     eventLink()
     if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label',label)

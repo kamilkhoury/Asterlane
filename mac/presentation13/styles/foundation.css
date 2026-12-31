@@ -1030,7 +1030,7 @@ tbody tr.chosen {
   border-right: 1px solid var(--line);
   color: var(--mut);
 }
-.sensor:last-child {
+.sensor:last-of-type {
   border: 0;
 }
 .sensor span {
@@ -2233,7 +2233,7 @@ button[aria-pressed='true']:not(.sensor) {
   #sensors {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  #sensors .sensor:last-child {
+  #sensors .sensor:last-of-type {
     grid-column: span 2;
   }
   #transports52 {
@@ -2927,7 +2927,7 @@ body:not(.mini) tbody tr:hover {
   #overview #sensors {
     grid-template-columns: 1fr 1fr;
   }
-  #sensors .sensor:last-child {
+  #sensors .sensor:last-of-type {
     grid-column: 1/-1;
   }
   .route82 {
@@ -3170,7 +3170,7 @@ body:not(.mini) td {
   line-height: 1.1;
 }
 #sheet83 #sensors .sensor:nth-child(3) strong,
-#sheet83 #sensors .sensor:last-child strong {
+#sheet83 #sensors .sensor:last-of-type strong {
   font-size: clamp(17px, 1.86cqw, 26px);
 }
 #sheet83 #sensors .sensor small {
@@ -3341,7 +3341,7 @@ body:not(.mini) td {
     transition: background 0.14s;
   }
 }
-#sheet83 #sensors .sensor:last-child small {
+#sheet83 #sensors .sensor:last-of-type small {
   display: block;
   grid-area: 3/1;
   line-height: 13px;
@@ -3349,13 +3349,13 @@ body:not(.mini) td {
   color: #994323;
   font: 11px var(--mono);
 }
-#sheet83 #sensors .sensor:last-child {
+#sheet83 #sensors .sensor:last-of-type {
   grid-template-rows: 16px 24px 14px;
 }
-#sheet83 #sensors .sensor:last-child .wave83 {
+#sheet83 #sensors .sensor:last-of-type .wave83 {
   grid-row: 1/4;
 }
-#sheet83 #sensors .sensor:last-child strong {
+#sheet83 #sensors .sensor:last-of-type strong {
   color: #165580;
 }
 #jobs83 .job83 strong {
@@ -3378,7 +3378,7 @@ body:not(.mini) td {
   background: var(--tint101, #363c3d);
 }
 @media (max-width: 680px) {
-  #sheet83 #sensors .sensor:last-child strong {
+  #sheet83 #sensors .sensor:last-of-type strong {
     font-size: 15px;
   }
 }

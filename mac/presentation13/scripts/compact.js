@@ -324,7 +324,10 @@ function mini84() {
     chart.setAttribute('viewBox', '0 0 200 32')
     chart.style.color = 'var(--info102)'
     chart.innerHTML = profile84(a, hi - lo, 'mini' + i, 30, 28, 200, key, times, lo)
-    let coverage = compactCoverage109(a)
+    // Each short tick marks a measured interval, including a true zero.
+    const ticks = times.map((t,j) => t==null ? '' : 'M'+((j+.5)*200/64).toFixed(1)+' 30v2').join('')
+    if (ticks) chart.insertAdjacentHTML('beforeend','<path stroke="var(--action)" stroke-width="2" d="'+ticks+'"/>')
+    let coverage = compactCoverage109(a) + ' · Ticks show sampled intervals'
     if (key === 'compressed') {
       const m = memoryCapacity112(s)
       const signal = memorySignal114(m, s.pressure, current85())

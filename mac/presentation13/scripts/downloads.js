@@ -155,8 +155,7 @@ function points88() {
   $('earlier88').disabled = start <= oldest
   $('later88').disabled = $('now88').disabled = past88 == null
   $('period88').textContent =
-    (past88 == null ? 'Live' : 'History') +
-    ' · ' +
+    'Ends ' +
     new Date(end * 1000).toLocaleString([], {
       month: 'short',
       day: 'numeric',
