@@ -53,3 +53,117 @@
     box-shadow: none;
   }
 }
+
+/* The rail always sits on pine, including when the reading surface is light. */
+html:root {
+  --canvas:#0a1b1a; --panel:#132b29; --layer:#1a3632;
+  --edge:#354f49; --text:#eefaf4; --secondary:#b1c9c2;
+  --action:#71e6c2; --trace:#99ceff; --picked:#21493f;
+  --rail-surface:#0c2321;
+}
+html:root.sage {
+  --canvas:#ebf1ee; --panel:#fcfefc; --layer:#edf5f1;
+  --edge:#cadcd5; --text:#112f2c; --secondary:#486560;
+  --action:#006e59; --trace:#265ea4; --picked:#d7eee5;
+  --rail-surface:#102f2b;
+}
+html body:not(.mini) #head :is(#nav,.brand) {
+  --panel:var(--rail-surface); --action:#91ead1; --secondary:#b5d2c8;
+  --focus:#9decd5; --text:#ecfaf5; --picked:#1d453f;
+  background:var(--rail-surface) !important;
+  border-color:var(--rail-surface);
+  color:var(--text);
+}
+html body:not(.mini) #head .brand :is(em,.letter84) {color:var(--text)}
+html body:not(.mini) #head .brand .sig84 {color:#8aefd0 !important}
+html body:not(.mini) #head .brand .sig84 .seed {fill:white}
+html body #head #nav #returnView:disabled {opacity:.62;cursor:default}
+html body #head #nav #returnView span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+html body #head #nav #jump {
+  color:var(--text);background:#0a2925;border:1px solid #41625a;
+}
+html body #head #nav #jump kbd,html body #head #nav #modeTag {
+  color:var(--secondary);background:transparent
+}
+html body #head #nav button:not(#jump) {font-size:14px;font-weight:510}
+html body #head #nav button:not(.active) svg {color:#a6cebf}
+html body #head #nav button:hover:not(.active) {background:#234c43;color:white}
+html body #head #nav button.active:not(#jump) {
+  background:#c6f3df !important;color:#083d32 !important;box-shadow:none;font-weight:660
+}
+html body #head #nav button.active:not(#jump) svg {color:#08634f}
+html body #head #nav button:focus-visible {outline-offset:-3px !important}
+html body #head #nav button.active:focus-visible {outline-color:#235c9d !important}
+html body #head #nav label {color:#a5c6ba;font:680 11px/1.4 var(--face84);letter-spacing:.105em}
+@media(min-width:1021px) {
+  html body #head #nav {padding:6px 4px 15px 10px;gap:2px}
+  html body #head #nav button:not(#jump) {
+    min-height:clamp(33px,4vh,42px);padding-block:6px;gap:9px
+  }
+  html body #head #nav label {margin:14px 0 4px;padding-left:6px}
+  html body #head #nav #returnView {min-height:32px;font-size:13px}
+  @container (min-width:174px) {
+    html body #head #nav button[id^=nav] {padding-inline:10px 6px;gap:10px}
+  }
+}
+html body #head > header {background:var(--canvas);border-color:var(--edge)}
+html body #head #rail46 {background:var(--panel)}
+html body:not(.mini) section.show h1 {font-weight:690;letter-spacing:-.044em}
+html body section.show .headingSymbol {border-radius:9px}
+html body section.show .sectionLinks {gap:3px;margin:6px 0 12px;padding:0 0 7px}
+html body section.show .sectionLinks button:not(.densitySwitch) {
+  background:transparent;color:var(--secondary);border-radius:6px;padding:5px 9px;font-weight:590
+}
+html body section.show .sectionLinks button:not(.densitySwitch):hover,
+html body section.show .sectionLinks button[aria-pressed=true]:not(.densitySwitch) {
+  background:var(--picked);color:var(--action);border-color:transparent;
+  box-shadow:inset 0 -2px var(--action)
+}
+html body section.show .sectionLinks .densitySwitch {background:var(--panel)}
+html body section.show .card:not(.volume95) {border-radius:14px}
+html body section.show :is(.card,.print84) :is(h2,h3) {text-wrap:balance}
+html body section.show .scroll tbody tr {font-variant-numeric:tabular-nums}
+html body section.show .scroll tbody tr:focus-within {background:var(--picked)}
+html body section.show .scroll thead th {font-weight:630;letter-spacing:.012em}
+html body section.show details>summary {min-height:32px;line-height:1.4}
+html body section.show details:not([open])>summary:hover {color:var(--action)}
+html body section.show .print84 {box-shadow:var(--lift109)}
+@media(max-width:720px) {
+  html body section.show .sectionLinks {gap:3px;margin:5px 0 8px;padding:0 0 6px}
+  html body section.show .sectionLinks button:not(.densitySwitch) {padding:4px 6px}
+}
+
+/* Widget text, chart and backdrop must resolve in the same palette. */
+html body.mini #mini #miniTabs {
+  border:1px solid var(--edge);padding:3px;background:var(--layer);border-radius:11px
+}
+html body.mini #mini #miniTabs button {min-height:31px;background:transparent;color:var(--secondary)}
+html body.mini #mini #miniTabs button[aria-pressed=true] {
+  background:var(--action);color:var(--panel);font-weight:670
+}
+html body.mini #mini #miniBody #peek84 {
+  background:var(--layer);border:1px solid var(--edge);color:var(--text);gap:9px;
+  padding:12px;border-radius:12px
+}
+html body.mini #mini #peek84 .unit84 > * {white-space:normal;overflow-wrap:anywhere}
+html body.mini #mini #peek84 .unit84 :is(small,span) {color:var(--secondary)}
+html body.mini #mini #peek84 .unit84 strong:not([data-cue]) {color:var(--text)}
+html body.mini #mini #peek84 .dial84 {fill:var(--text);flex:none;width:76px}
+html body.mini #mini #peek84 .dial84 circle:first-child {stroke:var(--edge)}
+html body.mini #mini #peek84 svg:not(.dial84) {width:44%;min-width:62px}
+html body.mini #mini #miniBody .peek {border-color:var(--edge);color:var(--secondary);padding-inline:5px}
+html body.mini #mini #miniBody .peek b {color:var(--text);font-weight:580}
+html body.mini #mini #miniBody :is(.peek,.card,#peek84):hover {
+  background:var(--picked);box-shadow:inset 0 0 0 1px var(--action)
+}
+html body.mini #mini #miniBody .grid .card {border-radius:11px}
+html body.mini #mini #miniBody :focus-visible {outline-offset:-3px !important}
+@media(prefers-reduced-motion:no-preference) {
+  html body #head #nav button,html body section.show .sectionLinks button {
+    transition:background-color .11s ease-out
+  }
+}
+@media(max-width:1020px) {
+  html body #head #nav label {font-size:0;min-height:1px;border-color:#45665d}
+  html body #head #nav #modeTag {display:none}
+}

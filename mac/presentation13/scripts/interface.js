@@ -7,8 +7,8 @@ const viewSections = {
   history: ['historyTrace:Timeline', 'archive:Records', 'events:Events'],
   jobs: ['mix84:Top groups', 'list:Workloads', 'inspect:Selection'],
   inference: ['decode84:Performance', 'inferenceStats:Clients', 'routing:Routing', 'inferenceBody:Runtime'],
-  downloads: ['ledger14:Records', 'mirror85:Models', 'bandwidth107:Bandwidth', 'watch86:Coverage', 'desk105:Decisions', 'receipt85:Manual checks', 'live131:Connections'],
-  queue: ['queue84:Stages', 'policy:Pacing', 'queueBody:Work'],
+  downloads: ['ledger14:Records', 'mirror85:Models', 'browser85:Browser', 'bandwidth107:Bandwidth', 'watch86:Coverage', 'desk105:Decisions', 'receipt85:Manual checks', 'live131:Connections'],
+  queue: ['queue84:Stages', 'queueBody:Work', 'policy:Pacing'],
   priorities: ['decision:Active policy', 'ranked:Candidates', 'changes:Changes'],
   system: ['chip120:Compute', 'groups120:Inventory', 'machine80:Hardware map', 'equipment:Components', 'energy:Power'],
   storage: ['volumes:Capacity', 'storageSMB138:SMB', 'detail95:Selection', 'traffic:Activity', 'auditDisk:Space accounting'],
@@ -30,8 +30,7 @@ function inspectSection(id) {
   if (!target.hasAttribute('tabindex') && target.tabIndex < 0) target.tabIndex = -1
   target.focus({ preventScroll: true })
   // A wrapped header can be taller than the standard disclosure inset.
-  if (target.closest('.smb138'))
-    target.style.scrollMarginTop = Math.ceil($('head').getBoundingClientRect().bottom + 24) + 'px'
+  target.style.scrollMarginTop = Math.ceil($('head').getBoundingClientRect().bottom + 24) + 'px'
   target.scrollIntoView({ block: 'start' })
 }
 
@@ -72,7 +71,13 @@ function buildSectionBar(root) {
   symbol.innerHTML = icon(root.id)
   heading.prepend(symbol)
   const host = heading.parentElement === root ? heading : heading.parentElement
-  host.after(bar)
+  if (root.id === 'downloads') {
+    const links = document.createElement('details')
+    links.id = 'transferNavigation'
+    links.innerHTML = '<summary>Jump to</summary>'
+    links.append(bar)
+    host.append(links)
+  } else host.after(bar)
   sectionBars.set(root.id, entries)
 }
 function refreshInterface() {
@@ -90,6 +95,11 @@ for (const key of Object.keys(viewSections)) buildSectionBar($(key))
 try { setDensity(localStorage.getItem('denseRows') === '1') } catch { setDensity(false) }
 // Keep the incident list and selected map in reach even with long diagnostic histories.
 $('limits84').before($('response121'))
+// Keep the first actionable evidence ahead of general guidance and tuning.
+$('queueBody').after($('pacingPlan'))
+$('mix84').before($('sample109'))
+$('barinference').after($('decode84'))
+
 // Keep source, time and map actions together. Historical charts follow the map.
 const trends = document.createElement('div')
 trends.className = 'routeTrends'

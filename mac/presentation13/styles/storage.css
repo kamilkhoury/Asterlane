@@ -581,3 +581,71 @@ body.mini #head .brand span {
   #network #scene90:not(:has(p,.printerStrip13)) {display:none}
   #pathList109 {display:block}
 }
+
+#network #sourceCoverage111 {container-type:inline-size}
+@container (max-width:510px) {
+  #network .sourceGrid111 {grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr))}
+  #network .sourceGrid111 > div {padding:9px}
+  #network .sourceGrid111 > div > div {font-size:12px;gap:5px}
+  #network .sourceGrid111 strong {font-size:15px}
+}
+/* Use the same controls and observations in expanded and narrow path views. */
+#map .mapFrame {container-type:inline-size}
+#map .mapList150 {display:none}
+#map .mapList150 button {
+  display:grid;gap:3px;position:relative;white-space:normal;text-align:left;
+  justify-items:start;overflow-wrap:anywhere;height:auto;padding:10px 12px;
+  width:100%;border-radius:10px;font-variant-numeric:tabular-nums
+}
+#map .mapList150 button[aria-pressed=true],
+html body #pathList109 button[aria-pressed=true] {
+  background:var(--picked);box-shadow:inset 3px 0 var(--action);color:var(--text)
+}
+#map .mapList150 button small {color:var(--secondary);font-size:12px}
+#map .mapList150 button small:first-child {font-weight:640;letter-spacing:.06em}
+@container (max-width:805px) {
+  html body #map #mapBoard svg {display:none}
+  #map .mapList150 {display:grid;gap:8px;padding:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+}
+html body #network #grid90.asList150 #scene90 > svg,
+html body #network #grid90.asList150 #scene90:not(:has(p,.printerStrip13)) {display:none}
+html body #network #grid90.asList150 #pathList109 {display:block}
+#network #pathList109 > div {
+  border:1px solid var(--edge);border-radius:10px;gap:6px;padding:9px;
+  margin-bottom:8px;background:var(--panel)
+}
+#network #pathList109 button {min-height:34px;line-height:1.45}
+#network #pathList109 [data-route-node] {font-size:14px;font-weight:630}
+#network #pathList109 [data-route-edge] {color:var(--trace);margin-left:9px}
+#network #routeMode150 {margin-top:12px}
+@container (max-width:546px) { #routeMode150 button {display:none} }
+.hm147 .hm-path150 {display:none}
+@container (max-width:680px) {
+  .hm147 .hm-caption150 {display:none}
+  .hm147 .hm-path150 {display:block}
+}
+html body .hm147 .hm-inspector {
+  padding:15px 17px;border:1px solid var(--edge);border-inline-start:3px solid var(--action);
+  border-radius:10px;background:var(--panel)
+}
+#iot #sourceSummary150, #radio #readoutRF, #storage #planner95 {
+  background:var(--panel);border:1px solid var(--edge);border-radius:12px;
+  color:var(--text);padding:12px 14px;gap:10px
+}
+#radio #readoutRF {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#radio #waterRF {cursor:crosshair}
+#radio .gridRF>div {padding-inline:14px;border-inline-start:2px solid var(--edge)}
+#radio .gridRF strong {letter-spacing:-.025em;line-height:1.3}
+#iot #hubSession150 {margin:10px 0;padding:12px;border-radius:10px;background:var(--layer)}
+#iot #sourceSummary150 strong {font-size:15px}
+#storage #planner95 .scope150, #continuity .draft150 .scope150 {
+  font-size:12px;font-weight:640;color:var(--secondary);letter-spacing:.015em
+}
+html body article.volume95 .base97 {padding-top:11px;margin-top:11px;border-top:1px solid var(--edge)}
+#continuity .draft150 {padding:12px;border-radius:10px;border:1px dashed var(--secondary);margin-top:12px}
+#continuity .budgetRail150 {display:flex;border-radius:5px;height:10px;overflow:hidden;background:var(--edge);margin:10px 0}
+#continuity .budgetRail150 i:nth-child(1) {background:var(--secondary)}
+#continuity .budgetRail150 i:nth-child(2) {background:repeating-linear-gradient(45deg,var(--trace) 0 2px,var(--panel) 2px 4px)}
+#continuity .budgetRail150 i:nth-child(3) {background:var(--action)}
+#continuity #admit {background:var(--layer);color:var(--text);font-weight:570;overflow-wrap:anywhere}
+#continuity #runway .stat {letter-spacing:-.025em;line-height:1.25}

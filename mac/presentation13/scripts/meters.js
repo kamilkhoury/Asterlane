@@ -38,7 +38,7 @@ function meter111(el, i, v, up, pair) {
     }
   }
   const msg = labels83[i] + ' · ' + notes.join(' · ') + ' · ' + $('at83').textContent
-  el.setAttribute('aria-label', msg + ' · Open details')
+  el.setAttribute('aria-label', msg + ' · Enter for details, arrow keys to pin and step, Escape to release')
   el.children[0].title = msg
 }
 

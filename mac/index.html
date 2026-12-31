@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="sage"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"><title>Asterlane 1.0.0rc24</title>
+<!doctype html><html lang="en" class="sage"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"><title>Asterlane 1.0.0rc25</title>
 <style>
 :root {
   color-scheme: dark;
@@ -2666,7 +2666,7 @@ body.mini .split80 {
 }
 @media (min-width: 1021px) {
   :root {
-    --rail: clamp(158px, var(--side80, 166px), min(340px, 100vw - 820px));
+    --rail: clamp(158px, var(--side80, 204px), min(340px, 100vw - 820px));
   }
 }
 @media (max-width: 1020px) {
@@ -8346,6 +8346,74 @@ body.mini #head .brand span {
   #network #scene90:not(:has(p,.printerStrip13)) {display:none}
   #pathList109 {display:block}
 }
+
+#network #sourceCoverage111 {container-type:inline-size}
+@container (max-width:510px) {
+  #network .sourceGrid111 {grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr))}
+  #network .sourceGrid111 > div {padding:9px}
+  #network .sourceGrid111 > div > div {font-size:12px;gap:5px}
+  #network .sourceGrid111 strong {font-size:15px}
+}
+/* Use the same controls and observations in expanded and narrow path views. */
+#map .mapFrame {container-type:inline-size}
+#map .mapList150 {display:none}
+#map .mapList150 button {
+  display:grid;gap:3px;position:relative;white-space:normal;text-align:left;
+  justify-items:start;overflow-wrap:anywhere;height:auto;padding:10px 12px;
+  width:100%;border-radius:10px;font-variant-numeric:tabular-nums
+}
+#map .mapList150 button[aria-pressed=true],
+html body #pathList109 button[aria-pressed=true] {
+  background:var(--picked);box-shadow:inset 3px 0 var(--action);color:var(--text)
+}
+#map .mapList150 button small {color:var(--secondary);font-size:12px}
+#map .mapList150 button small:first-child {font-weight:640;letter-spacing:.06em}
+@container (max-width:805px) {
+  html body #map #mapBoard svg {display:none}
+  #map .mapList150 {display:grid;gap:8px;padding:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+}
+html body #network #grid90.asList150 #scene90 > svg,
+html body #network #grid90.asList150 #scene90:not(:has(p,.printerStrip13)) {display:none}
+html body #network #grid90.asList150 #pathList109 {display:block}
+#network #pathList109 > div {
+  border:1px solid var(--edge);border-radius:10px;gap:6px;padding:9px;
+  margin-bottom:8px;background:var(--panel)
+}
+#network #pathList109 button {min-height:34px;line-height:1.45}
+#network #pathList109 [data-route-node] {font-size:14px;font-weight:630}
+#network #pathList109 [data-route-edge] {color:var(--trace);margin-left:9px}
+#network #routeMode150 {margin-top:12px}
+@container (max-width:546px) { #routeMode150 button {display:none} }
+.hm147 .hm-path150 {display:none}
+@container (max-width:680px) {
+  .hm147 .hm-caption150 {display:none}
+  .hm147 .hm-path150 {display:block}
+}
+html body .hm147 .hm-inspector {
+  padding:15px 17px;border:1px solid var(--edge);border-inline-start:3px solid var(--action);
+  border-radius:10px;background:var(--panel)
+}
+#iot #sourceSummary150, #radio #readoutRF, #storage #planner95 {
+  background:var(--panel);border:1px solid var(--edge);border-radius:12px;
+  color:var(--text);padding:12px 14px;gap:10px
+}
+#radio #readoutRF {font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#radio #waterRF {cursor:crosshair}
+#radio .gridRF>div {padding-inline:14px;border-inline-start:2px solid var(--edge)}
+#radio .gridRF strong {letter-spacing:-.025em;line-height:1.3}
+#iot #hubSession150 {margin:10px 0;padding:12px;border-radius:10px;background:var(--layer)}
+#iot #sourceSummary150 strong {font-size:15px}
+#storage #planner95 .scope150, #continuity .draft150 .scope150 {
+  font-size:12px;font-weight:640;color:var(--secondary);letter-spacing:.015em
+}
+html body article.volume95 .base97 {padding-top:11px;margin-top:11px;border-top:1px solid var(--edge)}
+#continuity .draft150 {padding:12px;border-radius:10px;border:1px dashed var(--secondary);margin-top:12px}
+#continuity .budgetRail150 {display:flex;border-radius:5px;height:10px;overflow:hidden;background:var(--edge);margin:10px 0}
+#continuity .budgetRail150 i:nth-child(1) {background:var(--secondary)}
+#continuity .budgetRail150 i:nth-child(2) {background:repeating-linear-gradient(45deg,var(--trace) 0 2px,var(--panel) 2px 4px)}
+#continuity .budgetRail150 i:nth-child(3) {background:var(--action)}
+#continuity #admit {background:var(--layer);color:var(--text);font-weight:570;overflow-wrap:anywhere}
+#continuity #runway .stat {letter-spacing:-.025em;line-height:1.25}
 #ledger14 {
   --edge14: var(--edge101, #425958);
   --tint14: var(--soft101, #223536);
@@ -8747,13 +8815,13 @@ body.mini #head .brand span {
 </style>
 
 <button id="skipContent105" onclick="focusView()">Skip to active view</button>
-<div id="head"><header><button id="changeBrand111" class="brand" aria-haspopup="dialog" aria-label="What changed in Asterlane 1.0.0rc24 build 149" title="What changed in Asterlane 1.0.0rc24 · Build 149"><svg class="sig84" viewBox="0 0 64 64" color="#79dfc6" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M4.2 43.7 21.7 11A11.65 11.65 0 0 1 42.3 11L54 32.9Q48 30 41.1 31.4L33.6 16.6Q32 13.8 30.4 16.6L13.5 47.6Q12.9 49.1 14.8 48.7L41.3 40.4Q53.8 36.5 59 48.2L63 57.5H51.6L49.4 52.4Q48.1 49.4 44.4 50.5L18.1 58.5Q8.7 61.2 4.5 54.2Q1.3 49.5 4.2 43.7Z"/><circle class="seed" fill="#96c9ff" cx="32" cy="31.5" r="5.9"/><path class="absent84" d="M26 31.5H38" stroke="#ffc277" stroke-width="5" stroke-linecap="round"/></svg><span><svg xmlns="http://www.w3.org/2000/svg" class="letter84" viewBox="-1 -1 185 38" fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 31 13 6Q15 2 17 6L27 31 M8 21H22 M45 14C40 10 31 12 31 17S45 20 45 26S35 33 30 29 M54 6V25Q54 32 62 31 M50 13H62 M68 21H85C85 8 67 9 67 22Q68 36 84 29 M92 31V13 M92 21Q94 12 102 12 M109 4V31 M132 13V31 M132 22C132 8 115 10 115 22S132 35 132 22 M140 31V13 M140 20Q141 12 148 12Q156 12 156 20V31 M163 21H180C180 8 162 9 162 22Q163 36 179 29"/></svg></span><em>1.0.0rc24<br>149</em></button>
+<div id="head"><header><button id="changeBrand111" class="brand" aria-haspopup="dialog" aria-label="What changed in Asterlane 1.0.0rc25 build 150" title="What changed in Asterlane 1.0.0rc25 · Build 150"><svg class="sig84" viewBox="0 0 64 64" color="#79dfc6" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M4.2 43.7 21.7 11A11.65 11.65 0 0 1 42.3 11L54 32.9Q48 30 41.1 31.4L33.6 16.6Q32 13.8 30.4 16.6L13.5 47.6Q12.9 49.1 14.8 48.7L41.3 40.4Q53.8 36.5 59 48.2L63 57.5H51.6L49.4 52.4Q48.1 49.4 44.4 50.5L18.1 58.5Q8.7 61.2 4.5 54.2Q1.3 49.5 4.2 43.7Z"/><circle class="seed" fill="#96c9ff" cx="32" cy="31.5" r="5.9"/><path class="absent84" d="M26 31.5H38" stroke="#ffc277" stroke-width="5" stroke-linecap="round"/></svg><span><svg xmlns="http://www.w3.org/2000/svg" class="letter84" viewBox="-1 -1 185 38" fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 31 13 6Q15 2 17 6L27 31 M8 21H22 M45 14C40 10 31 12 31 17S45 20 45 26S35 33 30 29 M54 6V25Q54 32 62 31 M50 13H62 M68 21H85C85 8 67 9 67 22Q68 36 84 29 M92 31V13 M92 21Q94 12 102 12 M109 4V31 M132 13V31 M132 22C132 8 115 10 115 22S132 35 132 22 M140 31V13 M140 20Q141 12 148 12Q156 12 156 20V31 M163 21H180C180 8 162 9 162 22Q163 36 179 29"/></svg></span><em>1.0.0rc25<br>150</em></button>
 <button id="clock" aria-haspopup="dialog" title="Inspect this sample, workload evidence and collector costs"><span id="live">LIVE</span> <small id="stamp"></small></button><div class="row"><select id="jump86" hidden aria-label="Jump to section"></select><button hidden id="outboundList" aria-haspopup="dialog" aria-label="LuLu outbound rules" title="Review LuLu rules for new outbound connections across all apps and ports"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2 17 5v5q0 4-7 8-7-4-7-8V5Z"/><path d="M7 12l6-5m-4 0h4v4"/></svg>LuLu</button><button id="appearance101" onclick="theme101(!document.documentElement.classList.contains('sage'),true)"></button><button id="pin" title="Keep on top on this display. Unpin before moving to another display." onclick="send('pinWindow')">Pin</button><button id="compact" onclick="send('toggle')">Compact</button><button id="export" onclick="send('export')">Export</button><button id="exit" onclick="send('quit')">Quit</button></div></header>
 <div id="rail46"><button id="watts46" onclick="energy46()"></button><button id="manage46" onclick="panel46()">Processes</button></div>
 <div id="notice"></div><nav id="nav" aria-label="Views"></nav></div><div id="mini"><div id="miniTabs" role="group" aria-label="Compact views"><button onclick="miniPage=0;paint()">Overview</button><button onclick="miniPage=1;paint()">Work</button><button onclick="miniPage=2;paint()">Traffic</button><button onclick="miniPage=3;paint()">Power</button></div><button id="miniNote" onclick="go('signals')"></button><div id="miniBody"></div><button id="mJump" onclick="go('overview')">Full dashboard ↗</button></div>
 <dialog id="whatChanged111" aria-labelledby="changeTitle111">
   <div class="spread">
-    <div><small>Asterlane 1.0.0rc24 · Build 149</small><h2 id="changeTitle111">What changed</h2></div>
+    <div><small>Asterlane 1.0.0rc25 · Build 150</small><h2 id="changeTitle111">What changed</h2></div>
     <button id="closeChanges111">Close</button>
   </div>
   <div class="releaseSwitch" role="group" aria-label="Change source">
@@ -8763,6 +8831,8 @@ body.mini #head .brand span {
   <button id="openSample130" aria-haspopup="dialog">Inspect measurements</button>
   <div id="releasePanel111">
     <div id="buildNotes111">
+      <h3>Build 149 → 150</h3>
+      <p>Follow a moment across resource history, retrace your route with Back and use the revised compact tabs. The dashboard shares navigation, surface colors and focus cues across all sixteen views.</p>
       <h3>Build 148 → 149</h3>
       <p>Read battery reserve, adapter coverage, demand and signed flow independently. The five-minute change and protection stage are separate from the latest sample.</p>
       <h3>Build 147 → 148</h3>
@@ -9059,7 +9129,7 @@ body.mini #head .brand span {
 <div class="grid" id="runway"></div>
 <div class="pair"><div class="card"><h2>Capacity planner</h2><p>Estimate the cost of starting another job. Include model weights, context and application overhead in the request.</p>
 <form id="budgets"><div id="choices"></div><div class="row"><button id="applyPolicy">Apply policy</button><span class="small" id="savedPolicy"></span></div></form>
-<div class="well" id="admit"></div></div><div class="card"><h2>What occupies memory?</h2><div id="groups"></div>
+<div class="draft150"><span class="scope150">RAM estimate · preview only</span><div id="budget150"></div></div><div class="well" id="admit"></div></div><div class="card"><h2>What occupies memory?</h2><div id="groups"></div>
 <p>Process footprints can overlap and omit restricted processes. The reserve is a planning target capped at 35% of RAM. It is not locked memory.</p></div></div>
 <div id="protection"></div>
 <div class="card stack"><h2>Ask Asterlane</h2><p>Answers use current measurements. No prompt leaves your computer. Local model analysis is optional and uses the managed queue.</p>
@@ -9097,7 +9167,7 @@ body.mini #head .brand span {
 <div class="spread"><h2>Network map</h2><b id="clock90"></b></div>
 <div class="tools90"><button onclick="$('grid90').scrollIntoView({block:'center'})">Address map ↓</button><button onclick="$('links82').scrollIntoView({block:'start'})">Physical ports ↓</button><button onclick="$('devices51').scrollIntoView({block:'start'})">Inventory ↓</button><span id="focusRoute109"></span></div><details id="layers10" ontoggle="if(this.open&&s)map10('network10')"><summary onclick="event.stopPropagation()">Controllers &amp; external sensors</summary><div id="network10" class="field10"></div></details><details id="fabric94"  hidden><summary onclick="event.stopPropagation()">Network paths　<span id="head94"></span></summary><div id="body94"></div><small id="scopeNote94" hidden>Only this panel follows the selected site. The charts and session map below show local observations.</small></details><div id="route91"></div><div class="scope92"><small>↓ Downstream　 ↑ Upstream　 ·　Each panel uses its own scale</small><select id="scope92" aria-label="Trend interval" onchange="trail92(lastView92)"><option value="300">5 minutes</option><option value="900">15 minutes</option><option value="1800">30 minutes</option></select></div><div id="trail92"></div><div id="expand92" hidden></div><div id="media91" class="medium91"></div><div id="associationEvidence"></div><div id="access91"></div><div id="explain91"></div><div id="coverage90"></div>
 <div class="tools90"><input type="search" id="find90" placeholder="Address, app, account or file" aria-label="Filter network observations"><select id="lens90" aria-label="Map layer"><option>All addresses</option><option>Active sessions</option><option>NAS traffic</option><option>Service events</option><option>Review</option><option>Wired</option><option>2.4 GHz</option><option>5 GHz</option><option>Router clients</option><option>Uploads</option><option>Wireless devices</option><option>Printers</option></select><button id="prev90" aria-label="Previous addresses">‹</button><small id="page90"></small><button id="next90" aria-label="Next addresses">›</button></div>
-<details id="evidence93" ontoggle="draw93(lastView92)"><summary onclick="event.stopPropagation()" id="summary93">Evidence</summary><div class="tabs93"><button data-view93="identity" onclick="choose93('identity')">Devices</button><button data-view93="ports" onclick="choose93('ports')">Switch ports</button><button data-view93="files" onclick="choose93('files')">File events</button><button data-view93="requests" onclick="choose93('requests')">Upload requests</button><input id="search93" type="search" aria-label="Search evidence" placeholder="Filter evidence" oninput="draw93(lastView92)"></div><p id="note93"></p><div id="results93"></div></details><div id="legend92"><span><i style="color:#89c4ff"></i>Mac</span><span><i style="color:#6ce0be"></i>NAS</span><span><i class="keyDot"></i>Association / log</span><span>→ Data direction</span><span style="color:var(--amber)">! Review</span><button onclick="layer91(9)">Uploads ↗</button></div><div id="grid90"><div><div id="scene90"></div><div id="pathList109"></div></div><div id="detail90" tabindex="-1" aria-label="Selected address details"></div></div>
+<details id="evidence93" ontoggle="draw93(lastView92)"><summary onclick="event.stopPropagation()" id="summary93">Evidence</summary><div class="tabs93"><button data-view93="identity" onclick="choose93('identity')">Devices</button><button data-view93="ports" onclick="choose93('ports')">Switch ports</button><button data-view93="files" onclick="choose93('files')">File events</button><button data-view93="requests" onclick="choose93('requests')">Upload requests</button><input id="search93" type="search" aria-label="Search evidence" placeholder="Filter evidence" oninput="draw93(lastView92)"></div><p id="note93"></p><div id="results93"></div></details><div id="legend92"><span><i style="color:#89c4ff"></i>Mac</span><span><i style="color:#6ce0be"></i>NAS</span><span><i class="keyDot"></i>Association / log</span><span>→ Data direction</span><span style="color:var(--amber)">! Review</span><button onclick="layer91(9)">Uploads ↗</button></div><div class="spread" id="routeMode150"><small>Arrows show byte direction. Lines without arrows indicate an association.</small><button type="button" aria-pressed="false" aria-controls="grid90" onclick="listMode150(this)">List view</button></div><div id="grid90"><div><div id="scene90"></div><div id="pathList109"></div></div><div id="detail90" tabindex="-1" aria-label="Selected address details"></div></div>
 <div class="tools90"><button id="back90">−1 min</button><input type="range" id="time90" aria-label="Network replay" min="0" max="1"><button id="forward90">+1 min</button><button id="now90">Live</button></div>
 <small id="note90"></small><details id="outside91"><summary onclick="event.stopPropagation()">Internet endpoints · this Mac</summary><p>Traffic direction is relative to the Mac. A received byte does not establish who initiated a connection. Other devices contribute to the terminal totals above.</p><div id="external91"></div></details>
 <details><summary onclick="event.stopPropagation()">How to read this map</summary><p>Arrows point in each measured direction. Cable and radio symbols use router observations. Lines connect an address to the observer reporting it. Teal marks NAS sessions, blue marks Mac sessions, dashed lines mark cache or lease evidence. These are logical relationships. Physical links require switch data below. Click an address to inspect both directions. One session may appear on both observers. Rates use separate observation windows and must not be added together.</p><p>NAS counters show TCP activity. A port suggests a service. Only a service event can identify a file or account. Leases are matched at event time. Cache entries, shared accounts and reused addresses cannot establish a person’s identity. Replay uses saved snapshots within 20 seconds of your chosen time.</p></details>
@@ -9152,8 +9222,8 @@ body.mini #head .brand span {
 <div class="card"><div class="spread"><h2>Local inference</h2><button onclick="go('inference')">Inspect ↗</button></div><div id="model"></div></div></div>
 <div class="trio" id="space"></div><div class="card" id="insights"></div></section>
 <section id="priorities"><div class="spread"><h1>Automatic priorities</h1><button id="govern" onclick="if(s)send('govern',s.control.enabled?'off':'on')">Checking…</button></div>
-<div id="audit109" class="work109"></div><div class="hero stack" id="decision"></div><div class="card stack"><h2>Observed workloads</h2><div id="observedPriority"></div></div><div class="pair"><div class="card"><h2>Background candidates</h2><div id="ranked"></div><p>Only eligible background workers enter this ranking. The score uses the highest applicable contribution under pressure — CPU percent, share of disk throughput or GPU milliseconds per second divided by ten. A change requires at least eight seconds of sustained demand.</p></div>
-<div class="card"><h2>Priority changes</h2><div id="changes"></div><p>Protect a running process in Jobs. Its children are excluded while it remains protected. Exclusions reset on relaunch.</p></div></div>
+<div id="audit109" class="work109"></div><div class="hero stack" id="decision"></div><div class="card stack"><h2>Observed workloads</h2><div id="observedPriority"></div></div><div class="pair"><div class="card"><h2>Background candidates</h2><div id="ranked"></div><p>Only eligible background workers enter this ranking. The score uses the highest applicable contribution under pressure. It considers CPU percent, share of disk throughput or GPU milliseconds per second divided by ten. A change requires at least eight seconds of sustained demand.</p></div>
+<div class="card"><h2>Priority changes</h2><div id="changes"></div><p>Protect a running process in Processes. Its children are excluded while it remains protected. Exclusions reset on relaunch.</p></div></div>
 <div class="card stack"><h2>Saved interventions</h2><div id="retainedPriorities"></div><small>Up to 12 completed intervals. Before and during show host CPU. Other activity can affect these readings.</small></div><div class="card"><h2>How the Mac is managed</h2><p>Every process is observed. Eligible background workers from user apps and build or archive tools can yield CPU and disk priority under contention. macOS retains control of GPU, memory and protected processes.</p><p>Foreground work has a 15-second grace period after switching. Known media, browser, transfer, VM, security, database and inference services are excluded. A worker can yield for up to 12 seconds before an 18-second break. Reductions start with one worker and can expand to two under sustained saturation or three during severe pressure.</p><p>Turning automatic priorities off releases managed processes on the next refresh. The Queue tab controls file checks separately. Closing the window keeps monitoring active. Quit to stop.</p></div></section>
 <section id="jobs"><div class="spread"><h1>Processes</h1><div class="row"><select id="source109" aria-label="Filter by launch origin" onchange="paint()"><option value="all">All origins</option><option value="ssh">SSH lineage</option><option value="other">No verified SSH link</option></select><input type="search" placeholder="Job, launcher or PID" id="search" aria-label="Filter processes" oninput="paint()"><select id="group" aria-label="Process grouping" onchange="paint()"><option value="groups">Group by job</option><option value="pids">Individual processes</option></select><button id="freeze" onclick="freezeRows()">Freeze list</button></div></div>
 <div id="switchLive" hidden><p>Processes is frozen. Inspecting <strong id="liveGroup"></strong> will switch to live groups and clear your filters.</p><div class="row"><button id="keepFrozen" onclick="$('switchLive').hidden=true;$('freeze').focus()">Keep frozen list</button><button id="openLive">Switch to live group</button></div></div>
@@ -9175,6 +9245,12 @@ body.mini #head .brand span {
 <small id="testNote122">Check server reads status. A test can load the configured model and wait up to 150 seconds for capacity. Login setup is in the Mac Asterlane menu.</small>
 </article>
 <p id="lock122" role="status" hidden></p>
+<div class="panel122">
+<div class="spread"><h2>Model usage</h2><button onclick="go('inference')">Inspect inference ↗</button></div>
+<div id="usage122"></div>
+<small id="last122"></small>
+<div id="tokens122"></div><small>Lifetime usage from local inference reports. Coverage shows reports received per successful response. Output speed uses measured decoding time. A dash means no measurement.</small>
+</div>
 <div class="columns122">
 <div class="panel122">
 <h2>Local model advice</h2>
@@ -9199,12 +9275,6 @@ body.mini #head .brand span {
 </div>
 </div>
 <div class="panel122">
-<h2>Model usage</h2>
-<div id="usage122"></div>
-<small id="last122"></small>
-<div id="tokens122"></div><small>Lifetime usage from local inference reports. Coverage shows reports received per successful response. Output speed uses measured decoding time. A dash means no measurement.</small>
-</div>
-<div class="panel122">
 <h2>Recent activity</h2>
 <div id="pending122" role="status"></div>
 <ol id="recent122"></ol>
@@ -9224,12 +9294,13 @@ body.mini #head .brand span {
 <label><input type="checkbox" id="lockRF" onchange="paintRF()"> Lock dB scale</label></div>
 <div class="spectrum109"><canvas id="waterRF" height="244" width="1200" aria-label="Signal waterfall, oldest samples at the top"></canvas><i id="cursorRF" hidden aria-hidden="true"></i></div>
 <div class="spread"><small id="lowRF"></small><small id="scaleRF"></small><small id="highRF"></small></div>
-<label>Frequency<input id="binRF" type="range" min="0" aria-label="Inspect frequency bin" style="width:100%" oninput="readRF()"></label><label>Sweep<input id="timeRF" type="range" min="0" aria-label="Inspect sweep time" oninput="readRF()"></label><p id="readoutRF"></p></div>
+<label>Frequency<input id="binRF" type="range" min="0" aria-label="Inspect frequency bin" style="width:100%" oninput="readRF()"></label><label>Sweep<input id="timeRF" type="range" min="0" aria-label="Inspect sweep time" oninput="readRF()"></label><p id="readoutRF"></p><small>Hover to preview. Click a cell or adjust either slider to pin. Escape on a slider resumes peak tracking.</small></div>
 <details><summary onclick="event.stopPropagation()">Reading the spectrum</summary><p>Choose a receiver's rtl_power CSV file to follow its latest sweeps. The receiver runs separately. Brighter cells indicate stronger reported levels within this window. Each cell retains the strongest bin within its interval. No calibration is assumed. A frequency alone cannot identify a transmitter or establish its location.</p></details></div>
 <div class="card"><h2>Bluetooth advertisements</h2><div id="btRF"></div></div>
 </section>
 <section id="iot">
-<div class="spread"><h1>Sensors &amp; IoT</h1><div class="row"><button id="enroll10" onclick="send('import10')">Pair controller</button><button id="map96"  onclick="network96()">Network map ↗</button><button id="pair96" onclick="s.devices96?.host ? send('forget96') : send('connect96')">Connect hub</button></div></div>
+<div class="spread"><h1>Sensors &amp; IoT</h1><div class="row"><button id="enroll10" onclick="send('import10')">Pair controller</button><button id="map96"  onclick="network96()">Network map ↗</button><button id="pair96" disabled onclick="if(!s.devices96?.host&&!s.devices96?.busy)send('connect96')">Connect hub</button></div></div>
+<div class="spread" id="sourceSummary150"><strong>External devices</strong><small id="external150"></small><button type="button" onclick="$('filter95').focus()">Find readings ↓</button></div>
 <div id="fieldMap10" class="field10"></div>
 <div id="deviceNotes10"><details id="incidents10"><summary onclick="event.stopPropagation()" id="alarmLabel10">Sensor alarms</summary><div id="alarms10"></div></details><details id="discovery10"><summary onclick="event.stopPropagation()">Discovery &amp; interfaces</summary><button id="ble10" onclick="send('radio10')">Scan Bluetooth LE · 12 s</button><div id="ports10"></div></details><details><summary onclick="event.stopPropagation()">Device activity</summary><div id="events10"></div></details><div id="compare10"></div><div id="history10"></div></div>
 <div id="room96">
@@ -9245,6 +9316,7 @@ body.mini #head .brand span {
 <div class="spread" id="pages96"><button onclick="page96--;sensors95()">← Previous</button><small id="position96"></small><button onclick="page96++;sensors95()">Next →</button></div>
 </div></div>
 <div class="spread" id="foot96"><span id="status96" role="status"></span><button onclick="$('help96').open=!$('help96').open">Connection guide</button></div>
+<details id="hubSession150" hidden><summary onclick="event.stopPropagation()">Connected hub · session settings</summary><p>Disconnecting clears this local credential and stops hub readings.</p><button id="disconnect150" disabled onclick="if(s.devices96?.host&&!s.devices96.busy)send('forget96')">Disconnect Home Assistant</button></details>
 <details id="help96"><summary onclick="event.stopPropagation()">How access works</summary>
 <p>Nearby services announce their presence on the local network. A name alone cannot identify an owner or grant access. Choose Pair controller for a trusted Asterlane Node or local profile. Inspect its type and address in the native dialog. A serial port can reset a board when opened. Matter and Zigbee devices require supported coordinators or bridges.</p>
 <p>Connect a trusted Home Assistant server by entering its local HTTPS address and a dedicated token in the Mac dialog. The address must resolve to a private IP and present a valid certificate. Access lasts until you disconnect or quit. Disconnecting clears the local credential. Revoke it in the hub if no longer needed.</p>
@@ -9252,7 +9324,7 @@ body.mini #head .brand span {
 <p>For a read-only integration, export iot95.json to Asterlane’s application support directory. The README includes the schema.</p></details>
 </section>
 
-<section id="storage"><div class="spread"><h1>Storage</h1><button onclick="send('folder')">Scan a folder</button></div><div id="planner95"><select id="drive42" aria-label="Volume" onchange="selectedVol=this.value;paint()"></select><label>Plan a copy · GB <input type="number" min="0" step="any" id="copy42" value="100" oninput="volumePlan()"></label><strong id="space42"></strong></div><div id="volumes"></div><div id="detail95"></div><div id="traffic"></div><button onclick="go('iot')">Sensors &amp; IoT ↗</button><div id="auditDisk"></div><div id="shares81" class="card"></div><div class="card"><h2>Where did the space go?</h2><p>Allocated sizes include shared APFS blocks. Deleting files may recover less space than shown. Skips symlinks and other mounted volumes. Hard links count once per scan. APFS clones can share blocks. A scan does not predict reclaimable space.</p><button onclick="go('queue')">See scan results →</button></div></section>
+<section id="storage"><div class="spread"><h1>Storage</h1><button onclick="send('folder')">Scan a folder</button></div><div id="planner95"><span class="scope150">Copy preview · decimal GB</span><select id="drive42" aria-label="Volume" onchange="selectedVol=this.value;paint()"></select><label>Plan a copy · GB <input type="number" min="0" step="any" id="copy42" value="0" oninput="volumePlan()"></label><strong id="space42"></strong></div><div id="volumes"></div><div id="detail95"></div><div id="traffic"></div><button onclick="go('iot')">Sensors &amp; IoT ↗</button><div id="auditDisk"></div><div id="shares81" class="card"></div><div class="card"><h2>Where did the space go?</h2><p>Allocated sizes include shared APFS blocks. Deleting files may recover less space than shown. Skips symlinks and other mounted volumes. Hard links count once per scan. APFS clones can share blocks. A scan does not predict reclaimable space.</p><button onclick="go('queue')">See scan results →</button></div></section>
 <section id="downloads"><div class="spread"><h1>Downloads</h1>
 <button id="openHistory136" class="shortcut136" aria-controls="records14" onclick="showHistory136()" hidden>Download history</button>
 <div class="workspaces123" role="group" aria-label="Download workspace">
@@ -9260,12 +9332,7 @@ body.mini #head .brand span {
 <button id="integrity123Button" aria-pressed="false" aria-controls="integrity123" onclick="selectWorkspace123(true)">Integrity</button>
 </div>
 <div class="row ledgerTools" id="transferTools123"><input type="search" id="find85" placeholder="File, app, PID or address" aria-label="Filter transfers" oninput="downloads85()"><button id="downloadsConnections131" aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this)">Connection history</button><button id="refresh106" onclick="refresh106Now()">↻　Refresh</button></div></div><div id="transfers123" role="region" aria-labelledby="transfers123Button">
-<div class="capture134" role="group" aria-label="Sampled network evidence" hidden></div>
 <div id="ledger14" class="card unit85" role="region" aria-label="Transfer records" hidden>
-<div id="commands133" role="region" aria-label="Terminal commands" hidden>
-  <div><strong>Terminal</strong><small>Running and recent commands · select to inspect</small></div>
-  <div id="commandRows133"></div>
-</div>
 <div id="tabs14" role="tablist" aria-label="Download sections"></div>
 <div id="records14" role="tabpanel" tabindex="0">
 <div class="spread ledgerHead"><strong id="group14"></strong><small id="health14"></small></div>
@@ -9309,7 +9376,14 @@ body.mini #head .brand span {
 <button onclick="send('pickFolder14')">Add folder…</button>
 <button onclick="send('clearFolders14')">Remove extra folders…</button></div></div>
 <div id="paging14" class="spread" hidden><button onclick="turn14(-1)">Previous</button><small role="status" id="range14"></small><button onclick="turn14(1)">Next</button></div>
-</div></div><div id="macOperation" class="card unit85" hidden><div id="updateProgress"></div><details><summary onclick="event.stopPropagation()">About this reading</summary><p>Apple reports overall operation progress across several steps. This is not a byte count. Only macOS manages recovery and restart.</p><button onclick="send('updates120')">Software Update ↗</button></details></div><div id="summary85"></div><div class="card unit85" id="live131" role="region" aria-labelledby="liveTitle131">
+</div>
+<div id="commands133" role="region" aria-label="Terminal commands" hidden>
+  <div><strong>Terminal</strong><small>Running and recent commands · select to inspect</small></div>
+  <div id="commandRows133"></div>
+</div>
+</div><div id="macOperation" class="card unit85" hidden><div id="updateProgress"></div><details><summary onclick="event.stopPropagation()">About this reading</summary><p>Apple reports overall operation progress across several steps. This is not a byte count. Only macOS manages recovery and restart.</p><button onclick="send('updates120')">Software Update ↗</button></details></div><div id="mirror85"></div><div id="browser85"></div>
+<div class="capture134" role="group" aria-label="Sampled network evidence" hidden></div>
+<div id="summary85"></div><div class="card unit85" id="live131" role="region" aria-labelledby="liveTitle131">
 <div class="spread"><h2 id="liveTitle131">Sampled socket activity</h2><button aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this,direction131,$('find85').value)">Filtered history</button></div>
 <button class="signal131" id="outbound131" aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this,'review')">
   <svg viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v22h24M8 20h4l4-5 4 2 7-10m-6 0h6v6"/><circle cx="8" cy="20" r="2.4"/></svg>
@@ -9322,13 +9396,13 @@ body.mini #head .brand span {
 <button value="sending" aria-controls="flows85" aria-pressed="false">↑ Sending <b>?</b></button>
 <button value="both" aria-controls="flows85" aria-pressed="false">↕ Both <b>?</b></button>
 </div>
-<p>Counts show sockets with measured byte changes, including local traffic. A short connection can fall between samples. Connections moving bytes both ways count in each direction. These samples cannot establish who connected first or identify a file.</p>
+<small>Changes include local traffic. Bidirectional sockets count both ways. Brief connections can be missed. File identity and initiator are unknown.</small>
 <small id="liveCoverage131"></small>
 <div id="flows85"></div>
 </div>
 <div class="card unit85"><div class="spread"><h2>Received by process</h2><button id="receivers131">Show receiving connections ↑</button></div><div id="inboundSummary"></div><details><summary onclick="event.stopPropagation()">Recent receivers · last 2 minutes</summary><p>Includes local traffic, streaming and shared services. Short-lived processes between samples can be missed. Search by process or PID above. See Live connections above for observed peers.</p><div style="overflow:auto;max-height:320px" id="inboundRows"></div></details></div><div class="spread bar106"><small id="time106"></small></div><div class="card unit85" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px"><b>Session policy</b>
 <button onclick="send('band110','Auto')">Auto</button><button onclick="send('band110','Conserve')">Conserve</button><button onclick="send('band110','Observe')">Observe</button>
-<button style="margin-left:auto" onclick="send('link110')">HTTPS download</button><button onclick="send('files111')">Verified copy</button><button onclick="send('tools110')">Terminal tools</button></div><div class="card unit85"><div class="spread"><b>Native transfers</b><button onclick="send('updates120')">Software Update ↗</button></div><div id="native120"></div><p role="status" id="resumeStatus120"></p><small>Duplicate task names are hidden. Only paused tasks that publish resume support in this Mac’s Downloads folder appear here. Other transfers remain in their owning app. Use HTTPS download or Verified copy to manage new work.</small></div><div class="card unit85" id="rec113"></div><div id="bandwidth107"></div><div id="timeline111"><div class="spread"><b>Managed HTTP · payload</b><button id="release111" onclick="pinned111=null;last111=null;timeline111(s.bandwidth107)">Live</button></div><small id="scale111">Waiting for samples</small><div class="plot111" id="plot111" tabindex="0" role="group" aria-label="Payload samples. Arrow keys inspect, Escape returns to live."></div><div id="read111"></div><small>Hover to inspect · click to hold · Esc for live. Each column is a sample. Link rates include NAS traffic.</small></div><div id="mirror85"></div><details id="done106" class="card unit85" hidden><summary onclick="event.stopPropagation()" id="title106"></summary><button id="modelHistory136" class="shortcut136" onclick="showHistory136()" aria-controls="records14" hidden>All download history</button><div id="past106"></div></details><div id="browser85"></div><div id="app91" class="card"><div class="spread"><h2>Traffic by application category</h2><select id="kind91" aria-label="Traffic source" onchange="app91()"><option value="">All processes</option><option>Command line</option><option>Browser / WebKit</option><option>Package manager</option><option>File service</option><option>Update helper</option><option>Application / service</option><option>External</option><option>Local / private</option><option>Kernel</option></select></div><p>Observed network activity on this Mac. Categories use executable names. Short connections may escape sampling. Traffic alone cannot establish a file transfer or update.</p><div class="flows91" id="flows91"></div></div><details id="log88" class="card" ontoggle="downloadHistory88()"><summary onclick="event.stopPropagation()">Transfer readings · last seven days</summary><p>One reading per observed minute. Configured model mirrors include verification events reconstructed from saved receipts. Checks cover the current pass. Totals reflect partial files still on disk. A disappearance does not prove completion.</p><select id="day88" aria-label="Transfer readings interval" onchange="$('entries88').scrollTop=0;downloadHistory88()"><option value="0">0–24 hours ago</option><option value="1">24–48 hours ago</option><option value="2">48–72 hours ago</option><option value="3">72–96 hours ago</option><option value="4">96–120 hours ago</option><option value="5">120–144 hours ago</option><option value="6">144–168 hours ago</option></select><div class="scroll" id="entries88"></div></details><div id="remote85"></div></div>
+<button style="margin-left:auto" onclick="send('link110')">HTTPS download</button><button onclick="send('files111')">Verified copy</button><button onclick="send('tools110')">Terminal tools</button></div><div class="card unit85"><div class="spread"><b>Native transfers</b><button onclick="send('updates120')">Software Update ↗</button></div><div id="native120"></div><p role="status" id="resumeStatus120"></p><small>Duplicate task names are hidden. Only paused tasks that publish resume support in this Mac’s Downloads folder appear here. Other transfers remain in their owning app. Use HTTPS download or Verified copy to manage new work.</small></div><div class="card unit85" id="rec113"></div><div id="bandwidth107"></div><div id="timeline111"><div class="spread"><b>Managed HTTP · payload</b><button id="release111" onclick="pinned111=null;last111=null;timeline111(s.bandwidth107)">Live</button></div><small id="scale111">Waiting for samples</small><div class="plot111" id="plot111" tabindex="0" role="group" aria-label="Payload samples. Arrow keys inspect, Escape returns to live."></div><div id="read111"></div><small>Hover to inspect · click to hold · Esc for live. Each column is a sample. Link rates include NAS traffic.</small></div><details id="done106" class="card unit85" hidden><summary onclick="event.stopPropagation()" id="title106"></summary><button id="modelHistory136" class="shortcut136" onclick="showHistory136()" aria-controls="records14" hidden>All download history</button><div id="past106"></div></details><div id="app91" class="card"><div class="spread"><h2>Traffic by application category</h2><select id="kind91" aria-label="Traffic source" onchange="app91()"><option value="">All processes</option><option>Command line</option><option>Browser / WebKit</option><option>Package manager</option><option>File service</option><option>Update helper</option><option>Application / service</option><option>External</option><option>Local / private</option><option>Kernel</option></select></div><p>Observed network activity on this Mac. Categories use executable names. Short connections may escape sampling. Traffic alone cannot establish a file transfer or update.</p><div class="flows91" id="flows91"></div></div><details id="log88" class="card" ontoggle="downloadHistory88()"><summary onclick="event.stopPropagation()">Transfer readings · last seven days</summary><p>One reading per observed minute. Configured model mirrors include verification events reconstructed from saved receipts. Checks cover the current pass. Totals reflect partial files still on disk. A disappearance does not prove completion.</p><select id="day88" aria-label="Transfer readings interval" onchange="$('entries88').scrollTop=0;downloadHistory88()"><option value="0">0–24 hours ago</option><option value="1">24–48 hours ago</option><option value="2">48–72 hours ago</option><option value="3">72–96 hours ago</option><option value="4">96–120 hours ago</option><option value="5">120–144 hours ago</option><option value="6">144–168 hours ago</option></select><div class="scroll" id="entries88"></div></details><div id="remote85"></div></div>
 <div id="integrity123" role="region" aria-labelledby="integrity123Button" hidden>
 <p id="noCoverage123" hidden>Integrity data unavailable. Automatic checks need the local Asterlane monitor.</p>
 <div class="card" id="watch86" hidden></div><details id="desk105" class="card">
@@ -9338,10 +9412,10 @@ body.mini #head .brand span {
 <div id="rows105"></div></details>
 <details class="card unit85" id="receipt85"><summary onclick="event.stopPropagation()">Optional manual checks · files outside monitored folders</summary><div class="spread"><h2>Content integrity</h2><div><button onclick="send('record85')">Record content</button> <button onclick="send('compare85')">Compare with ID</button></div></div><p id="receiptNote85">SHA-256 · Select a finished file or folder. Keep its ID separately. A match confirms unchanged content since recording.</p></details></div></section><section id="queue"><div class="spread"><h1>Work queue</h1><div class="row"><button onclick="send('folder')">+ Folder inventory</button><button onclick="send('file')">+ SHA-256 check</button></div></div><p id="dispatch130" class="small"></p>
 <div class="opsBand"><strong id="queueCounts"></strong><div id="fileActivity" class="small"></div></div>
-<div class="card stack"><div class="spread"><h2 id="policy"></h2><button id="enable" onclick="if(s)send('mode',s.mode==='Adaptive'?'Observe':'Adaptive')"></button></div><div id="reason"></div>
+<div class="card stack" id="pacingPlan"><div class="spread"><h2 id="policy"></h2><button id="enable" onclick="if(s)send('mode',s.mode==='Adaptive'?'Observe':'Adaptive')"></button></div><div id="reason"></div>
 <div class="row" style="margin-top:12px">Prefer<select id="prefer" aria-label="Queue preference" onchange="send('prefer',this.value)"><option>Balanced</option><option>Inventory</option><option>SHA-256</option></select><small>Pin a job for 15 min. Safety limits take precedence.</small></div></div>
-<div role="status" id="queueReply126"></div><div id="queueBody"></div><div class="card stack"><h2>New task</h2><div class="row stack"><button onclick="send('copy')">Verified copy…</button><button onclick="send('snapshot')">File checkpoint…</button><button onclick="send('database')">SQLite backup…</button><button onclick="send('duplicates')">Find duplicates…</button></div><p>Choose a source and a destination folder. Originals stay in place. Partial copies are rechecked on restart. Checks restart from the beginning. Canceled partials are retained. Save open documents first. For live SQLite choose SQLite backup.</p></div><div class="card stack"><h2>Limits of control</h2><p>Adaptive mode applies only to these Asterlane checks. It can yield to interactive work, hold jobs at safe boundaries and restore them after recovery. Observe mode runs requested checks at a fixed rate. Paused jobs require manual resume. System scheduling is independent. See Priorities for global controls.</p><p>For a busy editor or a long build, inspect the responsible process in Jobs. Use that program’s own controls to cancel it. To pause the configured model, open <button onclick="go('inference')">Local inference ↗</button>.</p></div></section>
-<section id="history"><div class="spread"><h1>History &amp; decisions</h1><div class="row"><button id="changeHistory111" aria-haspopup="dialog">What changed</button><select id="metric" aria-label="History metric" onchange="paint()"></select><select id="compareMetric" aria-label="Compare on the same timeline" onchange="paint()"></select><select id="range" aria-label="History period" onchange="send('range',this.value)"><option>1h</option><option>24h</option><option>7d</option></select></div></div><div id="historyTrace" class="card stack"></div><input type="range" id="scrub" aria-label="History time" min="0" oninput="pointHistory()"><div class="historyCursor"><output id="point42" for="scrub"></output><button id="follow109" disabled>Follow latest</button></div><div class="card stack" id="archive"></div><div class="card stack"><h2>Recent events · this session</h2><div id="events"></div></div></section>
+<div role="status" id="queueReply126"></div><div id="queueBody"></div><div class="card stack"><h2>New task</h2><div class="row stack"><button onclick="send('copy')">Verified copy…</button><button onclick="send('snapshot')">File checkpoint…</button><button onclick="send('database')">SQLite backup…</button><button onclick="send('duplicates')">Find duplicates…</button></div><p>Choose a source and a destination folder. Originals stay in place. Partial copies are rechecked on restart. Checks restart from the beginning. Canceled partials are retained. Save open documents first. For live SQLite choose SQLite backup.</p></div><div class="card stack"><h2>Limits of control</h2><p>Adaptive mode applies only to these Asterlane checks. It can yield to interactive work, hold jobs at safe boundaries and restore them after recovery. Observe mode runs requested checks at a fixed rate. Paused jobs require manual resume. System scheduling is independent. See Priorities for global controls.</p><p>For a busy editor or a long build, inspect the responsible process in Processes. Use that program’s own controls to cancel it. To pause the configured model, open <button onclick="go('inference')">Local inference ↗</button>.</p></div></section>
+<section id="history"><div class="spread"><h1>History &amp; decisions</h1><div class="row"><button id="changeHistory111" aria-haspopup="dialog">What changed</button><select id="metric" aria-label="History metric" onchange="paint()"></select><select id="compareMetric" aria-label="Compare on the same timeline" onchange="paint()"></select><select id="range" aria-label="History period" onchange="send('range',this.value)"><option>1h</option><option>24h</option><option>7d</option></select></div></div><div id="historyTrace" class="card stack"></div><div class="timeControl"><input type="range" id="scrub" aria-label="History time" min="0" oninput="pointHistory()"><div class="historyCursor"><output id="point42" for="scrub"></output><button id="follow109" disabled>Follow latest</button></div></div><div class="card stack" id="archive"></div><div class="card stack"><h2>Recent events · this session</h2><div id="events"></div></div></section>
 <div id="foot" class="spread tiny"></div></main>
 <style>
 /* 11.1 • measurements use the same three semantic tones as the CPU trace. */
@@ -10374,7 +10448,7 @@ function meter111(el, i, v, up, pair) {
     }
   }
   const msg = labels83[i] + ' · ' + notes.join(' · ') + ' · ' + $('at83').textContent
-  el.setAttribute('aria-label', msg + ' · Open details')
+  el.setAttribute('aria-label', msg + ' · Enter for details, arrow keys to pin and step, Escape to release')
   el.children[0].title = msg
 }
 
@@ -10891,7 +10965,64 @@ $('metric').innerHTML = Object.entries(metrics)
   .join('')
 $('metric').value = 'cpu'
 $('compareMetric').innerHTML = '<option value="">Compare with…</option>' + $('metric').innerHTML
+// Views can be revisited without storing data rows, process IDs or action arguments.
+const viewTrail = (() => {
+  const entries = []
+  let restoring = false
+  function update() {
+    const button = $('returnView')
+    const last = entries.at(-1)
+    button.disabled = !last
+    if (!last) {
+      button.title = 'No previous view'
+      button.setAttribute('aria-label', 'Back')
+      return
+    }
+    const label = 'Back to ' + titles[last.name]
+    button.title = label
+    button.setAttribute('aria-label', label)
+  }
+  function leave() {
+    if (restoring) return
+    const root = $(tab)
+    const edge = $('head').getBoundingClientRect().bottom
+    const anchor = [...root.children].find(el => {
+      if (!el.id) return false
+      const rect = el.getBoundingClientRect()
+      return rect.height > 0 && rect.bottom > edge && rect.top < innerHeight
+    })
+    entries.push({
+      name: tab, scroll: scrollY, id: anchor?.id, top: anchor?.getBoundingClientRect().top,
+      integrity: tab === 'downloads' && !$('integrity123').hidden
+    })
+    if (entries.length > 32) entries.shift()
+    update()
+  }
+  function back() {
+    const prior = entries.pop()
+    if (!prior) return
+    restoring = true
+    try {
+      go(prior.name, prior.integrity ? 'integrity' : undefined)
+      const root = $(tab)
+      const node = prior.id && $(prior.id)
+      const visible = node && root.contains(node) && node.getClientRects().length
+      const target = visible ? node : root.querySelector('h1') || root
+      const delta = visible ? target.getBoundingClientRect().top - prior.top : prior.scroll
+      if (!target.hasAttribute('tabindex') && target.tabIndex < 0) target.tabIndex = -1
+      target.focus({preventScroll: true})
+      scrollTo(0, Math.max(0, delta))
+    } finally {
+      restoring = false
+      update()
+    }
+  }
+  return {leave, back}
+})()
+
 function go(name, workspace) {
+  if (s?.portable && name === 'priorities') name = 'jobs'
+  if (name !== tab && !compact) viewTrail.leave()
   if (name === 'downloads') showWorkspace123(workspace === 'integrity')
   if (name !== tab && !routing119) closeTrace119()
   if (compact && s?.portable) {
@@ -10899,7 +11030,6 @@ function go(name, workspace) {
     document.body.classList.remove('mini')
     $('compact').innerText = 'Compact'
   } else if (compact) send('toggle')
-  if (s?.portable && name === 'priorities') name = 'jobs'
   if (name !== tab) window.closeSockets125?.()
   tab = name
   for (let k in pages) {
@@ -11013,7 +11143,7 @@ function fresh(ingesting = false) {
   const expired = previousInference &&
     (previousInference.rate !== output.rate || previousInference.status !== output.status)
   previousInference = output
-  $('changeBrand111').title = 'What changed in Asterlane 1.0.0rc24 · Build 149 · ' +
+  $('changeBrand111').title = 'What changed in Asterlane 1.0.0rc25 · Build 150 · ' +
     (stale ? 'Readings stale' : 'Receiving readings')
   $('live').textContent = stale ? 'STALE' : 'LIVE'
   // Ingestion already schedules one paint, including the board, downloads and header.
@@ -11873,9 +12003,7 @@ function drives() {
         pct +
         '<em>' +
         (ok ? 'occupied' : 'no data') +
-        '</em></span></div></div><div class="rail97"><i style="background:' + signal.tone + ';width:' +
-        v +
-        '%"></i></div><div class="base97"><span>' +
+        '</em></span></div></div><div class="base97"><span>' +
         (ok ? spaceGB(total) + ' total' : 'Check connection') +
         '</span><span>' +
         (ok && Number.isFinite(temp)
@@ -11999,7 +12127,7 @@ function volumePlan() {
         ['Capacity signal', capacity115(x).label],
         ['Time to reserve', time],
       ]) +
-      (valid
+      (valid && planned > 0
         ? '<div class="plan95" title="Occupied, planned copy, reserve, remaining">' +
           [total - free, Math.min(planned, Math.max(0, free - reserved)), Math.min(free, reserved)]
             .map((z) => '<i style="flex:0 0 ' + Math.min(100, (100 * z) / total) + '%"></i>')
@@ -12271,14 +12399,16 @@ const mhzRF = (x) => num(x / 1e6, 6, ' MHz')
 function readRF(manual = true) {
   const b = windowRF
   if (!b) return
+  previewRF = false
   const i = +$('binRF').value, t = +$('timeRF').value, row = b.rows[t]
+  if (!row || !Number.isInteger(i) || i < 0 || i >= row[1].length) return
   const lo = b.lo + i * b.block * b.step, hi = Math.min(b.hi, lo + b.block * b.step)
   if (manual) inspectionRF = {time:row[0], hz:(lo+hi)/2, file:s.spectrum10?.file}
   $('followRF').setAttribute('aria-pressed', String(!inspectionRF))
   const label = mhzRF(lo) + ' – ' + mhzRF(hi)
   $('binRF').setAttribute('aria-valuetext', label)
   $('timeRF').setAttribute('aria-valuetext', row[0])
-  $('readoutRF').textContent = row[0] + ' · ' + label + ' · ' +
+  $('readoutRF').textContent = (inspectionRF ? 'Pinned' : 'Following peak') + ' · ' + row[0] + ' · ' + label + ' · ' +
     (Number.isFinite(row[1][i]) ? row[1][i] + ' dB reported' : 'No measurement')
   const cross = $('cursorRF')
   cross.hidden = false
@@ -12290,17 +12420,48 @@ function followRF() {
   lastRF = ''
   paintRF()
 }
-$('waterRF').onpointermove = (e) => {
+// Hover is transient and never changes the selected sweep or peak tracking.
+let previewRF = false
+function locateRF(event, pin) {
   const b = windowRF
-  if (!b || e.pointerType === 'touch') return
-  const rect = e.target.getBoundingClientRect()
-  const i = Math.floor(((e.clientX - rect.left) / rect.width) * b.rows[0][1].length)
-  const t = Math.floor(((e.clientY - rect.top) / rect.height) * b.rows.length)
-  if (inspectionRF && !$('cursorRF').hidden && +$('binRF').value === i && +$('timeRF').value === t) return
-  $('binRF').value = i
-  $('timeRF').value = t
-  readRF()
+  if (!b || (!pin && (inspectionRF || event.pointerType === 'touch'))) return
+  const box = $('waterRF').getBoundingClientRect()
+  if (!box.width || !box.height) return
+  const cell = (value, n) => Math.max(0, Math.min(n - 1, Math.floor(value * n)))
+  const i = cell((event.clientX - box.left) / box.width, b.rows[0][1].length)
+  const t = cell((event.clientY - box.top) / box.height, b.rows.length)
+  if (pin) {
+    $('binRF').value = i
+    $('timeRF').value = t
+    readRF()
+    return
+  }
+  if (previewRF && previewRF.i === i && previewRF.t === t) return
+  previewRF = { i, t }
+  const lo = b.lo + i * b.block * b.step
+  const level = b.rows[t][1][i]
+  $('readoutRF').textContent = 'Preview · ' + b.rows[t][0] + ' · ' + mhzRF(lo) + ' to ' +
+    mhzRF(Math.min(b.hi, lo + b.block * b.step)) + ' · ' +
+    (Number.isFinite(level) ? level + ' dB reported' : 'No measurement')
+  $('cursorRF').style.left = 100 * (i + .5) / b.rows[t][1].length + '%'
+  $('cursorRF').style.top = 100 * (t + .5) / b.rows.length + '%'
 }
+$('waterRF').onpointermove = event => locateRF(event, false)
+$('waterRF').onclick = event => locateRF(event, true)
+$('waterRF').onpointerleave = $('waterRF').onpointercancel = () => {
+  if (previewRF) readRF(false)
+}
+$('plotRF').addEventListener('keydown', event => {
+  if (!windowRF) return
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    event.stopPropagation()
+    followRF()
+  } else if (event.key === 'Enter' && event.target.type === 'range') {
+    event.preventDefault()
+    if (!$('cursorRF').hidden) readRF()
+  }
+})
 function validBandRF(b) {
   return b && [b.lo,b.hi,b.step,b.block].every(Number.isFinite) && b.lo < b.hi && b.step > 0 &&
     Number.isSafeInteger(b.block) && b.block > 0 && Array.isArray(b.rows) &&
@@ -12331,10 +12492,10 @@ function paintRF() {
             ? 'Channel ' + w.channel + ' · Noise ' + (w.noise < 0 ? w.noise + ' dBm' : 'unknown')
             : 'No current link measurement',
         ],
-        ['Bluetooth LE', items.length + ' observed', radio.state || 'Native Mac required'],
+        ['Bluetooth LE', Array.isArray(radio.items) ? items.length + ' observed' : 'Unavailable', radio.state || 'Native Mac required'],
         [
           'Spectrum receiver',
-          bands.length + (bands.length === 1 ? ' window' : ' windows'),
+          rf.file && !rf.error ? bands.length + (bands.length === 1 ? ' window' : ' windows') : 'Unavailable',
           rf.error ? 'File unavailable' : rf.file || 'No export attached',
         ],
       ]
@@ -12386,6 +12547,7 @@ function paintRF() {
   const b = (windowRF = bands[sel.selectedIndex])
   $('plotRF').hidden = !b
   if (!b) {
+    previewRF = false
     lastRF = ''
     $('infoRF').textContent = rf.error
       ? 'Cannot read that file.'
@@ -12416,6 +12578,7 @@ function paintRF() {
     ' skipped rows'
   if (key === lastRF) return
   lastRF = key
+  previewRF = false
   c.width = width
   c.height = height
   const ctx = c.getContext('2d'),
@@ -12441,7 +12604,7 @@ function paintRF() {
   )
   $('lowRF').textContent = mhzRF(b.lo)
   $('highRF').textContent = mhzRF(b.hi)
-  $('scaleRF').textContent = ($('lockRF').checked ? 'Locked' : 'Relative') + ' · ' + lo + ' to ' + hi + ' dB · ' + b.rows.length + ' sweeps'
+  $('scaleRF').textContent = !values.length ? 'No measured bins' : ($('lockRF').checked ? 'Locked' : 'Relative') + ' · ' + lo + ' to ' + hi + ' dB · ' + b.rows.length + ' sweeps'
   $('binRF').max = n - 1
   $('timeRF').max = b.rows.length - 1
   if (inspectionRF) {
@@ -12976,6 +13139,12 @@ function sensors95() {
       .join(''),
   )
   const services = ads.services || []
+  const known = fieldDevices()
+  $('external150').textContent = [
+    s.field10?.devices ? known.length + ' controllers' : 'Controller inventory unavailable',
+    s.field10?.devices ? known.filter(d => state10(d) === 'Connected').length + ' confirmed connected' : '',
+    ads.error ? 'Discovery unavailable' : ads.at ? services.length + ' service announcements' : 'Discovery pending'
+  ].filter(Boolean).join(' · ')
   set96(
     'ads96',
     '<small>' +
@@ -13006,8 +13175,15 @@ function sensors95() {
   $('zone96').textContent = zone96 || 'All sources'
   $('map96').textContent =
     dev.ip && s.network90?.live?.rows?.some((x) => x.ip === dev.ip) ? 'Locate hub ↗' : 'Network map ↗'
-  $('pair96').textContent = dev.busy ? 'Working…' : dev.host ? 'Disconnect Home Assistant' : 'Home Assistant'
-  $('pair96').disabled = !!(s.portable || dev.busy || !s.devices96)
+  $('pair96').textContent = dev.busy ? 'Working…' : dev.host ? 'Hub connected' : 'Connect hub'
+  $('pair96').disabled = !!(s.portable || dev.busy || dev.host || !s.devices96)
+  const hubControls = $('hubSession150')
+  if (hubControls.dataset.host !== String(dev.host || '')) {
+    hubControls.open = false
+    hubControls.dataset.host = String(dev.host || '')
+  }
+  hubControls.hidden = !dev.host || !!s.portable
+  $('disconnect150').disabled = !!(dev.busy || hubControls.hidden)
   $('status96').textContent =
     (s.iot95?.error ? 'Invalid local export. ' : '') + (dev.note || 'Home Assistant optional')
   $('when96').textContent = dev.host ? 'Hub checked ' + stamp(dev.ts) : 'Local observations'
@@ -14033,7 +14209,9 @@ const boardMap = (() => {
     return '<div class="hm147"><div class="hm-caption"><b>Host hardware</b><small>'+
       esc(validBoard ? 'Inventory · '+stamp(f.scan) : 'Inventory unavailable')+'</small></div><div class="hm-field">'+traces+
       ['cpu','gpu','ram','media','board','power','cooling','disk','network'].map(node).join('')+
-      '</div><small>Functional groups · Lines show relationships, not physical wiring. Watts are whole-system unless labeled by device.</small>'+
+      '</div><small class="hm-caption150">Functional groups · Lines show logical relationships. Watts describe the system unless labeled by device.</small>' +
+      '<small class="hm-path150">' + (selected === 'board' ? 'Logic board · Select a component to inspect its role.' :
+        'Logic board / ' + esc(name[selected]) + ' · Functional group') + ' Watts describe the system unless labeled by device.</small>'+
       '<div class="hm-inspector" data-key="'+selected+'"><strong>'+name[selected]+'</strong><p>'+esc(why)+'</p><dl>'+detail+'</dl>'+
       (cache?'<ul>'+cache+'</ul>':'')+'<div class="row">'+(tabIndex!=null?'<button onclick="choose80('+tabIndex+')">'+
       (['','Graphics','PCIe & slots','Health','','','Temperatures','Network hardware'][tabIndex])+' ↗</button>':'')+
@@ -15714,12 +15892,9 @@ function paintCore() {
       ' now. Limits cover memory, thermal stress, low storage, low battery and missing telemetry. Recovery requires sustained improvement.'
     const counts = {Running:0, Paused:0, Queued:0, Waiting:0, Retry:0}
     for (const job of s.queue) if (Object.hasOwn(counts, job.state)) counts[job.state]++
-    $('queueCounts').textContent = [
-      counts.Running + ' running',
-      counts.Queued + counts.Waiting + ' waiting',
-      counts.Retry + ' retrying',
-      counts.Paused + ' paused manually',
-    ].join(' · ')
+    // Do not collapse runnable work into resource waits.
+    mount84('queueCounts', Object.entries(counts).map(([state, count]) =>
+      '<span><b>' + count + '</b> ' + state + '</span>').join(''))
     if (document.activeElement !== $('prefer')) $('prefer').value = s.prefer
     mount84(
       'queueBody',
@@ -15792,8 +15967,7 @@ function paintCore() {
   } else if (tab === 'history') {
     let k = $('metric').value,
       [name, fmt] = metrics[k],
-      a = series(k),
-      v = a.map((x) => x[1])
+      a = series(k)
     archive()
     $('historyTrace').innerHTML =
       '<h2>' +
@@ -15804,11 +15978,7 @@ function paintCore() {
       '<small>' + coverage109(a) + '</small>' +
       (a.length >= 2 ? graph(k, 'mint', true) : '') + compareHistory(k, a) +
       (a.length
-        ? detail(new Date(a[0][0] * 1000).toLocaleString(), new Date(a.at(-1)[0] * 1000).toLocaleString()) +
-          detail(
-            'Low / Peak / Latest',
-            [Math.min(...v), Math.max(...v), v.at(-1)].map((x) => fmt(x)).join(' / '),
-          )
+        ? detail(new Date(a[0][0] * 1000).toLocaleString(), new Date(a.at(-1)[0] * 1000).toLocaleString())
         : '') +
       (a.length ? '<p>' + esc(historyDetail130(a, fmt)) + '</p>' : '')
     $('events').innerHTML = details(s.events.map(([t, m]) => [stamp(t), m]))
@@ -16514,7 +16684,7 @@ function readiness() {
     ? 'Advisory'
     : s.control.errors.length
       ? 'Check watchdog'
-      : 'Collector live · ' + stamp(s.ts)
+      : (live13(s.ts, Date.now()/1000) ? 'Collector live · ' : 'Last report · ') + stamp(s.ts)
   $('safety').className = 'hero stack ' + tone
   $('safety').innerHTML =
     '<div class="spread"><h2>' +
@@ -16679,12 +16849,24 @@ function readiness() {
   }
 }
 function estimate() {
-  const v = +$('cfgplanned').value,
-    c = s.continuity,
-    space =
-      c.head == null
-        ? null
-        : Math.max(0, c.head - Math.min(+$('cfgreserve').value * 1073741824, 0.35 * s.ram))
+  const v = $('cfgplanned').valueAsNumber
+  const reserve = $('cfgreserve').valueAsNumber
+  const c = s.continuity
+  const target = $('budget150')
+  if (!Number.isFinite(v) || !Number.isFinite(reserve) || !$('cfgplanned').validity.valid || !$('cfgreserve').validity.valid) {
+    target.textContent = ''
+    $('admit').textContent = 'Enter a valid request and reserve.'
+    return
+  }
+  const limit = Math.min(reserve * 2 ** 30, 0.35 * s.ram)
+  const space = Number.isFinite(c.head) && c.head >= 0 && Number.isFinite(s.ram) && s.ram > 0 && c.head <= s.ram
+    ? Math.max(0, c.head - limit) : null
+  const fit = space == null ? null : Math.min(v * 2 ** 30, space)
+  target.innerHTML = space == null ? '' : '<div class="budgetRail150" aria-hidden="true">' +
+    [s.ram - c.head, Math.min(limit, c.head), fit].map(n => '<i style="flex-basis:' +
+      (100 * n / s.ram) + '%"></i>').join('') + '</div><small>RAM ' + esc(gb(s.ram)) +
+    ' · Occupied ' + esc(gb(s.ram - c.head)) + ' · Reserve target ' + esc(gb(limit)) +
+    ' · Fits ' + esc(gb(fit)) + '</small>'
   $('admit').textContent = c.block
     ? 'Hold · ' + c.reason.join(' · ')
     : space == null
@@ -16934,6 +17116,8 @@ const sections = {
 }
 const titles = { ...pages, jobs: 'Processes', signals: 'Alerts', inference: 'Inference', system: 'Hardware' }
 $('nav').innerHTML =
+  '<button id="returnView" disabled aria-label="Back" onclick="viewTrail.back()">' +
+  '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 5l-7 7 7 7M4 12h16"/></svg><span>Back</span></button>' +
   '<button id="jump" onclick="launch()" title="Find view (⌘K)">' +
   icon('search') +
   '<span>Find view</span><kbd>⌘K</kbd></button>' +
@@ -17066,6 +17250,9 @@ function remember() {
   collect96()
   buffer.set(s.ts, {
     thermal142:s.thermal142,
+    // Retain source state in the existing bounded, in-memory history only.
+    ac: s.power.ac, rated: s.power.rated, powerStamp:s.power.stamp,
+    powerState: power143.read().status || (s.power.intelligence?.state === 'held' ? 'Held' : ''),
     ...Object.fromEntries(
       ['physicalRx', 'physicalTx', 'lanRx', 'lanTx', 'wifiRx', 'wifiTx', 'btRx', 'btTx'].map((k) => [
         k,
@@ -18344,8 +18531,17 @@ function drawMap() {
         ? '<path fill="currentColor" d="M' + (z - 12) + ' ' + (w - 5) + 'l9 5 -9 5Z"/>'
         : '<circle cx="' + z + '" cy="' + w + '" r="3" fill="' + c + '"/>')
   }
+  const compactNodes = []
   for (let [i, v] of vertices.entries()) {
     const identity = JSON.stringify([v.id, v.metric, v.pid == null ? null : (f.ids?.[v.pid] ?? v.title)])
+    const related = edges.filter(e => e.u === v.id || e.v === v.id)
+      .map(e => vertices.find(n => n.id === (e.u === v.id ? e.v : e.u))?.title).filter(Boolean)
+    const role = columns[[32, 315, 598].indexOf(v.x)]
+    compactNodes.push('<button type="button" data-vertex="' + i + '" data-focus120="' + esc(identity) +
+      '" onclick="chooseNode(' + i + ')"><small>' + esc(role || 'Node') + '</small><strong>' +
+      esc(v.title) + '</strong><span>' + esc(v.sub) + '</span><small>' +
+      esc(related.length ? (corr ? 'Compared with ' : 'Linked to ') + related.join(', ') : 'No reported link') +
+      '</small></button>')
     html +=
       '<g data-focus120="' +
       esc(identity) +
@@ -18381,7 +18577,7 @@ function drawMap() {
           : 'NO VISIBLE CLIENT LINKS') +
       '</text>'
   $('mapBoard').innerHTML = vertices.length
-    ? '<svg viewBox="0 0 812 370">' + html + '</svg>'
+    ? '<svg viewBox="0 0 812 370">' + html + '</svg><div class="mapList150">' + compactNodes.join('') + '</div>'
     : '<p>PID unavailable at this time. Choose another process or move the timeline.</p>'
   fit92($('mapBoard'), 22)
   mapEvidence()
@@ -18395,7 +18591,13 @@ function mapEvidence() {
   const v = vertices.find((x) => x.id === node42)
   $('mapBoard')
     .querySelectorAll('.vertex')
-    .forEach((g, i) => g.classList.toggle('chosen', vertices[i] === v))
+    .forEach((g, i) => {
+      g.classList.toggle('chosen', vertices[i] === v)
+      g.setAttribute('aria-pressed', String(vertices[i] === v))
+    })
+  $('mapBoard').querySelectorAll('[data-vertex]').forEach((button,i) => {
+    button.setAttribute('aria-pressed', String(vertices[i] === v))
+  })
   const frame = frame42()
   const member = v?.pid != null && frame.jobs.find(row => row[1] === v.pid)
   const parent = member && frame.jobs.find(row => row[1] === member[2])
@@ -18693,11 +18895,12 @@ function after42() {
   if (tab === 'map') {
     const active = document.activeElement
     if (!heldFrames || !$('mapBoard').children.length) {
-      let restore = active?.closest('#mapBoard .vertex')?.dataset.focus120
+      const selector = active?.hasAttribute('data-vertex') ? '[data-vertex]' : '.vertex'
+      let restore = active?.closest('#mapBoard [data-focus120]')?.dataset.focus120
       if (!active?.closest('#tracePanel select')) drawMap()
       if (restore)
         (
-          [...$('mapBoard').querySelectorAll('.vertex')].find((el) => el.dataset.focus120 === restore) ||
+          [...$('mapBoard').querySelectorAll(selector)].find((el) => el.dataset.focus120 === restore) ||
           $('mapHold')
         ).focus({ preventScroll: true })
     }
@@ -19025,6 +19228,8 @@ function inspectPeek126(button) {
   }
   panel46(group.map(([pid]) => pid))
 }
+// Each compact tab has its own viewport. Never scroll on a telemetry refresh.
+const compactOffsets = [0, 0, 0, 0]
 function mini42(tiles, lead, top) {
   const peek = (id, key, label, v, power = null) => {
     let value = esc(v)
@@ -19080,9 +19285,12 @@ function mini42(tiles, lead, top) {
   }
   $('mini').className = miniPage === 0 ? 'full' : ''
   const body = $('miniBody')
+  const lastTab = Number(body.dataset.view)
+  if (lastTab !== miniPage && lastTab in compactOffsets) compactOffsets[lastTab] = body.scrollTop
   body.dataset.view = miniPage
   if (body.dataset.render !== content) updateLiveRegion(body, content)
   if (miniPage === 2) historyConnections131.showCompact()
+  if (lastTab !== miniPage) body.scrollTop = compactOffsets[miniPage]
   $('miniNote').innerHTML = badge(lead.level) + esc(lead.title)
   Array.from($('miniTabs').children).forEach((b, i) => b.setAttribute('aria-pressed', i === miniPage))
 }
@@ -20284,10 +20492,9 @@ $('ruler83').before($('sensors'))
 // Keep the synchronized rows near the top. The header retains power data.
 const short115 = matchMedia('(max-width:720px), (max-height:740px)')
 function placeBalance115() {
-  const sheet = $('score83'), balance = $('balance109')
-  if (short115.matches) sheet.after(balance)
-  else sheet.before(balance)
-  balance.after($('powerTop143'))
+  const sheet = $('score83')
+  sheet.before($('balance109'))
+  sheet.after($('powerTop143'))
 }
 short115.addEventListener('change',placeBalance115)
 $('score83').after($('thermal142'), glanceRow, strip82)
@@ -20376,6 +20583,10 @@ function inspect83() {
   const pair = nearest84(frames83, cursor83)
   const ok = !!pair && !inGap83(t) && Math.abs(pair[0] - t) <= gap85(t)
   $('hold84').disabled = held84 == null && !ok
+  $('now88').disabled = !inspecting
+  $('prior150').disabled = !frames83.length || t <= frames83[0][0]
+  $('next150').disabled = !frames83.length || t >= frames83.at(-1)[0]
+  power143.overview(inspecting ? (ok ? pair[0] : -1) : null)
   if (!ok && cursor83 != null) {
     $('sheet83').classList.remove('looking')
     $('at85').hidden = true
@@ -20493,7 +20704,7 @@ function render83() {
         (i === 4 ? 'Received above / sent below including LAN · ' : '') +
         'Scale ' +
         fmt83(max, i) +
-        ' · Click for details',
+        ' · Select the label for details, or click a trace to pin. Arrow keys step through samples.',
     )
   })
   inspect83()
@@ -20503,8 +20714,10 @@ track84($('sensors'), (x) => {
   if (held84 != null) return
   const r = $('sensors').querySelector('.wave83')?.getBoundingClientRect()
   if (!r || !r.width) return
-  cursor83 =
-    x == null || x < r.left || x > r.right ? null : edge88() - (span83 * 60 * (r.right - x)) / r.width
+  const next = x == null || x < r.left || x > r.right ? null :
+    edge88() - (span83 * 60 * (r.right - x)) / r.width
+  if (cursor83 === next) return
+  cursor83 = next
   inspect83()
 })
 function rank83() {
@@ -20922,8 +21135,10 @@ function design84() {
     const broker = live13(s.ts, Date.now() / 1000) && s.broker?.online ? s.broker : null
     const times = ['interactive', 'background'].map((lane) => {
       const r = broker?.stats?.[lane]
-      return r?.count ? detail(lane + ' · ' + r.count + ' requests',
-        num(r.wait, 2, ' s') + ' / ' + num(r.first, 2, ' s')) : ''
+      if (!r?.count) return ''
+      const seconds = t => Number.isFinite(t) && t >= 0 ? num(t, 2, ' s') : 'Unknown'
+      return detail(lane + ' · ' + r.count + ' requests',
+        'Wait ' + seconds(r.wait) + ' · First content ' + seconds(r.first))
     }).join('')
     mount84(
       'decode84',
@@ -20932,7 +21147,7 @@ function design84() {
         '</button><div>' + detail('Configured', s.ai?.model || 'Unknown') +
         detail('Current model', runtime) +
         detail('Client connections', live13(s.ts, Date.now() / 1000) ? s.clients?.length ?? 'Unavailable' : 'Stale') +
-        (times ? '<div class="caption84">Mean queue wait / first content including wait</div>' + times :
+        (times ? '<div class="caption84">Mean times · first content includes queue wait</div>' + times :
           note53(broker ? 'No broker timings yet' : 'Queue and first content timings unavailable')) +
         '<div class="caption84">' + esc(name || 'No recorded model') +
         ' · Decode · tokens/s · retained history</div>' +
@@ -21127,8 +21342,23 @@ $('rank83').insertAdjacentHTML(
 )
 $('bar83').insertAdjacentHTML(
   'beforeend',
-  '<button id="inspect130" aria-haspopup="dialog">Inspect</button><button id="hold84" title="Shift-click a graph to compare at a specific time" aria-pressed="false">Compare</button>',
+  '<button id="inspect130" aria-haspopup="dialog">Inspect</button><button id="hold84" title="Click a graph to pin a sample. Use arrows to step and Escape to release." aria-pressed="false">Compare</button>',
 )
+// The graph and the resource label have different destinations.
+$('periodBar88').insertAdjacentHTML('beforeend',
+  '<button id="prior150" aria-label="Previous sample" title="Previous sample">‹</button>' +
+  '<button id="next150" aria-label="Next sample" title="Next sample">›</button>')
+function step150(direction) {
+  const t = held84 ?? cursor83 ?? edge88()
+  const pair = direction < 0 ? frames83.findLast(([at])=>at<t) : frames83.find(([at])=>at>t)
+  if (pair) hold84(pair[0])
+}
+$('prior150').onclick = () => step150(-1)
+$('next150').onclick = () => step150(1)
+$('rank83').insertAdjacentHTML('beforebegin',
+  '<aside id="side150"><div id="path150"><div><b>Power path</b><small id="source150"></small></div>' +
+  '<div id="circuit150"></div><button id="change150" hidden></button></div></aside>')
+$('side150').append($('rank83'),$('compare84'))
 function end84() {
   held84 = null
   cursor83 = null
@@ -21158,11 +21388,12 @@ $('release84').onclick = () => {
 $('sensors').addEventListener(
   'click',
   (e) => {
-    if (!e.shiftKey && held84 == null) return
+    if (!e.detail || !e.target.closest('.sensor')) return
     const r = $('sensors').querySelector('.wave83').getBoundingClientRect()
-    if (e.clientX < r.left || e.clientX > r.right) return
+    if (!r.width || e.clientX < r.left || e.clientX > r.right) return
     e.stopPropagation()
     e.preventDefault()
+    e.target.closest('.sensor').focus({preventScroll:true})
     hold84(edge88() - (span83 * 60 * (r.right - e.clientX)) / r.width)
   },
   true,
@@ -24373,7 +24604,7 @@ function browser87(b, term, filter, stale, d) {
             .join('') +
           '</tbody></table>'
         : '<p>' + esc(b.length ? 'No matches' : 'No supported partial files seen.') + '</p>') +
-      '<p>Percentages use matched macOS file progress counters. File size alone cannot establish a total. A moving segment means file growth with no known total. Quiet thresholds follow recent progress. Paused and stalled browser jobs can look alike. Check native transfers above for supported resume actions. Integrity checks start after completion and stability. ' +
+      '<p>Percentages use matched macOS file progress counters. File size alone cannot establish a total. A moving segment means file growth with no known total. Quiet thresholds follow recent progress. Paused and stalled browser jobs can look alike. Check Native transfers for supported resume actions. Integrity checks start after completion and stability. ' +
       esc((d.flags || []).join(' · ')) +
       '</p></div>',
   )
@@ -25154,6 +25385,10 @@ function profile92(v, n, j) {
   }
   return '<dl class="facts92">' + out.join('') + '</dl>'
 }
+function listMode150(button) {
+  const list = $('grid90').classList.toggle('asList150')
+  button.setAttribute('aria-pressed', String(list))
+}
 function draw90(force = false) {
   window.renderSockets125?.()
   if (s && tab === 'network') map10('network10')
@@ -25433,7 +25668,8 @@ function draw90(force = false) {
     '<div><button data-route-node="' + i + '" aria-pressed="' + (row.ip === selected90) + '">' +
     esc(identity92(v,row)) + '<small>' + esc(row.ip + ' · ' + (knownLink13(row) || wireless13(row) ? linkLabel13(row) : 'Link unknown')) + '</small></button>' +
     directions.map(({hub, arrow}) => '<button data-route-peer="' + i + '" data-route-edge="' + hub +
-      '" aria-label="' + esc('Inspect ' + row.ip + ' to ' + hubs[hub][0]) + '">' +
+      '" aria-label="' + esc('Inspect ' + row.ip + (arrow === '→' ? ' sending to ' : arrow === '←' ? ' receiving from ' :
+        arrow === '⇄' ? ' exchanging data with ' : ' linked with ') + hubs[hub][0]) + '">' +
       arrow + ' ' + esc(hubs[hub][0]) + '</button>').join('') + '</div>'
   const pathHTML = links.length ? links.map(pathRow).join('') + '<div>' +
     hubs.map(([label], i) => '<button data-route-hub="' + i + '">' + esc(label) + ' ↗</button>').join('') +
@@ -27580,8 +27816,8 @@ const viewSections = {
   history: ['historyTrace:Timeline', 'archive:Records', 'events:Events'],
   jobs: ['mix84:Top groups', 'list:Workloads', 'inspect:Selection'],
   inference: ['decode84:Performance', 'inferenceStats:Clients', 'routing:Routing', 'inferenceBody:Runtime'],
-  downloads: ['ledger14:Records', 'mirror85:Models', 'bandwidth107:Bandwidth', 'watch86:Coverage', 'desk105:Decisions', 'receipt85:Manual checks', 'live131:Connections'],
-  queue: ['queue84:Stages', 'policy:Pacing', 'queueBody:Work'],
+  downloads: ['ledger14:Records', 'mirror85:Models', 'browser85:Browser', 'bandwidth107:Bandwidth', 'watch86:Coverage', 'desk105:Decisions', 'receipt85:Manual checks', 'live131:Connections'],
+  queue: ['queue84:Stages', 'queueBody:Work', 'policy:Pacing'],
   priorities: ['decision:Active policy', 'ranked:Candidates', 'changes:Changes'],
   system: ['chip120:Compute', 'groups120:Inventory', 'machine80:Hardware map', 'equipment:Components', 'energy:Power'],
   storage: ['volumes:Capacity', 'storageSMB138:SMB', 'detail95:Selection', 'traffic:Activity', 'auditDisk:Space accounting'],
@@ -27603,8 +27839,7 @@ function inspectSection(id) {
   if (!target.hasAttribute('tabindex') && target.tabIndex < 0) target.tabIndex = -1
   target.focus({ preventScroll: true })
   // A wrapped header can be taller than the standard disclosure inset.
-  if (target.closest('.smb138'))
-    target.style.scrollMarginTop = Math.ceil($('head').getBoundingClientRect().bottom + 24) + 'px'
+  target.style.scrollMarginTop = Math.ceil($('head').getBoundingClientRect().bottom + 24) + 'px'
   target.scrollIntoView({ block: 'start' })
 }
 
@@ -27645,7 +27880,13 @@ function buildSectionBar(root) {
   symbol.innerHTML = icon(root.id)
   heading.prepend(symbol)
   const host = heading.parentElement === root ? heading : heading.parentElement
-  host.after(bar)
+  if (root.id === 'downloads') {
+    const links = document.createElement('details')
+    links.id = 'transferNavigation'
+    links.innerHTML = '<summary>Jump to</summary>'
+    links.append(bar)
+    host.append(links)
+  } else host.after(bar)
   sectionBars.set(root.id, entries)
 }
 function refreshInterface() {
@@ -27663,6 +27904,11 @@ for (const key of Object.keys(viewSections)) buildSectionBar($(key))
 try { setDensity(localStorage.getItem('denseRows') === '1') } catch { setDensity(false) }
 // Keep the incident list and selected map in reach even with long diagnostic histories.
 $('limits84').before($('response121'))
+// Keep the first actionable evidence ahead of general guidance and tuning.
+$('queueBody').after($('pacingPlan'))
+$('mix84').before($('sample109'))
+$('barinference').after($('decode84'))
+
 // Keep source, time and map actions together. Historical charts follow the map.
 const trends = document.createElement('div')
 trends.className = 'routeTrends'
@@ -28373,6 +28619,115 @@ html body #sheet83 #sensors .sensor {
 .prioritySummary > div {display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
 .prioritySummary b {color:var(--text);font-variant-numeric:tabular-nums}
 #observedPriority td:last-child {white-space:normal;min-width:14em;overflow-wrap:anywhere}
+
+/* Work surfaces. The ledger, worker sample and history keep distinct units. */
+html body #downloads #ledger14 {
+  padding:0;
+  --tint14:var(--layer);
+  --muted14:var(--secondary);
+}
+#downloads #tabs14 button {padding:9px 12px; gap:4px 7px}
+#downloads #tabs14 button[aria-selected=true] {box-shadow:inset 0 -3px var(--action); background:var(--panel)}
+#downloads #tabs14 b {font-size:17px}
+#downloads #tabs14 button:not(.limited14,.advancing14) small {color:var(--secondary)}
+#downloads #ledger14 .ledgerHead {padding:7px 0}
+#downloads #items14 details[open] {background:var(--layer); box-shadow:inset 3px 0 var(--action)}
+#downloads #items14 details[open] summary {background:var(--picked)}
+#downloads #items14 summary {padding:12px; border-radius:0}
+#downloads #items14 details[open] dl {background:var(--layer); margin:0; padding:12px}
+#downloads #commands133 {border-top:1px solid var(--edge)}
+#downloads .capture134 {margin-block:12px}
+@container (min-width:555px) and (max-width:925px) {
+  #downloads #tabs14 button {grid-template-columns:minmax(0,1fr) auto; padding:7px; gap:3px}
+  #downloads #tabs14 button span {grid-area:1 / 1; overflow-wrap:anywhere}
+  #downloads #tabs14 button svg {display:none}
+  #downloads #tabs14 small {grid-row:2}
+  #downloads #tabs14 b {grid-area:1 / 2}
+}
+@media(max-width:800px) {
+  #downloads #tabs14 button {padding:6px}
+  #downloads #transferTools123 {gap:5px}
+  #downloads #transferTools123 input {max-width:100%}
+  #downloads .workspaces123 button {padding:5px 7px}
+}
+#jobs #sample109 {margin-bottom:8px}
+#jobs #mix84 {margin-block:8px; padding:12px}
+#jobs #mix84 .caption84 {color:var(--secondary)}
+#jobs #mix84 .mixline84 {height:6px; margin-block:9px; border-radius:3px}
+#jobs #mix84 .split84 button {border-radius:6px; padding:8px; border-block-start:3px solid var(--job,var(--edge))}
+#jobs #mix84 .split84 .unit84 strong {color:var(--text)}
+#jobs #mix84 .split84 .unit84 small {color:var(--secondary)}
+#jobs #mix84,#jobs #mix84 .split84 button,
+#queue #queue84,#history #record84,#signals #limits84,
+#inference #decode84,#history #historyTrace.card {
+  color:var(--text); background:var(--panel); border-color:var(--edge)
+}
+#jobs #mix84 .split84 button:hover {background:var(--layer)}
+html body #inference #decode84 :is(.caption84,.detail span,small),
+html body #inference #decode84 > div small {color:var(--secondary)}
+html body #inference #decode84 :is(b,strong,.detail) {color:var(--text)}
+#inference #decode84 .speed84 i {background:var(--action)}
+#inference #decode84 .speed84 .track84 {background:var(--edge)}
+#inference #decode84 button {background:var(--layer); color:var(--text)}
+#inference #decode84 button:hover {background:var(--picked)}
+#inference #decode84 .speed84 {gap:6px; grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto}
+#inference #decode84 .caption84 {margin-block:12px 5px}
+#priorities #audit109 .prioritySummary {padding:0; border:none}
+#priorities #audit109 .prioritySummary > div {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(117px,100%),1fr)); gap:6px; margin-top:12px}
+#priorities #audit109 .prioritySummary span {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+  background:var(--layer); padding:8px 10px; border-radius:6px; font-weight:550
+}
+#priorities #audit109 .prioritySummary span b {font-size:18px}
+#priorities #audit109 .prioritySummary span:last-child {border:1px solid var(--edge); background:var(--panel)}
+#queue #queueCounts {display:flex; flex-wrap:wrap; gap:6px}
+#queue #queueCounts span {display:flex; align-items:baseline; gap:6px; border-inline-start:2px solid var(--edge); padding-inline:10px; font-weight:500; font-size:13px; color:var(--secondary)}
+#queue #queueCounts b {font-size:18px;color:var(--text)}
+#queue #queue84 button:after {display:none}
+#queue #queue84 button,
+#history #record84 button,
+#signals #limits84 button {
+  background:var(--panel); color:var(--text); padding:10px clamp(6px,1vw,16px);
+  border-color:var(--edge); overflow-wrap:anywhere
+}
+#queue #queue84 button[aria-pressed=true],
+#queue #queue84 button:hover,#history #record84 button:hover,#signals #limits84 button:hover {
+  background:var(--picked); box-shadow:inset 0 -3px var(--action)
+}
+html body :is(#queue #queue84,#history #record84,#signals #limits84) button :is(small,span) {color:var(--secondary)}
+html body :is(#queue #queue84,#history #record84,#signals #limits84) button strong {color:var(--text)}
+#signals #response121 .entry121 {padding:14px; border-radius:10px}
+#signals #response121 .entry121 + .entry121 {margin-top:10px}
+#signals #response121 .entry121 small {line-height:1.45}
+#signals #response121 #coverage121 {font-size:13px; color:var(--secondary)}
+#assistance #usage122 > div,#assistance #tokens122 > div {color:var(--secondary); background:var(--layer);padding:10px;border-radius:8px}
+#assistance #usage122 b,#assistance #tokens122 b {color:var(--text); font-size:clamp(17px,1.5vw,22px)}
+#assistance #last122 {display:block; margin:8px 0}
+#assistance .columns122 .panel122 {border-top:3px solid var(--edge)}
+#assistance .columns122 .actions122 {margin-top:auto}
+#history #historyTrace.card :is(h2,b,.detail) {color:var(--text)}
+#history #historyTrace.card :is(small,p,.small) {color:var(--secondary)}
+#history #historyTrace .chart path:first-child {stroke:var(--edge)}
+#history #historyTrace .chart:not(.comparison .chart) path:last-child {stroke:var(--action)}
+#history .timeControl {display:grid; gap:5px; padding:12px 16px; border-radius:12px; border:1px solid var(--edge);background:var(--panel);margin-block:12px}
+#history #scrub {width:100%; accent-color:var(--action); margin:0}
+@media(max-width:520px) {
+  #queue #queue84 {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #history #record84,#signals #limits84 {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+html body #downloads > .spread:first-child {justify-content:flex-start; gap:6px; margin-bottom:6px}
+html body #downloads > .spread:first-child h1 {margin:0 auto 0 0}
+html body #downloads #transferNavigation {margin:0;padding:0;min-width:0}
+#downloads #transferNavigation summary {min-height:32px; padding-block:6px; padding-inline:30px 10px; font-size:13px; background:var(--layer); color:var(--action)}
+#downloads #transferNavigation[open] {flex-basis:100%}
+html body #downloads #transferNavigation .sectionLinks {margin:3px 10px 7px; padding-bottom:0;border:none}
+html body #downloads #ledger14 {margin-top:6px}
+html body #downloads #tabs14 button {min-height:42px; padding-block:5px}
+html body #downloads #ledger14 .ledgerHead {padding:4px 0}
+html body #downloads #ledger14 .ledgerHead strong {font-size:13px}
+html body #history #historyTrace.card .detail span {color:var(--secondary)}
+html body #jobs #mix84 .split84 button:not(:last-child) {border:0;box-shadow:inset 0 3px var(--job)}
 /* Components consume the theme variables from interface.css. */
 :root { --danger109:#ff9287; --watch109:#ffca7c; --lift109:0 4px 16px #00171514 }
 :root.sage { --danger109:#ac3128; --watch109:#874900; --lift109:0 4px 16px #163d3309 }
@@ -28889,6 +29244,120 @@ html body section.show details.smb138 {
     box-shadow: none;
   }
 }
+
+/* The rail always sits on pine, including when the reading surface is light. */
+html:root {
+  --canvas:#0a1b1a; --panel:#132b29; --layer:#1a3632;
+  --edge:#354f49; --text:#eefaf4; --secondary:#b1c9c2;
+  --action:#71e6c2; --trace:#99ceff; --picked:#21493f;
+  --rail-surface:#0c2321;
+}
+html:root.sage {
+  --canvas:#ebf1ee; --panel:#fcfefc; --layer:#edf5f1;
+  --edge:#cadcd5; --text:#112f2c; --secondary:#486560;
+  --action:#006e59; --trace:#265ea4; --picked:#d7eee5;
+  --rail-surface:#102f2b;
+}
+html body:not(.mini) #head :is(#nav,.brand) {
+  --panel:var(--rail-surface); --action:#91ead1; --secondary:#b5d2c8;
+  --focus:#9decd5; --text:#ecfaf5; --picked:#1d453f;
+  background:var(--rail-surface) !important;
+  border-color:var(--rail-surface);
+  color:var(--text);
+}
+html body:not(.mini) #head .brand :is(em,.letter84) {color:var(--text)}
+html body:not(.mini) #head .brand .sig84 {color:#8aefd0 !important}
+html body:not(.mini) #head .brand .sig84 .seed {fill:white}
+html body #head #nav #returnView:disabled {opacity:.62;cursor:default}
+html body #head #nav #returnView span {white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+html body #head #nav #jump {
+  color:var(--text);background:#0a2925;border:1px solid #41625a;
+}
+html body #head #nav #jump kbd,html body #head #nav #modeTag {
+  color:var(--secondary);background:transparent
+}
+html body #head #nav button:not(#jump) {font-size:14px;font-weight:510}
+html body #head #nav button:not(.active) svg {color:#a6cebf}
+html body #head #nav button:hover:not(.active) {background:#234c43;color:white}
+html body #head #nav button.active:not(#jump) {
+  background:#c6f3df !important;color:#083d32 !important;box-shadow:none;font-weight:660
+}
+html body #head #nav button.active:not(#jump) svg {color:#08634f}
+html body #head #nav button:focus-visible {outline-offset:-3px !important}
+html body #head #nav button.active:focus-visible {outline-color:#235c9d !important}
+html body #head #nav label {color:#a5c6ba;font:680 11px/1.4 var(--face84);letter-spacing:.105em}
+@media(min-width:1021px) {
+  html body #head #nav {padding:6px 4px 15px 10px;gap:2px}
+  html body #head #nav button:not(#jump) {
+    min-height:clamp(33px,4vh,42px);padding-block:6px;gap:9px
+  }
+  html body #head #nav label {margin:14px 0 4px;padding-left:6px}
+  html body #head #nav #returnView {min-height:32px;font-size:13px}
+  @container (min-width:174px) {
+    html body #head #nav button[id^=nav] {padding-inline:10px 6px;gap:10px}
+  }
+}
+html body #head > header {background:var(--canvas);border-color:var(--edge)}
+html body #head #rail46 {background:var(--panel)}
+html body:not(.mini) section.show h1 {font-weight:690;letter-spacing:-.044em}
+html body section.show .headingSymbol {border-radius:9px}
+html body section.show .sectionLinks {gap:3px;margin:6px 0 12px;padding:0 0 7px}
+html body section.show .sectionLinks button:not(.densitySwitch) {
+  background:transparent;color:var(--secondary);border-radius:6px;padding:5px 9px;font-weight:590
+}
+html body section.show .sectionLinks button:not(.densitySwitch):hover,
+html body section.show .sectionLinks button[aria-pressed=true]:not(.densitySwitch) {
+  background:var(--picked);color:var(--action);border-color:transparent;
+  box-shadow:inset 0 -2px var(--action)
+}
+html body section.show .sectionLinks .densitySwitch {background:var(--panel)}
+html body section.show .card:not(.volume95) {border-radius:14px}
+html body section.show :is(.card,.print84) :is(h2,h3) {text-wrap:balance}
+html body section.show .scroll tbody tr {font-variant-numeric:tabular-nums}
+html body section.show .scroll tbody tr:focus-within {background:var(--picked)}
+html body section.show .scroll thead th {font-weight:630;letter-spacing:.012em}
+html body section.show details>summary {min-height:32px;line-height:1.4}
+html body section.show details:not([open])>summary:hover {color:var(--action)}
+html body section.show .print84 {box-shadow:var(--lift109)}
+@media(max-width:720px) {
+  html body section.show .sectionLinks {gap:3px;margin:5px 0 8px;padding:0 0 6px}
+  html body section.show .sectionLinks button:not(.densitySwitch) {padding:4px 6px}
+}
+
+/* Widget text, chart and backdrop must resolve in the same palette. */
+html body.mini #mini #miniTabs {
+  border:1px solid var(--edge);padding:3px;background:var(--layer);border-radius:11px
+}
+html body.mini #mini #miniTabs button {min-height:31px;background:transparent;color:var(--secondary)}
+html body.mini #mini #miniTabs button[aria-pressed=true] {
+  background:var(--action);color:var(--panel);font-weight:670
+}
+html body.mini #mini #miniBody #peek84 {
+  background:var(--layer);border:1px solid var(--edge);color:var(--text);gap:9px;
+  padding:12px;border-radius:12px
+}
+html body.mini #mini #peek84 .unit84 > * {white-space:normal;overflow-wrap:anywhere}
+html body.mini #mini #peek84 .unit84 :is(small,span) {color:var(--secondary)}
+html body.mini #mini #peek84 .unit84 strong:not([data-cue]) {color:var(--text)}
+html body.mini #mini #peek84 .dial84 {fill:var(--text);flex:none;width:76px}
+html body.mini #mini #peek84 .dial84 circle:first-child {stroke:var(--edge)}
+html body.mini #mini #peek84 svg:not(.dial84) {width:44%;min-width:62px}
+html body.mini #mini #miniBody .peek {border-color:var(--edge);color:var(--secondary);padding-inline:5px}
+html body.mini #mini #miniBody .peek b {color:var(--text);font-weight:580}
+html body.mini #mini #miniBody :is(.peek,.card,#peek84):hover {
+  background:var(--picked);box-shadow:inset 0 0 0 1px var(--action)
+}
+html body.mini #mini #miniBody .grid .card {border-radius:11px}
+html body.mini #mini #miniBody :focus-visible {outline-offset:-3px !important}
+@media(prefers-reduced-motion:no-preference) {
+  html body #head #nav button,html body section.show .sectionLinks button {
+    transition:background-color .11s ease-out
+  }
+}
+@media(max-width:1020px) {
+  html body #head #nav label {font-size:0;min-height:1px;border-color:#45665d}
+  html body #head #nav #modeTag {display:none}
+}
 html body .trailButton {
   display:flex; align-items:center; gap:9px; min-height:36px;
   text-align:left; color:var(--action); border:1px solid var(--edge);
@@ -29250,6 +29719,75 @@ html body [data-signal][data-tone] {color:var(--power-ink) !important}
   .pi143-sources > div > div {font-size:12px;grid-template-columns:1fr 1fr 1.25fr}
   .pi143-sources .pi143-icon {display:none}
 }
+/* Linked power and resource history */
+html body #overview #score83 {
+  gap:14px;align-items:start;background:none;box-shadow:none;overflow:visible;border:0;
+}
+#overview #score83 :is(#sheet83,#rank83,#compare84,#path150) {
+  border:1px solid var(--edge);border-radius:14px;box-shadow:var(--lift109);overflow:hidden;
+}
+#side150 {min-width:0;display:grid;gap:14px}
+#overview #path150 {padding:14px 16px;background:var(--panel);color:var(--text)}
+#path150 > div:first-child {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#path150 b {font-size:15px}
+#path150 small {color:var(--secondary);font-size:12px}
+#circuit150 {margin-top:12px;background:radial-gradient(var(--edge) .8px,transparent .9px) center/9px 9px}
+#circuit150 svg {display:block;width:100%;max-width:346px;margin:auto}
+#change150:not([hidden]) {display:block;margin-top:12px;width:100%;padding:6px;white-space:normal;color:var(--action)}
+#overview #balance109 .pi143-flow {
+  grid-template-columns:1fr 1fr 1fr 1fr 1.2fr;gap:8px;
+}
+#overview #balance109 .pi143-arrow {display:none}
+#balance109 .limit150 b {display:block;color:var(--text);margin-block:1px;
+  font-size:clamp(17px,2.25cqw,24px);line-height:1.25;font-weight:640;letter-spacing:-.025em}
+html body #balance109 .limit150 span:first-child {color:var(--text);font-weight:630}
+#balance109 .pi143-node {padding-inline-start:14px;border-left:1px solid var(--edge)}
+#overview #sheet83 #periodBar88 {gap:6px;flex-wrap:wrap}
+#overview #sheet83 #bar83 #at83 {color:var(--secondary)}
+#overview #sheet83.looking #bar83 #at83, #overview #sheet83 #at85,
+#overview #sheet83 #hold84:is(:hover,[aria-pressed=true]) {background:var(--text);color:var(--panel)}
+#overview #sheet83 #sensors .sensor:not([data-load123]) strong {color:var(--selected115)}
+#overview #sheet83 #periodBar88 :is(#prior150,#next150) {min-width:30px;font-size:18px}
+#overview #sheet83 #bar83 {padding-block:7px;min-height:46px;height:auto;flex-wrap:wrap}
+#overview #sheet83 #sensors .sensor {min-height:70px;height:clamp(70px,7.8vh,100px)}
+#overview #sheet83 #sensors .wave83 {height:clamp(47px,6.3vh,76px)}
+#overview #rank83 #jobs83 .job83 {padding-block:9px}
+@container (max-width:840px) {
+  #overview #balance109 .pi143-flow {grid-template-columns:repeat(4,minmax(0,1fr))}
+  html body #balance109 .pi143-meta {grid-column:1/-1;display:flex;justify-content:space-between;
+    align-items:center;flex-wrap:wrap;border:0;border-top:1px solid var(--edge);padding:6px 0 0}
+  #balance109 .pi143-node {padding-inline-start:8px}
+}
+@container (max-width:550px) {
+  #overview #balance109 .pi143-flow {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #balance109 .pi143-node:nth-of-type(4) {padding-inline-start:0;border:0}
+  #balance109 .limit150 b {font-size:15px}
+}
+html body #overview #sheet83 {
+  --paper:var(--panel);--char:var(--text);background:var(--panel);color:var(--text)
+}
+html body #overview #sheet83 #sensors .sensor,
+html body #overview #sheet83 #sensors .sensor .rail111 {
+  --ok101:var(--action);--warm101:var(--watch109);--hot101:var(--danger109);
+  --info102:var(--trace);--note102:var(--secondary);border-color:var(--edge);
+}
+#overview #sheet83 #sensors .wave83 {
+  background:linear-gradient(90deg,var(--edge) 1px,transparent 1px) 0 0/25% 100%,
+    linear-gradient(var(--edge) 1px,transparent 1px) 0 0/100% 50%;
+  border-color:var(--edge)
+}
+#overview #sheet83 #bar83 {border-color:var(--edge)}
+#overview #sheet83 #bar83 b {color:var(--text)}
+#overview #sheet83 :is(#periodBar88,#ruler83) {color:var(--secondary)}
+#overview #sheet83 :is(#range83,#periodBar88 button,#hold84:not(:hover,[aria-pressed=true]),#inspect130) {
+  background:var(--layer);color:var(--text);border-color:var(--edge)
+}
+#overview #sheet83 #range83 button:not([aria-pressed=true]) {color:var(--secondary)}
+#overview #sheet83 #range83 button[aria-pressed=true] {background:var(--action);color:var(--panel)}
+#overview #sheet83.looking .wave83:after {border-color:var(--text)}
+html:not(.sage) #overview #sheet83 #sensors .sensor > span:first-child {color:var(--text)}
+html:not(.sage) #overview #sheet83 #sensors .sensor small:not(.cause123) {color:var(--secondary)}
+html:not(.sage) #overview #sheet83 #sensors .sensor .cause123 {color:var(--watch109)}
 .ps146 {margin-block:18px;container-type:inline-size;color:var(--text);font-variant-numeric:tabular-nums}
 .ps146 .ps-head,.ps-share>div:first-child,.ps146 dl>div {display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .ps146 .ps-head,.ps146 dl>div {justify-content:space-between}
@@ -29382,7 +29920,7 @@ const power143 = (() => {
   }
   const icon = key => '<svg viewBox="0 0 24 24" class="pi143-icon" aria-hidden="true"><path d="' + ink[key] + '"/></svg>'
   // A low battery can be charging. Evaluate reserve and signed flow separately.
-  function signals(b, status) {
+  function signals(b, status, archived = false) {
     const neutral = {level:'neutral',input:'neutral',load:'neutral',net:'neutral'}
     if (status) return neutral
     const {low,urgent} = s.diagnosis?.limits || {}
@@ -29391,7 +29929,7 @@ const power143 = (() => {
       b.level <= (configured ? low : 20) ? 'caution' : 'good'
     const net = b.net < 0 ? 'bad' : b.net > 0 ? 'good' : 'neutral'
     if (b.ac !== true) return {...neutral,level,net}
-    const offer = powerPaths.current()?.watts
+    const offer = archived ? null : powerPaths.current()?.watts
     const rating = valid(b.rated) && b.rated > 0 && b.rated <= 500 &&
       (!offer || Math.abs(offer - b.rated) <= 1) ? b.rated : null
     const input = b.net < 0 ? (b.input > 0 ? 'caution' : 'bad') : b.input > 0 ? 'good' : 'neutral'
@@ -29485,18 +30023,21 @@ const power143 = (() => {
     const {b,status,age,average,reserve,direction,when} = r
     const {input,load,signed} = r.display
     const ac = !status && b.ac === true ? 'AC input' : 'Input'
-    const source = b.ac === true && direction === 'out' ? (b.input ? 'Partial supply' : 'No input') : powerPaths.current()?.name || (b.ac === false ? 'On battery' : valid(b.rated) && b.rated > 0 ? rated(b.rated) + ' rated' : 'From adapter')
+    const source = r.archived ? 'Recorded' : b.ac === true && direction === 'out' ? (b.input ? 'Partial supply' : 'No input') : powerPaths.current()?.name || (b.ac === false ? 'On battery' : valid(b.rated) && b.rated > 0 ? rated(b.rated) + ' rated' : 'From adapter')
     const battery = {in:'Gaining charge',out:'Supplying Mac',balanced:'Balanced',unknown:'Unconfirmed'}[direction]
     const cell = (key,title,value,sub) => '<span class="pi143-node"><span>' + icon(key) + esc(title) +
       '</span>' + metric(r,key,value) + '<span>' + esc(sub) + '</span></span>'
     const arrow = dir => '<span aria-hidden="true" class="pi143-arrow" data-dir="' + dir + '"></span>'
     const alert = r.codes.has('reconnections') || r.codes.has('source_changes')
-    const summary = status ? when || 'Awaiting sample' : alert ? 'Check connection' : reserve ? '≈ ' + reserve :
+    const summary = r.archived && status ? 'No usable reading' : status ? when || 'Awaiting sample' : alert ? 'Check connection' : reserve ? '≈ ' + reserve :
       average && !average.mixed ? 'Avg in ' + w(average.input) : r.label
     const note = status || age
-    const label = [when || age,ac + ' ' + input, 'System demand ' + load,'Battery flow ' + signed,
+    const limit = !status && b.ac === true && valid(b.rated) && b.rated <= 500 ? rated(b.rated) : 'Unknown'
+    const label = [when || age, 'Adapter rating ' + limit, ac + ' ' + input, 'System demand ' + load,'Battery flow ' + signed,
       status && !when ? '' : r.label, when || summary === r.label ? '' : summary,'Inspect power sources and battery history'].filter(Boolean).join('. ')
     const html = '<span class="pi143-flow" data-state="' + direction + '">' +
+      '<span class="limit150"><span>'+icon('port')+'Adapter rating</span><b>'+esc(limit)+'</b>' +
+      '<span>'+esc(limit==='Unknown' ? 'Unconfirmed' : r.archived ? 'Recorded' : 'Reported limit')+'</span></span>' +
       cell('input',ac,input,when ? 'Last sample' : status ? 'Unconfirmed' : source) +
       arrow(direction !== 'unknown' && b.ac === true && b.input > 0 && valid(b.input) && valid(b.load) ? 'in' : 'unknown') +
       cell('load','Demand',load,when ? 'Last sample' : r.tones.load === 'bad' ? 'Over rating' :
@@ -29508,8 +30049,72 @@ const power143 = (() => {
     return {label,html}
   }
 
-  function overview() {
-    const r = read(), el = $('balance109'), {label,html} = diagram(r)
+  // Do not project today's adapter, process or threshold onto a historical reading.
+  function recorded(t) {
+    const b = buffer.get(t) || {}
+    const validRow = [b.input,b.load].every(n=>valid(n) && n<=500) &&
+      finite(b.net) && Math.abs(b.net)<=500
+    const invalidStamp = b.powerStamp!=null && (!finite(b.powerStamp) ||
+      b.powerStamp > t || t-b.powerStamp > 10)
+    const status = b.powerState || (invalidStamp ? 'Source delayed' : !validRow ? 'No paired watts' :
+      Math.abs(b.input-b.load-b.net)>Math.max(2,b.load*.05) ? 'Conflicting readings' : '')
+    const direction = status ? 'unknown' : b.net<0 ? 'out' : b.net>0 ? 'in' : 'balanced'
+    const age = t < 0 ? 'No sample' : 'History · '+stamp(t)
+    const display = status ? {input:'N/A',load:'N/A',signed:'N/A'} :
+      {input:w(b.input),load:w(b.load),signed:(b.net>0?'+':'')+w(b.net)}
+    return {b,archived:true,age,status,direction,display,tones:signals(b,status,true),
+      codes:new Set(),label:status || 'Recorded values'}
+  }
+
+  function circuit(r) {
+    const {direction,display,status,b} = r
+    const output = direction==='out', drawing = !status && b.input>0
+    const flow = direction==='in' || output
+    const line = flow ? (output?'var(--danger109)':'var(--action)') : 'var(--edge)'
+    const feed = drawing?'var(--action)':'var(--edge)'
+    const box = (y,name,text,color) => '<g transform="translate(1 '+y+')">' +
+      '<rect width="95" height="48" rx="8" fill="var(--layer)" stroke="var(--edge)"/>' +
+      '<text x="47" y="17">'+name+'</text><text x="47" y="36" fill="'+color+'" font-size="15" font-weight="650">'+esc(text)+'</text></g>'
+    return '<svg aria-hidden="true" viewBox="0 0 288 122" text-anchor="middle" fill="var(--secondary)" font-size="12">' +
+      '<g fill="none" stroke-width="3"><path d="M94 30H119C151 30 123 61 159 61" stroke="'+feed+'"/>' +
+      '<path d="M94 92H119C151 92 123 61 159 61" stroke="'+line+'"/>' +
+      '<path d="M158 61H195" stroke="'+(status?'var(--edge)':'var(--text)')+'"/></g>' +
+      (drawing ? '<path d="M106 24l9 6-9 6Z" fill="'+feed+'"/>' : '') +
+      (flow ? '<path d="'+(output?'M106 86l9 6-9 6Z':'M115 86l-9 6 9 6Z')+'" fill="'+line+'"/>' : '') +
+      box(6,'Input',display.input,drawing?feed:'var(--text)') +
+      box(68,'Battery',display.signed,flow?line:'var(--text)') +
+      '<g stroke="var(--secondary)" stroke-width="2">'+Array.from({length:8},(_,i)=>
+        '<path d="M'+(204+i*10)+' 14v8m0 78v8M189 '+(26+i*10)+'h10m78 0h10"/>').join('')+'</g>' +
+      '<rect x="197" y="20" width="82" height="82" rx="11" fill="var(--text)"/>' +
+      '<g fill="var(--panel)"><text x="238" y="55">Demand</text><text x="238" y="76" font-size="15" font-weight="650">'+esc(display.load)+'</text></g></svg>'
+  }
+  function eventLink() {
+    const link = $('change150')
+    const recent = rows(s.power.intelligence?.events).filter(e=>e.kind==='rating' && finite(e.at) &&
+      valid(e.before) && valid(e.after) && e.before>0 && e.after>0 && e.before!==e.after &&
+      e.at>=frames83[0]?.[0] && e.at<=frames83.at(-1)?.[0] && !inGap83(e.at))
+      .reduce((newest, event) => !newest || event.at > newest.at ? event : newest, null)
+    link.hidden = !recent
+    if (!recent) return
+    const label = 'Inspect '+rated(recent.before)+' → '+rated(recent.after)+' · '+stamp(recent.at)
+    if (link.textContent!==label) link.textContent = label
+    link.onclick = () => hold84(recent.at)
+  }
+  let at = null, lastKey
+  function overview(selected = at) {
+    at = selected
+    const r = at==null ? read() : recorded(at)
+    const key = [s.ts,at,r.status,r.age,r.direction,r.display.input,r.display.load,r.display.signed,r.b.rated,r.reserve,r.tones.input,r.tones.load].join('/')
+    if (key===lastKey) return
+    lastKey = key
+    const el = $('balance109'), {label,html} = diagram(r)
+    $('source150').textContent = r.archived ? r.age : r.when || r.age
+    const svg = circuit(r)
+    if ($('circuit150').dataset.render!==svg) {
+      $('circuit150').innerHTML = svg
+      $('circuit150').dataset.render = svg
+    }
+    eventLink()
     if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label',label)
     el.dataset.flow = r.direction === 'out' ? 'out' : r.direction === 'unknown' ? 'unknown' : 'known'
     if (el.dataset.render !== html) updateLiveRegion(el,html)

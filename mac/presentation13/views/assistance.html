@@ -8,6 +8,12 @@
 <small id="testNote122">Check server reads status. A test can load the configured model and wait up to 150 seconds for capacity. Login setup is in the Mac Asterlane menu.</small>
 </article>
 <p id="lock122" role="status" hidden></p>
+<div class="panel122">
+<div class="spread"><h2>Model usage</h2><button onclick="go('inference')">Inspect inference ↗</button></div>
+<div id="usage122"></div>
+<small id="last122"></small>
+<div id="tokens122"></div><small>Lifetime usage from local inference reports. Coverage shows reports received per successful response. Output speed uses measured decoding time. A dash means no measurement.</small>
+</div>
 <div class="columns122">
 <div class="panel122">
 <h2>Local model advice</h2>
@@ -30,12 +36,6 @@
 <div class="actions122" role="group" aria-label="Local agent access"><button data-cmd="off">Off</button><button data-cmd="read">Read only</button><button data-cmd="guard">Guard</button></div>
 <small>Changing these settings leaves the login service unchanged.</small>
 </div>
-</div>
-<div class="panel122">
-<h2>Model usage</h2>
-<div id="usage122"></div>
-<small id="last122"></small>
-<div id="tokens122"></div><small>Lifetime usage from local inference reports. Coverage shows reports received per successful response. Output speed uses measured decoding time. A dash means no measurement.</small>
 </div>
 <div class="panel122">
 <h2>Recent activity</h2>

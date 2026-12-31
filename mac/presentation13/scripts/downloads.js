@@ -72,7 +72,7 @@ function browser87(b, term, filter, stale, d) {
             .join('') +
           '</tbody></table>'
         : '<p>' + esc(b.length ? 'No matches' : 'No supported partial files seen.') + '</p>') +
-      '<p>Percentages use matched macOS file progress counters. File size alone cannot establish a total. A moving segment means file growth with no known total. Quiet thresholds follow recent progress. Paused and stalled browser jobs can look alike. Check native transfers above for supported resume actions. Integrity checks start after completion and stability. ' +
+      '<p>Percentages use matched macOS file progress counters. File size alone cannot establish a total. A moving segment means file growth with no known total. Quiet thresholds follow recent progress. Paused and stalled browser jobs can look alike. Check Native transfers for supported resume actions. Integrity checks start after completion and stability. ' +
       esc((d.flags || []).join(' · ')) +
       '</p></div>',
   )

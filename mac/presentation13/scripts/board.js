@@ -116,7 +116,9 @@ const boardMap = (() => {
     return '<div class="hm147"><div class="hm-caption"><b>Host hardware</b><small>'+
       esc(validBoard ? 'Inventory · '+stamp(f.scan) : 'Inventory unavailable')+'</small></div><div class="hm-field">'+traces+
       ['cpu','gpu','ram','media','board','power','cooling','disk','network'].map(node).join('')+
-      '</div><small>Functional groups · Lines show relationships, not physical wiring. Watts are whole-system unless labeled by device.</small>'+
+      '</div><small class="hm-caption150">Functional groups · Lines show logical relationships. Watts describe the system unless labeled by device.</small>' +
+      '<small class="hm-path150">' + (selected === 'board' ? 'Logic board · Select a component to inspect its role.' :
+        'Logic board / ' + esc(name[selected]) + ' · Functional group') + ' Watts describe the system unless labeled by device.</small>'+
       '<div class="hm-inspector" data-key="'+selected+'"><strong>'+name[selected]+'</strong><p>'+esc(why)+'</p><dl>'+detail+'</dl>'+
       (cache?'<ul>'+cache+'</ul>':'')+'<div class="row">'+(tabIndex!=null?'<button onclick="choose80('+tabIndex+')">'+
       (['','Graphics','PCIe & slots','Health','','','Temperatures','Network hardware'][tabIndex])+' ↗</button>':'')+

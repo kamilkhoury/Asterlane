@@ -6,8 +6,23 @@ $('rank83').insertAdjacentHTML(
 )
 $('bar83').insertAdjacentHTML(
   'beforeend',
-  '<button id="inspect130" aria-haspopup="dialog">Inspect</button><button id="hold84" title="Shift-click a graph to compare at a specific time" aria-pressed="false">Compare</button>',
+  '<button id="inspect130" aria-haspopup="dialog">Inspect</button><button id="hold84" title="Click a graph to pin a sample. Use arrows to step and Escape to release." aria-pressed="false">Compare</button>',
 )
+// The graph and the resource label have different destinations.
+$('periodBar88').insertAdjacentHTML('beforeend',
+  '<button id="prior150" aria-label="Previous sample" title="Previous sample">‹</button>' +
+  '<button id="next150" aria-label="Next sample" title="Next sample">›</button>')
+function step150(direction) {
+  const t = held84 ?? cursor83 ?? edge88()
+  const pair = direction < 0 ? frames83.findLast(([at])=>at<t) : frames83.find(([at])=>at>t)
+  if (pair) hold84(pair[0])
+}
+$('prior150').onclick = () => step150(-1)
+$('next150').onclick = () => step150(1)
+$('rank83').insertAdjacentHTML('beforebegin',
+  '<aside id="side150"><div id="path150"><div><b>Power path</b><small id="source150"></small></div>' +
+  '<div id="circuit150"></div><button id="change150" hidden></button></div></aside>')
+$('side150').append($('rank83'),$('compare84'))
 function end84() {
   held84 = null
   cursor83 = null
@@ -37,11 +52,12 @@ $('release84').onclick = () => {
 $('sensors').addEventListener(
   'click',
   (e) => {
-    if (!e.shiftKey && held84 == null) return
+    if (!e.detail || !e.target.closest('.sensor')) return
     const r = $('sensors').querySelector('.wave83').getBoundingClientRect()
-    if (e.clientX < r.left || e.clientX > r.right) return
+    if (!r.width || e.clientX < r.left || e.clientX > r.right) return
     e.stopPropagation()
     e.preventDefault()
+    e.target.closest('.sensor').focus({preventScroll:true})
     hold84(edge88() - (span83 * 60 * (r.right - e.clientX)) / r.width)
   },
   true,

@@ -33,7 +33,7 @@ function readiness() {
     ? 'Advisory'
     : s.control.errors.length
       ? 'Check watchdog'
-      : 'Collector live · ' + stamp(s.ts)
+      : (live13(s.ts, Date.now()/1000) ? 'Collector live · ' : 'Last report · ') + stamp(s.ts)
   $('safety').className = 'hero stack ' + tone
   $('safety').innerHTML =
     '<div class="spread"><h2>' +
@@ -198,12 +198,24 @@ function readiness() {
   }
 }
 function estimate() {
-  const v = +$('cfgplanned').value,
-    c = s.continuity,
-    space =
-      c.head == null
-        ? null
-        : Math.max(0, c.head - Math.min(+$('cfgreserve').value * 1073741824, 0.35 * s.ram))
+  const v = $('cfgplanned').valueAsNumber
+  const reserve = $('cfgreserve').valueAsNumber
+  const c = s.continuity
+  const target = $('budget150')
+  if (!Number.isFinite(v) || !Number.isFinite(reserve) || !$('cfgplanned').validity.valid || !$('cfgreserve').validity.valid) {
+    target.textContent = ''
+    $('admit').textContent = 'Enter a valid request and reserve.'
+    return
+  }
+  const limit = Math.min(reserve * 2 ** 30, 0.35 * s.ram)
+  const space = Number.isFinite(c.head) && c.head >= 0 && Number.isFinite(s.ram) && s.ram > 0 && c.head <= s.ram
+    ? Math.max(0, c.head - limit) : null
+  const fit = space == null ? null : Math.min(v * 2 ** 30, space)
+  target.innerHTML = space == null ? '' : '<div class="budgetRail150" aria-hidden="true">' +
+    [s.ram - c.head, Math.min(limit, c.head), fit].map(n => '<i style="flex-basis:' +
+      (100 * n / s.ram) + '%"></i>').join('') + '</div><small>RAM ' + esc(gb(s.ram)) +
+    ' · Occupied ' + esc(gb(s.ram - c.head)) + ' · Reserve target ' + esc(gb(limit)) +
+    ' · Fits ' + esc(gb(fit)) + '</small>'
   $('admit').textContent = c.block
     ? 'Hold · ' + c.reason.join(' · ')
     : space == null

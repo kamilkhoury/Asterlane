@@ -1,3 +1,7 @@
+function listMode150(button) {
+  const list = $('grid90').classList.toggle('asList150')
+  button.setAttribute('aria-pressed', String(list))
+}
 function draw90(force = false) {
   window.renderSockets125?.()
   if (s && tab === 'network') map10('network10')
@@ -277,7 +281,8 @@ function draw90(force = false) {
     '<div><button data-route-node="' + i + '" aria-pressed="' + (row.ip === selected90) + '">' +
     esc(identity92(v,row)) + '<small>' + esc(row.ip + ' · ' + (knownLink13(row) || wireless13(row) ? linkLabel13(row) : 'Link unknown')) + '</small></button>' +
     directions.map(({hub, arrow}) => '<button data-route-peer="' + i + '" data-route-edge="' + hub +
-      '" aria-label="' + esc('Inspect ' + row.ip + ' to ' + hubs[hub][0]) + '">' +
+      '" aria-label="' + esc('Inspect ' + row.ip + (arrow === '→' ? ' sending to ' : arrow === '←' ? ' receiving from ' :
+        arrow === '⇄' ? ' exchanging data with ' : ' linked with ') + hubs[hub][0]) + '">' +
       arrow + ' ' + esc(hubs[hub][0]) + '</button>').join('') + '</div>'
   const pathHTML = links.length ? links.map(pathRow).join('') + '<div>' +
     hubs.map(([label], i) => '<button data-route-hub="' + i + '">' + esc(label) + ' ↗</button>').join('') +

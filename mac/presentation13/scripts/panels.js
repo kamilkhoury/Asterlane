@@ -240,10 +240,9 @@ $('ruler83').before($('sensors'))
 // Keep the synchronized rows near the top. The header retains power data.
 const short115 = matchMedia('(max-width:720px), (max-height:740px)')
 function placeBalance115() {
-  const sheet = $('score83'), balance = $('balance109')
-  if (short115.matches) sheet.after(balance)
-  else sheet.before(balance)
-  balance.after($('powerTop143'))
+  const sheet = $('score83')
+  sheet.before($('balance109'))
+  sheet.after($('powerTop143'))
 }
 short115.addEventListener('change',placeBalance115)
 $('score83').after($('thermal142'), glanceRow, strip82)

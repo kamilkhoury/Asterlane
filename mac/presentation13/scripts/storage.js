@@ -114,9 +114,7 @@ function drives() {
         pct +
         '<em>' +
         (ok ? 'occupied' : 'no data') +
-        '</em></span></div></div><div class="rail97"><i style="background:' + signal.tone + ';width:' +
-        v +
-        '%"></i></div><div class="base97"><span>' +
+        '</em></span></div></div><div class="base97"><span>' +
         (ok ? spaceGB(total) + ' total' : 'Check connection') +
         '</span><span>' +
         (ok && Number.isFinite(temp)
@@ -240,7 +238,7 @@ function volumePlan() {
         ['Capacity signal', capacity115(x).label],
         ['Time to reserve', time],
       ]) +
-      (valid
+      (valid && planned > 0
         ? '<div class="plan95" title="Occupied, planned copy, reserve, remaining">' +
           [total - free, Math.min(planned, Math.max(0, free - reserved)), Math.min(free, reserved)]
             .map((z) => '<i style="flex:0 0 ' + Math.min(100, (100 * z) / total) + '%"></i>')

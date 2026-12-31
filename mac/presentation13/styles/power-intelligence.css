@@ -143,3 +143,72 @@ html body [data-signal][data-tone] {color:var(--power-ink) !important}
   .pi143-sources > div > div {font-size:12px;grid-template-columns:1fr 1fr 1.25fr}
   .pi143-sources .pi143-icon {display:none}
 }
+/* Linked power and resource history */
+html body #overview #score83 {
+  gap:14px;align-items:start;background:none;box-shadow:none;overflow:visible;border:0;
+}
+#overview #score83 :is(#sheet83,#rank83,#compare84,#path150) {
+  border:1px solid var(--edge);border-radius:14px;box-shadow:var(--lift109);overflow:hidden;
+}
+#side150 {min-width:0;display:grid;gap:14px}
+#overview #path150 {padding:14px 16px;background:var(--panel);color:var(--text)}
+#path150 > div:first-child {display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#path150 b {font-size:15px}
+#path150 small {color:var(--secondary);font-size:12px}
+#circuit150 {margin-top:12px;background:radial-gradient(var(--edge) .8px,transparent .9px) center/9px 9px}
+#circuit150 svg {display:block;width:100%;max-width:346px;margin:auto}
+#change150:not([hidden]) {display:block;margin-top:12px;width:100%;padding:6px;white-space:normal;color:var(--action)}
+#overview #balance109 .pi143-flow {
+  grid-template-columns:1fr 1fr 1fr 1fr 1.2fr;gap:8px;
+}
+#overview #balance109 .pi143-arrow {display:none}
+#balance109 .limit150 b {display:block;color:var(--text);margin-block:1px;
+  font-size:clamp(17px,2.25cqw,24px);line-height:1.25;font-weight:640;letter-spacing:-.025em}
+html body #balance109 .limit150 span:first-child {color:var(--text);font-weight:630}
+#balance109 .pi143-node {padding-inline-start:14px;border-left:1px solid var(--edge)}
+#overview #sheet83 #periodBar88 {gap:6px;flex-wrap:wrap}
+#overview #sheet83 #bar83 #at83 {color:var(--secondary)}
+#overview #sheet83.looking #bar83 #at83, #overview #sheet83 #at85,
+#overview #sheet83 #hold84:is(:hover,[aria-pressed=true]) {background:var(--text);color:var(--panel)}
+#overview #sheet83 #sensors .sensor:not([data-load123]) strong {color:var(--selected115)}
+#overview #sheet83 #periodBar88 :is(#prior150,#next150) {min-width:30px;font-size:18px}
+#overview #sheet83 #bar83 {padding-block:7px;min-height:46px;height:auto;flex-wrap:wrap}
+#overview #sheet83 #sensors .sensor {min-height:70px;height:clamp(70px,7.8vh,100px)}
+#overview #sheet83 #sensors .wave83 {height:clamp(47px,6.3vh,76px)}
+#overview #rank83 #jobs83 .job83 {padding-block:9px}
+@container (max-width:840px) {
+  #overview #balance109 .pi143-flow {grid-template-columns:repeat(4,minmax(0,1fr))}
+  html body #balance109 .pi143-meta {grid-column:1/-1;display:flex;justify-content:space-between;
+    align-items:center;flex-wrap:wrap;border:0;border-top:1px solid var(--edge);padding:6px 0 0}
+  #balance109 .pi143-node {padding-inline-start:8px}
+}
+@container (max-width:550px) {
+  #overview #balance109 .pi143-flow {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #balance109 .pi143-node:nth-of-type(4) {padding-inline-start:0;border:0}
+  #balance109 .limit150 b {font-size:15px}
+}
+html body #overview #sheet83 {
+  --paper:var(--panel);--char:var(--text);background:var(--panel);color:var(--text)
+}
+html body #overview #sheet83 #sensors .sensor,
+html body #overview #sheet83 #sensors .sensor .rail111 {
+  --ok101:var(--action);--warm101:var(--watch109);--hot101:var(--danger109);
+  --info102:var(--trace);--note102:var(--secondary);border-color:var(--edge);
+}
+#overview #sheet83 #sensors .wave83 {
+  background:linear-gradient(90deg,var(--edge) 1px,transparent 1px) 0 0/25% 100%,
+    linear-gradient(var(--edge) 1px,transparent 1px) 0 0/100% 50%;
+  border-color:var(--edge)
+}
+#overview #sheet83 #bar83 {border-color:var(--edge)}
+#overview #sheet83 #bar83 b {color:var(--text)}
+#overview #sheet83 :is(#periodBar88,#ruler83) {color:var(--secondary)}
+#overview #sheet83 :is(#range83,#periodBar88 button,#hold84:not(:hover,[aria-pressed=true]),#inspect130) {
+  background:var(--layer);color:var(--text);border-color:var(--edge)
+}
+#overview #sheet83 #range83 button:not([aria-pressed=true]) {color:var(--secondary)}
+#overview #sheet83 #range83 button[aria-pressed=true] {background:var(--action);color:var(--panel)}
+#overview #sheet83.looking .wave83:after {border-color:var(--text)}
+html:not(.sage) #overview #sheet83 #sensors .sensor > span:first-child {color:var(--text)}
+html:not(.sage) #overview #sheet83 #sensors .sensor small:not(.cause123) {color:var(--secondary)}
+html:not(.sage) #overview #sheet83 #sensors .sensor .cause123 {color:var(--watch109)}

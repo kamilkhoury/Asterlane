@@ -89,7 +89,64 @@ $('metric').innerHTML = Object.entries(metrics)
   .join('')
 $('metric').value = 'cpu'
 $('compareMetric').innerHTML = '<option value="">Compare with…</option>' + $('metric').innerHTML
+// Views can be revisited without storing data rows, process IDs or action arguments.
+const viewTrail = (() => {
+  const entries = []
+  let restoring = false
+  function update() {
+    const button = $('returnView')
+    const last = entries.at(-1)
+    button.disabled = !last
+    if (!last) {
+      button.title = 'No previous view'
+      button.setAttribute('aria-label', 'Back')
+      return
+    }
+    const label = 'Back to ' + titles[last.name]
+    button.title = label
+    button.setAttribute('aria-label', label)
+  }
+  function leave() {
+    if (restoring) return
+    const root = $(tab)
+    const edge = $('head').getBoundingClientRect().bottom
+    const anchor = [...root.children].find(el => {
+      if (!el.id) return false
+      const rect = el.getBoundingClientRect()
+      return rect.height > 0 && rect.bottom > edge && rect.top < innerHeight
+    })
+    entries.push({
+      name: tab, scroll: scrollY, id: anchor?.id, top: anchor?.getBoundingClientRect().top,
+      integrity: tab === 'downloads' && !$('integrity123').hidden
+    })
+    if (entries.length > 32) entries.shift()
+    update()
+  }
+  function back() {
+    const prior = entries.pop()
+    if (!prior) return
+    restoring = true
+    try {
+      go(prior.name, prior.integrity ? 'integrity' : undefined)
+      const root = $(tab)
+      const node = prior.id && $(prior.id)
+      const visible = node && root.contains(node) && node.getClientRects().length
+      const target = visible ? node : root.querySelector('h1') || root
+      const delta = visible ? target.getBoundingClientRect().top - prior.top : prior.scroll
+      if (!target.hasAttribute('tabindex') && target.tabIndex < 0) target.tabIndex = -1
+      target.focus({preventScroll: true})
+      scrollTo(0, Math.max(0, delta))
+    } finally {
+      restoring = false
+      update()
+    }
+  }
+  return {leave, back}
+})()
+
 function go(name, workspace) {
+  if (s?.portable && name === 'priorities') name = 'jobs'
+  if (name !== tab && !compact) viewTrail.leave()
   if (name === 'downloads') showWorkspace123(workspace === 'integrity')
   if (name !== tab && !routing119) closeTrace119()
   if (compact && s?.portable) {
@@ -97,7 +154,6 @@ function go(name, workspace) {
     document.body.classList.remove('mini')
     $('compact').innerText = 'Compact'
   } else if (compact) send('toggle')
-  if (s?.portable && name === 'priorities') name = 'jobs'
   if (name !== tab) window.closeSockets125?.()
   tab = name
   for (let k in pages) {

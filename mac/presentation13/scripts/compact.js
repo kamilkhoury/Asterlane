@@ -250,8 +250,10 @@ function design84() {
     const broker = live13(s.ts, Date.now() / 1000) && s.broker?.online ? s.broker : null
     const times = ['interactive', 'background'].map((lane) => {
       const r = broker?.stats?.[lane]
-      return r?.count ? detail(lane + ' · ' + r.count + ' requests',
-        num(r.wait, 2, ' s') + ' / ' + num(r.first, 2, ' s')) : ''
+      if (!r?.count) return ''
+      const seconds = t => Number.isFinite(t) && t >= 0 ? num(t, 2, ' s') : 'Unknown'
+      return detail(lane + ' · ' + r.count + ' requests',
+        'Wait ' + seconds(r.wait) + ' · First content ' + seconds(r.first))
     }).join('')
     mount84(
       'decode84',
@@ -260,7 +262,7 @@ function design84() {
         '</button><div>' + detail('Configured', s.ai?.model || 'Unknown') +
         detail('Current model', runtime) +
         detail('Client connections', live13(s.ts, Date.now() / 1000) ? s.clients?.length ?? 'Unavailable' : 'Stale') +
-        (times ? '<div class="caption84">Mean queue wait / first content including wait</div>' + times :
+        (times ? '<div class="caption84">Mean times · first content includes queue wait</div>' + times :
           note53(broker ? 'No broker timings yet' : 'Queue and first content timings unavailable')) +
         '<div class="caption84">' + esc(name || 'No recorded model') +
         ' · Decode · tokens/s · retained history</div>' +

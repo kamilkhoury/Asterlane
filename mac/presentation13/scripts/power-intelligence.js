@@ -12,7 +12,7 @@ const power143 = (() => {
   }
   const icon = key => '<svg viewBox="0 0 24 24" class="pi143-icon" aria-hidden="true"><path d="' + ink[key] + '"/></svg>'
   // A low battery can be charging. Evaluate reserve and signed flow separately.
-  function signals(b, status) {
+  function signals(b, status, archived = false) {
     const neutral = {level:'neutral',input:'neutral',load:'neutral',net:'neutral'}
     if (status) return neutral
     const {low,urgent} = s.diagnosis?.limits || {}
@@ -21,7 +21,7 @@ const power143 = (() => {
       b.level <= (configured ? low : 20) ? 'caution' : 'good'
     const net = b.net < 0 ? 'bad' : b.net > 0 ? 'good' : 'neutral'
     if (b.ac !== true) return {...neutral,level,net}
-    const offer = powerPaths.current()?.watts
+    const offer = archived ? null : powerPaths.current()?.watts
     const rating = valid(b.rated) && b.rated > 0 && b.rated <= 500 &&
       (!offer || Math.abs(offer - b.rated) <= 1) ? b.rated : null
     const input = b.net < 0 ? (b.input > 0 ? 'caution' : 'bad') : b.input > 0 ? 'good' : 'neutral'
@@ -115,18 +115,21 @@ const power143 = (() => {
     const {b,status,age,average,reserve,direction,when} = r
     const {input,load,signed} = r.display
     const ac = !status && b.ac === true ? 'AC input' : 'Input'
-    const source = b.ac === true && direction === 'out' ? (b.input ? 'Partial supply' : 'No input') : powerPaths.current()?.name || (b.ac === false ? 'On battery' : valid(b.rated) && b.rated > 0 ? rated(b.rated) + ' rated' : 'From adapter')
+    const source = r.archived ? 'Recorded' : b.ac === true && direction === 'out' ? (b.input ? 'Partial supply' : 'No input') : powerPaths.current()?.name || (b.ac === false ? 'On battery' : valid(b.rated) && b.rated > 0 ? rated(b.rated) + ' rated' : 'From adapter')
     const battery = {in:'Gaining charge',out:'Supplying Mac',balanced:'Balanced',unknown:'Unconfirmed'}[direction]
     const cell = (key,title,value,sub) => '<span class="pi143-node"><span>' + icon(key) + esc(title) +
       '</span>' + metric(r,key,value) + '<span>' + esc(sub) + '</span></span>'
     const arrow = dir => '<span aria-hidden="true" class="pi143-arrow" data-dir="' + dir + '"></span>'
     const alert = r.codes.has('reconnections') || r.codes.has('source_changes')
-    const summary = status ? when || 'Awaiting sample' : alert ? 'Check connection' : reserve ? '≈ ' + reserve :
+    const summary = r.archived && status ? 'No usable reading' : status ? when || 'Awaiting sample' : alert ? 'Check connection' : reserve ? '≈ ' + reserve :
       average && !average.mixed ? 'Avg in ' + w(average.input) : r.label
     const note = status || age
-    const label = [when || age,ac + ' ' + input, 'System demand ' + load,'Battery flow ' + signed,
+    const limit = !status && b.ac === true && valid(b.rated) && b.rated <= 500 ? rated(b.rated) : 'Unknown'
+    const label = [when || age, 'Adapter rating ' + limit, ac + ' ' + input, 'System demand ' + load,'Battery flow ' + signed,
       status && !when ? '' : r.label, when || summary === r.label ? '' : summary,'Inspect power sources and battery history'].filter(Boolean).join('. ')
     const html = '<span class="pi143-flow" data-state="' + direction + '">' +
+      '<span class="limit150"><span>'+icon('port')+'Adapter rating</span><b>'+esc(limit)+'</b>' +
+      '<span>'+esc(limit==='Unknown' ? 'Unconfirmed' : r.archived ? 'Recorded' : 'Reported limit')+'</span></span>' +
       cell('input',ac,input,when ? 'Last sample' : status ? 'Unconfirmed' : source) +
       arrow(direction !== 'unknown' && b.ac === true && b.input > 0 && valid(b.input) && valid(b.load) ? 'in' : 'unknown') +
       cell('load','Demand',load,when ? 'Last sample' : r.tones.load === 'bad' ? 'Over rating' :
@@ -138,8 +141,72 @@ const power143 = (() => {
     return {label,html}
   }
 
-  function overview() {
-    const r = read(), el = $('balance109'), {label,html} = diagram(r)
+  // Do not project today's adapter, process or threshold onto a historical reading.
+  function recorded(t) {
+    const b = buffer.get(t) || {}
+    const validRow = [b.input,b.load].every(n=>valid(n) && n<=500) &&
+      finite(b.net) && Math.abs(b.net)<=500
+    const invalidStamp = b.powerStamp!=null && (!finite(b.powerStamp) ||
+      b.powerStamp > t || t-b.powerStamp > 10)
+    const status = b.powerState || (invalidStamp ? 'Source delayed' : !validRow ? 'No paired watts' :
+      Math.abs(b.input-b.load-b.net)>Math.max(2,b.load*.05) ? 'Conflicting readings' : '')
+    const direction = status ? 'unknown' : b.net<0 ? 'out' : b.net>0 ? 'in' : 'balanced'
+    const age = t < 0 ? 'No sample' : 'History · '+stamp(t)
+    const display = status ? {input:'N/A',load:'N/A',signed:'N/A'} :
+      {input:w(b.input),load:w(b.load),signed:(b.net>0?'+':'')+w(b.net)}
+    return {b,archived:true,age,status,direction,display,tones:signals(b,status,true),
+      codes:new Set(),label:status || 'Recorded values'}
+  }
+
+  function circuit(r) {
+    const {direction,display,status,b} = r
+    const output = direction==='out', drawing = !status && b.input>0
+    const flow = direction==='in' || output
+    const line = flow ? (output?'var(--danger109)':'var(--action)') : 'var(--edge)'
+    const feed = drawing?'var(--action)':'var(--edge)'
+    const box = (y,name,text,color) => '<g transform="translate(1 '+y+')">' +
+      '<rect width="95" height="48" rx="8" fill="var(--layer)" stroke="var(--edge)"/>' +
+      '<text x="47" y="17">'+name+'</text><text x="47" y="36" fill="'+color+'" font-size="15" font-weight="650">'+esc(text)+'</text></g>'
+    return '<svg aria-hidden="true" viewBox="0 0 288 122" text-anchor="middle" fill="var(--secondary)" font-size="12">' +
+      '<g fill="none" stroke-width="3"><path d="M94 30H119C151 30 123 61 159 61" stroke="'+feed+'"/>' +
+      '<path d="M94 92H119C151 92 123 61 159 61" stroke="'+line+'"/>' +
+      '<path d="M158 61H195" stroke="'+(status?'var(--edge)':'var(--text)')+'"/></g>' +
+      (drawing ? '<path d="M106 24l9 6-9 6Z" fill="'+feed+'"/>' : '') +
+      (flow ? '<path d="'+(output?'M106 86l9 6-9 6Z':'M115 86l-9 6 9 6Z')+'" fill="'+line+'"/>' : '') +
+      box(6,'Input',display.input,drawing?feed:'var(--text)') +
+      box(68,'Battery',display.signed,flow?line:'var(--text)') +
+      '<g stroke="var(--secondary)" stroke-width="2">'+Array.from({length:8},(_,i)=>
+        '<path d="M'+(204+i*10)+' 14v8m0 78v8M189 '+(26+i*10)+'h10m78 0h10"/>').join('')+'</g>' +
+      '<rect x="197" y="20" width="82" height="82" rx="11" fill="var(--text)"/>' +
+      '<g fill="var(--panel)"><text x="238" y="55">Demand</text><text x="238" y="76" font-size="15" font-weight="650">'+esc(display.load)+'</text></g></svg>'
+  }
+  function eventLink() {
+    const link = $('change150')
+    const recent = rows(s.power.intelligence?.events).filter(e=>e.kind==='rating' && finite(e.at) &&
+      valid(e.before) && valid(e.after) && e.before>0 && e.after>0 && e.before!==e.after &&
+      e.at>=frames83[0]?.[0] && e.at<=frames83.at(-1)?.[0] && !inGap83(e.at))
+      .reduce((newest, event) => !newest || event.at > newest.at ? event : newest, null)
+    link.hidden = !recent
+    if (!recent) return
+    const label = 'Inspect '+rated(recent.before)+' → '+rated(recent.after)+' · '+stamp(recent.at)
+    if (link.textContent!==label) link.textContent = label
+    link.onclick = () => hold84(recent.at)
+  }
+  let at = null, lastKey
+  function overview(selected = at) {
+    at = selected
+    const r = at==null ? read() : recorded(at)
+    const key = [s.ts,at,r.status,r.age,r.direction,r.display.input,r.display.load,r.display.signed,r.b.rated,r.reserve,r.tones.input,r.tones.load].join('/')
+    if (key===lastKey) return
+    lastKey = key
+    const el = $('balance109'), {label,html} = diagram(r)
+    $('source150').textContent = r.archived ? r.age : r.when || r.age
+    const svg = circuit(r)
+    if ($('circuit150').dataset.render!==svg) {
+      $('circuit150').innerHTML = svg
+      $('circuit150').dataset.render = svg
+    }
+    eventLink()
     if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label',label)
     el.dataset.flow = r.direction === 'out' ? 'out' : r.direction === 'unknown' ? 'unknown' : 'known'
     if (el.dataset.render !== html) updateLiveRegion(el,html)

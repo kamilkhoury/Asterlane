@@ -64,6 +64,8 @@ const sections = {
 }
 const titles = { ...pages, jobs: 'Processes', signals: 'Alerts', inference: 'Inference', system: 'Hardware' }
 $('nav').innerHTML =
+  '<button id="returnView" disabled aria-label="Back" onclick="viewTrail.back()">' +
+  '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M10 5l-7 7 7 7M4 12h16"/></svg><span>Back</span></button>' +
   '<button id="jump" onclick="launch()" title="Find view (⌘K)">' +
   icon('search') +
   '<span>Find view</span><kbd>⌘K</kbd></button>' +
@@ -196,6 +198,9 @@ function remember() {
   collect96()
   buffer.set(s.ts, {
     thermal142:s.thermal142,
+    // Retain source state in the existing bounded, in-memory history only.
+    ac: s.power.ac, rated: s.power.rated, powerStamp:s.power.stamp,
+    powerState: power143.read().status || (s.power.intelligence?.state === 'held' ? 'Held' : ''),
     ...Object.fromEntries(
       ['physicalRx', 'physicalTx', 'lanRx', 'lanTx', 'wifiRx', 'wifiTx', 'btRx', 'btTx'].map((k) => [
         k,

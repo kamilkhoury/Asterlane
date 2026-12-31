@@ -6,14 +6,16 @@ const mhzRF = (x) => num(x / 1e6, 6, ' MHz')
 function readRF(manual = true) {
   const b = windowRF
   if (!b) return
+  previewRF = false
   const i = +$('binRF').value, t = +$('timeRF').value, row = b.rows[t]
+  if (!row || !Number.isInteger(i) || i < 0 || i >= row[1].length) return
   const lo = b.lo + i * b.block * b.step, hi = Math.min(b.hi, lo + b.block * b.step)
   if (manual) inspectionRF = {time:row[0], hz:(lo+hi)/2, file:s.spectrum10?.file}
   $('followRF').setAttribute('aria-pressed', String(!inspectionRF))
   const label = mhzRF(lo) + ' – ' + mhzRF(hi)
   $('binRF').setAttribute('aria-valuetext', label)
   $('timeRF').setAttribute('aria-valuetext', row[0])
-  $('readoutRF').textContent = row[0] + ' · ' + label + ' · ' +
+  $('readoutRF').textContent = (inspectionRF ? 'Pinned' : 'Following peak') + ' · ' + row[0] + ' · ' + label + ' · ' +
     (Number.isFinite(row[1][i]) ? row[1][i] + ' dB reported' : 'No measurement')
   const cross = $('cursorRF')
   cross.hidden = false
@@ -25,17 +27,48 @@ function followRF() {
   lastRF = ''
   paintRF()
 }
-$('waterRF').onpointermove = (e) => {
+// Hover is transient and never changes the selected sweep or peak tracking.
+let previewRF = false
+function locateRF(event, pin) {
   const b = windowRF
-  if (!b || e.pointerType === 'touch') return
-  const rect = e.target.getBoundingClientRect()
-  const i = Math.floor(((e.clientX - rect.left) / rect.width) * b.rows[0][1].length)
-  const t = Math.floor(((e.clientY - rect.top) / rect.height) * b.rows.length)
-  if (inspectionRF && !$('cursorRF').hidden && +$('binRF').value === i && +$('timeRF').value === t) return
-  $('binRF').value = i
-  $('timeRF').value = t
-  readRF()
+  if (!b || (!pin && (inspectionRF || event.pointerType === 'touch'))) return
+  const box = $('waterRF').getBoundingClientRect()
+  if (!box.width || !box.height) return
+  const cell = (value, n) => Math.max(0, Math.min(n - 1, Math.floor(value * n)))
+  const i = cell((event.clientX - box.left) / box.width, b.rows[0][1].length)
+  const t = cell((event.clientY - box.top) / box.height, b.rows.length)
+  if (pin) {
+    $('binRF').value = i
+    $('timeRF').value = t
+    readRF()
+    return
+  }
+  if (previewRF && previewRF.i === i && previewRF.t === t) return
+  previewRF = { i, t }
+  const lo = b.lo + i * b.block * b.step
+  const level = b.rows[t][1][i]
+  $('readoutRF').textContent = 'Preview · ' + b.rows[t][0] + ' · ' + mhzRF(lo) + ' to ' +
+    mhzRF(Math.min(b.hi, lo + b.block * b.step)) + ' · ' +
+    (Number.isFinite(level) ? level + ' dB reported' : 'No measurement')
+  $('cursorRF').style.left = 100 * (i + .5) / b.rows[t][1].length + '%'
+  $('cursorRF').style.top = 100 * (t + .5) / b.rows.length + '%'
 }
+$('waterRF').onpointermove = event => locateRF(event, false)
+$('waterRF').onclick = event => locateRF(event, true)
+$('waterRF').onpointerleave = $('waterRF').onpointercancel = () => {
+  if (previewRF) readRF(false)
+}
+$('plotRF').addEventListener('keydown', event => {
+  if (!windowRF) return
+  if (event.key === 'Escape') {
+    event.preventDefault()
+    event.stopPropagation()
+    followRF()
+  } else if (event.key === 'Enter' && event.target.type === 'range') {
+    event.preventDefault()
+    if (!$('cursorRF').hidden) readRF()
+  }
+})
 function validBandRF(b) {
   return b && [b.lo,b.hi,b.step,b.block].every(Number.isFinite) && b.lo < b.hi && b.step > 0 &&
     Number.isSafeInteger(b.block) && b.block > 0 && Array.isArray(b.rows) &&
@@ -66,10 +99,10 @@ function paintRF() {
             ? 'Channel ' + w.channel + ' · Noise ' + (w.noise < 0 ? w.noise + ' dBm' : 'unknown')
             : 'No current link measurement',
         ],
-        ['Bluetooth LE', items.length + ' observed', radio.state || 'Native Mac required'],
+        ['Bluetooth LE', Array.isArray(radio.items) ? items.length + ' observed' : 'Unavailable', radio.state || 'Native Mac required'],
         [
           'Spectrum receiver',
-          bands.length + (bands.length === 1 ? ' window' : ' windows'),
+          rf.file && !rf.error ? bands.length + (bands.length === 1 ? ' window' : ' windows') : 'Unavailable',
           rf.error ? 'File unavailable' : rf.file || 'No export attached',
         ],
       ]
@@ -121,6 +154,7 @@ function paintRF() {
   const b = (windowRF = bands[sel.selectedIndex])
   $('plotRF').hidden = !b
   if (!b) {
+    previewRF = false
     lastRF = ''
     $('infoRF').textContent = rf.error
       ? 'Cannot read that file.'
@@ -151,6 +185,7 @@ function paintRF() {
     ' skipped rows'
   if (key === lastRF) return
   lastRF = key
+  previewRF = false
   c.width = width
   c.height = height
   const ctx = c.getContext('2d'),
@@ -176,7 +211,7 @@ function paintRF() {
   )
   $('lowRF').textContent = mhzRF(b.lo)
   $('highRF').textContent = mhzRF(b.hi)
-  $('scaleRF').textContent = ($('lockRF').checked ? 'Locked' : 'Relative') + ' · ' + lo + ' to ' + hi + ' dB · ' + b.rows.length + ' sweeps'
+  $('scaleRF').textContent = !values.length ? 'No measured bins' : ($('lockRF').checked ? 'Locked' : 'Relative') + ' · ' + lo + ' to ' + hi + ' dB · ' + b.rows.length + ' sweeps'
   $('binRF').max = n - 1
   $('timeRF').max = b.rows.length - 1
   if (inspectionRF) {

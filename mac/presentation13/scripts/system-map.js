@@ -339,8 +339,17 @@ function drawMap() {
         ? '<path fill="currentColor" d="M' + (z - 12) + ' ' + (w - 5) + 'l9 5 -9 5Z"/>'
         : '<circle cx="' + z + '" cy="' + w + '" r="3" fill="' + c + '"/>')
   }
+  const compactNodes = []
   for (let [i, v] of vertices.entries()) {
     const identity = JSON.stringify([v.id, v.metric, v.pid == null ? null : (f.ids?.[v.pid] ?? v.title)])
+    const related = edges.filter(e => e.u === v.id || e.v === v.id)
+      .map(e => vertices.find(n => n.id === (e.u === v.id ? e.v : e.u))?.title).filter(Boolean)
+    const role = columns[[32, 315, 598].indexOf(v.x)]
+    compactNodes.push('<button type="button" data-vertex="' + i + '" data-focus120="' + esc(identity) +
+      '" onclick="chooseNode(' + i + ')"><small>' + esc(role || 'Node') + '</small><strong>' +
+      esc(v.title) + '</strong><span>' + esc(v.sub) + '</span><small>' +
+      esc(related.length ? (corr ? 'Compared with ' : 'Linked to ') + related.join(', ') : 'No reported link') +
+      '</small></button>')
     html +=
       '<g data-focus120="' +
       esc(identity) +
@@ -376,7 +385,7 @@ function drawMap() {
           : 'NO VISIBLE CLIENT LINKS') +
       '</text>'
   $('mapBoard').innerHTML = vertices.length
-    ? '<svg viewBox="0 0 812 370">' + html + '</svg>'
+    ? '<svg viewBox="0 0 812 370">' + html + '</svg><div class="mapList150">' + compactNodes.join('') + '</div>'
     : '<p>PID unavailable at this time. Choose another process or move the timeline.</p>'
   fit92($('mapBoard'), 22)
   mapEvidence()
@@ -390,7 +399,13 @@ function mapEvidence() {
   const v = vertices.find((x) => x.id === node42)
   $('mapBoard')
     .querySelectorAll('.vertex')
-    .forEach((g, i) => g.classList.toggle('chosen', vertices[i] === v))
+    .forEach((g, i) => {
+      g.classList.toggle('chosen', vertices[i] === v)
+      g.setAttribute('aria-pressed', String(vertices[i] === v))
+    })
+  $('mapBoard').querySelectorAll('[data-vertex]').forEach((button,i) => {
+    button.setAttribute('aria-pressed', String(vertices[i] === v))
+  })
   const frame = frame42()
   const member = v?.pid != null && frame.jobs.find(row => row[1] === v.pid)
   const parent = member && frame.jobs.find(row => row[1] === member[2])
@@ -688,11 +703,12 @@ function after42() {
   if (tab === 'map') {
     const active = document.activeElement
     if (!heldFrames || !$('mapBoard').children.length) {
-      let restore = active?.closest('#mapBoard .vertex')?.dataset.focus120
+      const selector = active?.hasAttribute('data-vertex') ? '[data-vertex]' : '.vertex'
+      let restore = active?.closest('#mapBoard [data-focus120]')?.dataset.focus120
       if (!active?.closest('#tracePanel select')) drawMap()
       if (restore)
         (
-          [...$('mapBoard').querySelectorAll('.vertex')].find((el) => el.dataset.focus120 === restore) ||
+          [...$('mapBoard').querySelectorAll(selector)].find((el) => el.dataset.focus120 === restore) ||
           $('mapHold')
         ).focus({ preventScroll: true })
     }

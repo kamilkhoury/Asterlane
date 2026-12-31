@@ -139,6 +139,8 @@ function inspectPeek126(button) {
   }
   panel46(group.map(([pid]) => pid))
 }
+// Each compact tab has its own viewport. Never scroll on a telemetry refresh.
+const compactOffsets = [0, 0, 0, 0]
 function mini42(tiles, lead, top) {
   const peek = (id, key, label, v, power = null) => {
     let value = esc(v)
@@ -194,9 +196,12 @@ function mini42(tiles, lead, top) {
   }
   $('mini').className = miniPage === 0 ? 'full' : ''
   const body = $('miniBody')
+  const lastTab = Number(body.dataset.view)
+  if (lastTab !== miniPage && lastTab in compactOffsets) compactOffsets[lastTab] = body.scrollTop
   body.dataset.view = miniPage
   if (body.dataset.render !== content) updateLiveRegion(body, content)
   if (miniPage === 2) historyConnections131.showCompact()
+  if (lastTab !== miniPage) body.scrollTop = compactOffsets[miniPage]
   $('miniNote').innerHTML = badge(lead.level) + esc(lead.title)
   Array.from($('miniTabs').children).forEach((b, i) => b.setAttribute('aria-pressed', i === miniPage))
 }

@@ -508,6 +508,12 @@ function sensors95() {
       .join(''),
   )
   const services = ads.services || []
+  const known = fieldDevices()
+  $('external150').textContent = [
+    s.field10?.devices ? known.length + ' controllers' : 'Controller inventory unavailable',
+    s.field10?.devices ? known.filter(d => state10(d) === 'Connected').length + ' confirmed connected' : '',
+    ads.error ? 'Discovery unavailable' : ads.at ? services.length + ' service announcements' : 'Discovery pending'
+  ].filter(Boolean).join(' · ')
   set96(
     'ads96',
     '<small>' +
@@ -538,8 +544,15 @@ function sensors95() {
   $('zone96').textContent = zone96 || 'All sources'
   $('map96').textContent =
     dev.ip && s.network90?.live?.rows?.some((x) => x.ip === dev.ip) ? 'Locate hub ↗' : 'Network map ↗'
-  $('pair96').textContent = dev.busy ? 'Working…' : dev.host ? 'Disconnect Home Assistant' : 'Home Assistant'
-  $('pair96').disabled = !!(s.portable || dev.busy || !s.devices96)
+  $('pair96').textContent = dev.busy ? 'Working…' : dev.host ? 'Hub connected' : 'Connect hub'
+  $('pair96').disabled = !!(s.portable || dev.busy || dev.host || !s.devices96)
+  const hubControls = $('hubSession150')
+  if (hubControls.dataset.host !== String(dev.host || '')) {
+    hubControls.open = false
+    hubControls.dataset.host = String(dev.host || '')
+  }
+  hubControls.hidden = !dev.host || !!s.portable
+  $('disconnect150').disabled = !!(dev.busy || hubControls.hidden)
   $('status96').textContent =
     (s.iot95?.error ? 'Invalid local export. ' : '') + (dev.note || 'Home Assistant optional')
   $('when96').textContent = dev.host ? 'Hub checked ' + stamp(dev.ts) : 'Local observations'

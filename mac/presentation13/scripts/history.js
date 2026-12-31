@@ -82,6 +82,10 @@ function inspect83() {
   const pair = nearest84(frames83, cursor83)
   const ok = !!pair && !inGap83(t) && Math.abs(pair[0] - t) <= gap85(t)
   $('hold84').disabled = held84 == null && !ok
+  $('now88').disabled = !inspecting
+  $('prior150').disabled = !frames83.length || t <= frames83[0][0]
+  $('next150').disabled = !frames83.length || t >= frames83.at(-1)[0]
+  power143.overview(inspecting ? (ok ? pair[0] : -1) : null)
   if (!ok && cursor83 != null) {
     $('sheet83').classList.remove('looking')
     $('at85').hidden = true
@@ -199,7 +203,7 @@ function render83() {
         (i === 4 ? 'Received above / sent below including LAN · ' : '') +
         'Scale ' +
         fmt83(max, i) +
-        ' · Click for details',
+        ' · Select the label for details, or click a trace to pin. Arrow keys step through samples.',
     )
   })
   inspect83()
@@ -209,8 +213,10 @@ track84($('sensors'), (x) => {
   if (held84 != null) return
   const r = $('sensors').querySelector('.wave83')?.getBoundingClientRect()
   if (!r || !r.width) return
-  cursor83 =
-    x == null || x < r.left || x > r.right ? null : edge88() - (span83 * 60 * (r.right - x)) / r.width
+  const next = x == null || x < r.left || x > r.right ? null :
+    edge88() - (span83 * 60 * (r.right - x)) / r.width
+  if (cursor83 === next) return
+  cursor83 = next
   inspect83()
 })
 function rank83() {

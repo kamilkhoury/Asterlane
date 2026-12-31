@@ -545,12 +545,9 @@ function paintCore() {
       ' now. Limits cover memory, thermal stress, low storage, low battery and missing telemetry. Recovery requires sustained improvement.'
     const counts = {Running:0, Paused:0, Queued:0, Waiting:0, Retry:0}
     for (const job of s.queue) if (Object.hasOwn(counts, job.state)) counts[job.state]++
-    $('queueCounts').textContent = [
-      counts.Running + ' running',
-      counts.Queued + counts.Waiting + ' waiting',
-      counts.Retry + ' retrying',
-      counts.Paused + ' paused manually',
-    ].join(' · ')
+    // Do not collapse runnable work into resource waits.
+    mount84('queueCounts', Object.entries(counts).map(([state, count]) =>
+      '<span><b>' + count + '</b> ' + state + '</span>').join(''))
     if (document.activeElement !== $('prefer')) $('prefer').value = s.prefer
     mount84(
       'queueBody',
@@ -623,8 +620,7 @@ function paintCore() {
   } else if (tab === 'history') {
     let k = $('metric').value,
       [name, fmt] = metrics[k],
-      a = series(k),
-      v = a.map((x) => x[1])
+      a = series(k)
     archive()
     $('historyTrace').innerHTML =
       '<h2>' +
@@ -635,11 +631,7 @@ function paintCore() {
       '<small>' + coverage109(a) + '</small>' +
       (a.length >= 2 ? graph(k, 'mint', true) : '') + compareHistory(k, a) +
       (a.length
-        ? detail(new Date(a[0][0] * 1000).toLocaleString(), new Date(a.at(-1)[0] * 1000).toLocaleString()) +
-          detail(
-            'Low / Peak / Latest',
-            [Math.min(...v), Math.max(...v), v.at(-1)].map((x) => fmt(x)).join(' / '),
-          )
+        ? detail(new Date(a[0][0] * 1000).toLocaleString(), new Date(a.at(-1)[0] * 1000).toLocaleString())
         : '') +
       (a.length ? '<p>' + esc(historyDetail130(a, fmt)) + '</p>' : '')
     $('events').innerHTML = details(s.events.map(([t, m]) => [stamp(t), m]))

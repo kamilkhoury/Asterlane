@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc24 · build 149
+# Asterlane desktop guide · 1.0.0rc25 · build 150
 
 ## Before you start
 
@@ -15,6 +15,14 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 150
+
+Use the left rail to move between views. Use Back in the view rail to retrace an investigation. It remembers up to 32 view locations in this window. Selection controls keep working independently. Returning never replays a command. Narrow windows show icons. Use Find view for labels. The active view has a filled marker, and alerts keep their own counts.
+
+In Overview, move across resource history to compare the same instant. Use the keyboard or select a point to inspect it. Return to live readings when done. The time on a past sample can differ from the latest workload list. Missing history is unavailable. Related changes alone cannot identify the cause.
+
+In Compact, choose Overview, Work, Traffic or Power. Each tab remembers its scroll position during the session. The Power tab separates current flow from reserve. A minus sign indicates energy leaving the battery. Select a reading to open its detail. The view, density and appearance controls never change job scheduling.
 
 ### Build 149
 

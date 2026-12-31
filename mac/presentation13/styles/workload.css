@@ -55,3 +55,112 @@
 .prioritySummary > div {display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
 .prioritySummary b {color:var(--text);font-variant-numeric:tabular-nums}
 #observedPriority td:last-child {white-space:normal;min-width:14em;overflow-wrap:anywhere}
+
+/* Work surfaces. The ledger, worker sample and history keep distinct units. */
+html body #downloads #ledger14 {
+  padding:0;
+  --tint14:var(--layer);
+  --muted14:var(--secondary);
+}
+#downloads #tabs14 button {padding:9px 12px; gap:4px 7px}
+#downloads #tabs14 button[aria-selected=true] {box-shadow:inset 0 -3px var(--action); background:var(--panel)}
+#downloads #tabs14 b {font-size:17px}
+#downloads #tabs14 button:not(.limited14,.advancing14) small {color:var(--secondary)}
+#downloads #ledger14 .ledgerHead {padding:7px 0}
+#downloads #items14 details[open] {background:var(--layer); box-shadow:inset 3px 0 var(--action)}
+#downloads #items14 details[open] summary {background:var(--picked)}
+#downloads #items14 summary {padding:12px; border-radius:0}
+#downloads #items14 details[open] dl {background:var(--layer); margin:0; padding:12px}
+#downloads #commands133 {border-top:1px solid var(--edge)}
+#downloads .capture134 {margin-block:12px}
+@container (min-width:555px) and (max-width:925px) {
+  #downloads #tabs14 button {grid-template-columns:minmax(0,1fr) auto; padding:7px; gap:3px}
+  #downloads #tabs14 button span {grid-area:1 / 1; overflow-wrap:anywhere}
+  #downloads #tabs14 button svg {display:none}
+  #downloads #tabs14 small {grid-row:2}
+  #downloads #tabs14 b {grid-area:1 / 2}
+}
+@media(max-width:800px) {
+  #downloads #tabs14 button {padding:6px}
+  #downloads #transferTools123 {gap:5px}
+  #downloads #transferTools123 input {max-width:100%}
+  #downloads .workspaces123 button {padding:5px 7px}
+}
+#jobs #sample109 {margin-bottom:8px}
+#jobs #mix84 {margin-block:8px; padding:12px}
+#jobs #mix84 .caption84 {color:var(--secondary)}
+#jobs #mix84 .mixline84 {height:6px; margin-block:9px; border-radius:3px}
+#jobs #mix84 .split84 button {border-radius:6px; padding:8px; border-block-start:3px solid var(--job,var(--edge))}
+#jobs #mix84 .split84 .unit84 strong {color:var(--text)}
+#jobs #mix84 .split84 .unit84 small {color:var(--secondary)}
+#jobs #mix84,#jobs #mix84 .split84 button,
+#queue #queue84,#history #record84,#signals #limits84,
+#inference #decode84,#history #historyTrace.card {
+  color:var(--text); background:var(--panel); border-color:var(--edge)
+}
+#jobs #mix84 .split84 button:hover {background:var(--layer)}
+html body #inference #decode84 :is(.caption84,.detail span,small),
+html body #inference #decode84 > div small {color:var(--secondary)}
+html body #inference #decode84 :is(b,strong,.detail) {color:var(--text)}
+#inference #decode84 .speed84 i {background:var(--action)}
+#inference #decode84 .speed84 .track84 {background:var(--edge)}
+#inference #decode84 button {background:var(--layer); color:var(--text)}
+#inference #decode84 button:hover {background:var(--picked)}
+#inference #decode84 .speed84 {gap:6px; grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto}
+#inference #decode84 .caption84 {margin-block:12px 5px}
+#priorities #audit109 .prioritySummary {padding:0; border:none}
+#priorities #audit109 .prioritySummary > div {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(117px,100%),1fr)); gap:6px; margin-top:12px}
+#priorities #audit109 .prioritySummary span {
+  display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+  background:var(--layer); padding:8px 10px; border-radius:6px; font-weight:550
+}
+#priorities #audit109 .prioritySummary span b {font-size:18px}
+#priorities #audit109 .prioritySummary span:last-child {border:1px solid var(--edge); background:var(--panel)}
+#queue #queueCounts {display:flex; flex-wrap:wrap; gap:6px}
+#queue #queueCounts span {display:flex; align-items:baseline; gap:6px; border-inline-start:2px solid var(--edge); padding-inline:10px; font-weight:500; font-size:13px; color:var(--secondary)}
+#queue #queueCounts b {font-size:18px;color:var(--text)}
+#queue #queue84 button:after {display:none}
+#queue #queue84 button,
+#history #record84 button,
+#signals #limits84 button {
+  background:var(--panel); color:var(--text); padding:10px clamp(6px,1vw,16px);
+  border-color:var(--edge); overflow-wrap:anywhere
+}
+#queue #queue84 button[aria-pressed=true],
+#queue #queue84 button:hover,#history #record84 button:hover,#signals #limits84 button:hover {
+  background:var(--picked); box-shadow:inset 0 -3px var(--action)
+}
+html body :is(#queue #queue84,#history #record84,#signals #limits84) button :is(small,span) {color:var(--secondary)}
+html body :is(#queue #queue84,#history #record84,#signals #limits84) button strong {color:var(--text)}
+#signals #response121 .entry121 {padding:14px; border-radius:10px}
+#signals #response121 .entry121 + .entry121 {margin-top:10px}
+#signals #response121 .entry121 small {line-height:1.45}
+#signals #response121 #coverage121 {font-size:13px; color:var(--secondary)}
+#assistance #usage122 > div,#assistance #tokens122 > div {color:var(--secondary); background:var(--layer);padding:10px;border-radius:8px}
+#assistance #usage122 b,#assistance #tokens122 b {color:var(--text); font-size:clamp(17px,1.5vw,22px)}
+#assistance #last122 {display:block; margin:8px 0}
+#assistance .columns122 .panel122 {border-top:3px solid var(--edge)}
+#assistance .columns122 .actions122 {margin-top:auto}
+#history #historyTrace.card :is(h2,b,.detail) {color:var(--text)}
+#history #historyTrace.card :is(small,p,.small) {color:var(--secondary)}
+#history #historyTrace .chart path:first-child {stroke:var(--edge)}
+#history #historyTrace .chart:not(.comparison .chart) path:last-child {stroke:var(--action)}
+#history .timeControl {display:grid; gap:5px; padding:12px 16px; border-radius:12px; border:1px solid var(--edge);background:var(--panel);margin-block:12px}
+#history #scrub {width:100%; accent-color:var(--action); margin:0}
+@media(max-width:520px) {
+  #queue #queue84 {grid-template-columns:repeat(3,minmax(0,1fr))}
+  #history #record84,#signals #limits84 {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+html body #downloads > .spread:first-child {justify-content:flex-start; gap:6px; margin-bottom:6px}
+html body #downloads > .spread:first-child h1 {margin:0 auto 0 0}
+html body #downloads #transferNavigation {margin:0;padding:0;min-width:0}
+#downloads #transferNavigation summary {min-height:32px; padding-block:6px; padding-inline:30px 10px; font-size:13px; background:var(--layer); color:var(--action)}
+#downloads #transferNavigation[open] {flex-basis:100%}
+html body #downloads #transferNavigation .sectionLinks {margin:3px 10px 7px; padding-bottom:0;border:none}
+html body #downloads #ledger14 {margin-top:6px}
+html body #downloads #tabs14 button {min-height:42px; padding-block:5px}
+html body #downloads #ledger14 .ledgerHead {padding:4px 0}
+html body #downloads #ledger14 .ledgerHead strong {font-size:13px}
+html body #history #historyTrace.card .detail span {color:var(--secondary)}
+html body #jobs #mix84 .split84 button:not(:last-child) {border:0;box-shadow:inset 0 3px var(--job)}
