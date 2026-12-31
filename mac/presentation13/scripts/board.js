@@ -41,6 +41,24 @@ const boardMap = (() => {
     open61(index)
     $('query61').focus({preventScroll:true})
   }
+  // Diagrammatic component key, independent of inventory and package topology.
+  function packageFace() {
+    const pads = Array.from({length:13},(_,i)=>'M'+(28+i*8)+' 9v9').join('')
+    const contacts = [0,90,180,270].map(a=>'<path transform="rotate('+a+' 76 76)" d="'+pads+'"/>').join('')
+    const blocks = [
+      ['cpu',30,30,50,45],['gpu',30,81,50,41],['ram',86,30,36,58],['media',86,94,36,28]
+    ].map(([key,x,y,w,h])=>'<g class="hm-block" data-lit="'+(selected===key || selected==='board')+'">'+
+      '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4"/>'+
+      '<path transform="translate('+(x+w/2-10)+' '+(y+h/2-10)+') scale(.83)" d="'+icons[key]+'"/></g>').join('')
+    return '<svg class="hm-package" viewBox="0 0 152 152" aria-hidden="true">'+contacts+
+      '<rect x="18" y="18" width="116" height="116" rx="11"/><circle cx="25" cy="25" r="1.5"/>'+blocks+'</svg>'
+  }
+  function dial(amount,cue) {
+    const length = 30*Math.PI
+    return '<svg class="hm-dial" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15"/>'+
+      '<circle cx="20" cy="20" r="15" transform="rotate(-90 20 20)" style="stroke:'+esc(cue.tone)+
+      '" stroke-dasharray="'+(length*amount/100)+' '+length+'"/></svg>'
+  }
   function render() {
     const f = s.fabric || {}, live = current85() && !s.frozen
     const validBoard = live && thermal142.fresh(f.scan,135) && !!f.board?.board
@@ -60,19 +78,20 @@ const boardMap = (() => {
     const cores = coreGroups.map(l=>l.physical+' '+(l.name || 'cores')).join(' · ')
     const gpuW = finite(gpu?.power) && gpu.power>=0 && thermal142.fresh(gpu.metricTimes?.power ?? f.stamp,20)
     const active = live && thermal142.fresh(s.gpuAt ?? s.ts,20)
-    const used = live ? s.continuity?.used : null
+    const utilization = value => live && finite(value) && value>=0 && value<=100
+    const used = live && finite(s.continuity?.used) && s.continuity.used>=0 ? s.continuity.used : null
     const percent = (n,d) => finite(n) && finite(d) && d>0 && n>=0 && n<=d ? 100*n/d : null
     const speed = v => live && finite(v) && v>=0 ? rate(v) : 'Unknown'
-    const estimate = powerPaths.device('gpu')
+    const estimate = live ? powerPaths.device('gpu') : null
     const gpuLabel = gpu?.coreConflict ? 'Core counts differ' : gpu ? count(gpu.cores,'GPU cores') : count(cards.length,'GPUs')
     const parts = {
       board:[title, [b.board,platform.target].filter(Boolean).join(' · ') || 'Model pending',
         'Hosts the processor, memory paths and device controllers. The platform target identifies a design family. It is not a board serial number.',
         [['PCIe entries',Array.isArray(b.pci) ? b.pci.length : 'Unreported'],['Board peak',thermal('board')],['Interfaces',drivers(['usb','thunderbolt','bluetooth']).join(' · ') || 'Unreported']],2],
-      cpu:[live && finite(s.cpu) ? pc(s.cpu) : 'Unknown',count(platform.physicalCores || s.cores,'cores')+' · '+thermal('cpu'),
+      cpu:[utilization(s.cpu) ? pc(s.cpu) : 'Unknown',count(platform.physicalCores || s.cores,'cores')+' · '+thermal('cpu'),
         'Runs application threads and coordinates work sent to other engines. Utilization is for the host. Temperatures are sensor group peaks.',
         [['Core classes',cores || 'Unreported'],['Logical CPUs',platform.logicalCores || s.cores],['Cache line',count(platform.cacheLine,'bytes')]],null,0,'cpu',live ? s.cpu : null],
-      gpu:[active && finite(s.gpu) ? pc(s.gpu) : 'Unknown',gpuLabel+' · '+thermal('gpu')+(estimate && apple && !gpuW && cards.length<=1 ? ' · '+estimate : ''),
+      gpu:[active && utilization(s.gpu) ? pc(s.gpu) : 'Unknown',gpuLabel+' · '+thermal('gpu')+(estimate && apple && !gpuW && cards.length<=1 ? ' · '+estimate : ''),
         'Renders the display and runs supported parallel compute. Activity is aggregate. Open Graphics to inspect individual devices.',
         [['Accelerator',gpu?.name || gpuLabel],['Device draw',gpuW ? w(gpu.power) : apple && cards.length<=1 && estimate ? estimate+' · estimated' : 'No device watts'],['Sensors',thermal('gpu')]],1,1,'gpu',active ? s.gpu : null],
       ram:[finite(used) ? gb(used) : 'Unknown',gb(s.ram)+(apple ? ' unified' : ' installed'),
@@ -99,11 +118,12 @@ const boardMap = (() => {
       const metric = parts[key][6], amount = parts[key][7]
       const meter = finite(amount) && amount>=0 && amount<=100
       const cue = meter ? signal115(metric,amount) : null
-      const face = key === 'board' ? '<span class="hm-die" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : ''
+      const face = key === 'board' ? packageFace() : ''
+      const dialValue = meter ? (key==='ram' ? 'Memory in use · ' : 'Activity · ') + pc(amount) + ' · ' + cue.label : ''
       return '<button type="button" class="hm-node hm-'+key+'" data-key="'+key+'" aria-pressed="'+(key===selected)+
         '" onclick="boardMap.inspect(\''+key+'\')">' + face + '<span>'+(face?'':icon(key))+name[key]+'</span><strong'+(key==='power' && ready ? power143.attrs(supply,'load') : '')+'>'+
-        esc(value)+'</strong><small>'+esc(note)+'</small>'+(meter ? '<i class="hm-meter" aria-hidden="true"><i style="width:'+amount+
-        '%;background:'+esc(cue.tone)+'"></i></i>' : '')+'</button>'
+        esc(value)+'</strong><small>'+esc(note)+'</small>'+(meter ?
+          '<span class="hm-reading" title="'+esc(dialValue)+'">'+dial(amount,cue)+'<span>'+esc(dialValue)+'</span></span>' : '')+'</button>'
     }
     const [,,why,stats,tabIndex,resource] = parts[selected]
     const cache = selected==='cpu' ? coreGroups.map(l=>'<li>'+esc(l.name || 'CPU')+' · L1 instruction '+esc(count(l.l1i/1024,'KiB'))+
@@ -111,12 +131,17 @@ const boardMap = (() => {
     const detail = stats.map(([k,v],i)=>'<div><dt>'+esc(k)+'</dt><dd'+
       (selected==='power' && ready ? power143.attrs(supply,power143.metricKeys[i]) : '')+'>'+esc(v ?? 'Unreported')+'</dd></div>').join('')
     const traces = '<svg class="hm-traces" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
-      [13,38,62,87].map((y,i)=>[1,-1].map(dx=>'<path data-lit="'+(selected==='board'||selected===(dx===1?['power','cooling','disk','network']:['cpu','gpu','ram','media'])[i])+
-        '" d="M50 50 H'+(50+dx*12)+' L'+(50+dx*17)+' '+(y<50?45:55)+' V'+y+' H'+(50+dx*28)+'"/>').join('')).join('')+'</svg>'
+      [13.5,38,62,86.5].map((y,i)=>[1,-1].map(dx=>{
+        const key=(dx===1?['power','cooling','disk','network']:['cpu','gpu','ram','media'])[i]
+        const start = 41+i*6
+        const turn=50+dx*(i===0 || i===3 ? 16.6 : 18.7)
+        return '<path data-lit="'+(selected==='board'||selected===key)+'" d="M50 '+start+' H'+
+          (turn-dx*2)+' L'+turn+' '+(start+(y<50?-3:3))+' V'+y+' H'+(50+dx*28)+'"/>'
+      }).join('')).join('')+'</svg>'
     return '<div class="hm147"><div class="hm-caption"><b>Host hardware</b><small>'+
       esc(validBoard ? 'Inventory · '+stamp(f.scan) : 'Inventory unavailable')+'</small></div><div class="hm-field">'+traces+
       ['cpu','gpu','ram','media','board','power','cooling','disk','network'].map(node).join('')+
-      '</div><small class="hm-caption150">Functional groups · Lines show logical relationships. Watts describe the system unless labeled by device.</small>' +
+      '</div><small class="hm-caption150">Schematic · Lines show logical relationships. Watts describe the system unless labeled by device.</small>' +
       '<small class="hm-path150">' + (selected === 'board' ? 'Logic board · Select a component to inspect its role.' :
         'Logic board / ' + esc(name[selected]) + ' · Functional group') + ' Watts describe the system unless labeled by device.</small>'+
       '<div class="hm-inspector" data-key="'+selected+'"><strong>'+name[selected]+'</strong><p>'+esc(why)+'</p><dl>'+detail+'</dl>'+

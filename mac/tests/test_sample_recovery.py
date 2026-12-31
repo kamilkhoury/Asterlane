@@ -46,7 +46,7 @@ class RecoveryTests(TestCase):
         with patch.object(service, "frames", side_effect=EOFError) as attach, \
                 patch.object(service, "collect", return_value=("", {}, 10, 10)):
             for attempts, count in enumerate((1, 3, 12, 2), 1):
-                self.assertIsNone(next(self.samples))
+                self.assertIs(next(self.samples), service.Gap.DISCONNECTED)
                 for _ in range(count):
                     self.assertIsNone(next(self.samples)[1])
                 self.assertEqual(attach.call_count, attempts)
@@ -58,26 +58,26 @@ class RecoveryTests(TestCase):
         fresh = (("", {}, 15, 15), ("a", 3), old[0])
         with patch.object(service, "frames", side_effect=[EOFError, iter((old, fresh))]), \
                 patch.object(service, "collect", return_value=old[0]):
-            self.assertIsNone(next(self.samples))
+            self.assertIs(next(self.samples), service.Gap.DISCONNECTED)
             self.assertEqual(next(self.samples), (old[0], None, None))
-            self.assertIsNone(next(self.samples))
+            self.assertIs(next(self.samples), service.Gap.SWITCH)
             self.assertEqual(next(self.samples), (fresh[0], fresh[1], None))
             self.assertEqual(self.history.status["collector"], "independent")
 
     def test_revocation_during_fallback(self):
         with patch.object(service, "frames", side_effect=EOFError) as frames, \
                 patch.object(service, "collect", return_value=("", {}, 5, 5)):
-            self.assertIsNone(next(self.samples))
+            self.assertIs(next(self.samples), service.Gap.DISCONNECTED)
             next(self.samples)
             self.stop.wait.side_effect = lambda delay: self.flag.unlink()
-            self.assertIsNone(next(self.samples))
+            self.assertIs(next(self.samples), service.Gap.ACCESS)
             self.assertEqual(list(self.samples), [])
             self.assertEqual(frames.call_count, 1)
 
     def test_replaced_grant_cannot_resume_pending_reader(self):
         with patch.object(service, "frames", side_effect=OSError), \
                 patch.object(service, "collect") as collect:
-            self.assertIsNone(next(self.samples))
+            self.assertIs(next(self.samples), service.Gap.CONNECT)
             self.flag.rename(self.root / "previous")
             self.flag.write_bytes(b"on\n")
             self.flag.chmod(0o600)
@@ -87,7 +87,7 @@ class RecoveryTests(TestCase):
     def test_stop_during_local_wait(self):
         with patch.object(service, "frames", side_effect=EOFError) as frames, \
                 patch.object(service, "collect", return_value=("", {}, 5, 5)):
-            self.assertIsNone(next(self.samples))
+            self.assertIs(next(self.samples), service.Gap.DISCONNECTED)
             next(self.samples)
             self.stop.wait.side_effect = lambda delay: setattr(self.stop.is_set, "return_value", True)
             self.assertEqual(list(self.samples), [])
@@ -107,10 +107,51 @@ class RecoveryTests(TestCase):
             self.addCleanup(frames.close)
             self.assertEqual(next(frames)[1], (a, 1))
             for expected in [(a, 3), (b, 1), (b, 3)]:
-                self.assertIsNone(next(frames))
+                self.assertIs(next(frames), service.Gap.STALE if expected == (b, 3) else service.Gap.SEQUENCE)
                 _, cursor, seed = next(frames)
                 self.assertEqual(cursor, expected)
                 self.assertIsNone(seed)
+
+    def test_failed_fallback_discards_overlapping_ring_and_seed(self):
+        old = (("", {}, 10, 10), ("a", 2), None)
+        fresh = (("", {}, 15, 15), ("a", 3), old[0])
+        with patch.object(service, "frames", side_effect=[TimeoutError, iter((old, fresh))]), \
+                patch.object(service.time, "monotonic", return_value=11), \
+                patch.object(service, "collect", side_effect=service.subprocess.TimeoutExpired("private", 5)):
+            self.assertIs(next(self.samples), service.Gap.TIMEOUT)
+            self.assertIs(next(self.samples), service.Gap.LOCAL_TIMEOUT)
+            self.assertEqual(next(self.samples), (fresh[0], fresh[1], None))
+
+    def test_wire_failure_and_new_baseline(self):
+        reader, writer = socket.socketpair()
+        self.addCleanup(writer.close)
+        self.addCleanup(reader.close)
+        item = ["", {}, int(time.time()), time.monotonic()]
+        for seq, row in enumerate((item, None, item, ["invalid"]), 1):
+            data = json.dumps(["a"*32, seq, row]).encode()
+            writer.sendall(struct.pack("!I", len(data)) + data)
+        with patch.object(service, "attach", return_value=reader):
+            self.assertEqual(next(self.samples)[1][1], 1)
+            self.assertIs(next(self.samples), service.Gap.ABSENT)
+            self.assertEqual(next(self.samples)[1:], (("a"*32, 3), None))
+            self.assertIs(next(self.samples), service.Gap.INVALID)
+
+    def test_complete_frame_has_one_deadline(self):
+        # Time spent waiting for a delayed header cannot be spent on its payload again.
+        clock = [0.]
+        sock = Mock()
+        def ready(read, write, error, delay):
+            clock[0] += delay
+            return (read if clock[0] >= 14 else [], [], [])
+        sock.recv.return_value = b"head"
+        with patch.object(service.time, "monotonic", side_effect=lambda: clock[0]), \
+                patch.object(service.select, "select", side_effect=ready):
+            deadline = service.FRAME_TIMEOUT
+            self.assertEqual(service._read(sock, 4, self.stop, deadline), b"head")
+            sock.recv.side_effect = lambda size: b"x"
+            with self.assertRaises(TimeoutError):
+                service._read(sock, 12, self.stop, deadline)
+            self.assertEqual(clock[0], 15)
 
     def test_process_hints_require_clean_pairs_and_unchanged_peers(self):
         events.enable(self.root)

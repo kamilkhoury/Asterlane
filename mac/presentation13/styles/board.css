@@ -32,17 +32,7 @@ html body .hm147 button.hm-node:focus-visible {outline:2px solid var(--action);o
 .hm-node svg {width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
 .hm-node strong {letter-spacing:-.025em;font-size:clamp(17px,2.4cqw,25px);font-weight:640}
 .hm147 small {color:var(--secondary);line-height:1.45;font-size:12px}
-.hm-node .hm-meter {display:block;background:var(--edge);height:3px;border-radius:3px;overflow:hidden}
-.hm-meter i {height:100%;display:block}
 html body .hm147 button.hm-board {display:grid;text-align:center;justify-items:center;padding-block:22px;gap:8px}
-.hm-node .hm-die {
-  width:clamp(58px,10cqw,112px);aspect-ratio:1;display:grid;grid-template-columns:3fr 2fr;gap:4px;
-  padding:8px;border-radius:10px;outline:1px solid var(--action);outline-offset:3px;
-  background:var(--layer);border:1px solid var(--edge);margin:6px auto 12px
-}
-.hm-die i {height:100%;background:var(--action);border-radius:2px}
-.hm-die i:nth-child(2),.hm-die i:nth-child(3) {background:repeating-linear-gradient(90deg,var(--action) 0 3px,transparent 3px 5px)}
-.hm-die i:nth-child(4) {opacity:.52}
 .hm147 .hm-inspector {margin-top:14px;border-top:1px solid var(--edge);padding:15px 0 0;overflow-wrap:anywhere}
 .hm147 .hm-inspector>strong {font-size:18px}
 .hm147 .hm-inspector p {font-size:13px;line-height:1.5;margin:6px 0}
@@ -55,9 +45,56 @@ html body .hm147 button.hm-board {display:grid;text-align:center;justify-items:c
   .hm147 .hm-traces {display:none}
   html body .hm147 button.hm-node {padding:9px}
   html body .hm147 button.hm-board {grid-template-columns:76px 1fr;justify-items:start;justify-content:start;text-align:left;gap:4px 12px}
-  .hm-node .hm-die {grid-row:1/4;margin:6px}
   .hm147 dl {grid-template-columns:1fr}
 }
 @container (max-width:365px) {
   .hm147 .hm-field {grid-template-columns:1fr;grid-template-areas:"board" "cpu" "gpu" "ram" "media" "power" "cooling" "disk" "network"}
 }
+
+/* Hardware schematic and activity dials */
+html body .hm147 button.hm-node {position:relative}
+html body .hm147 button.hm-node:has(.hm-reading) {padding-inline-end:clamp(50px,6cqw,74px)}
+.hm147 .hm-node .hm-reading {position:absolute;right:9px;top:50%;transform:translateY(-50%);width:clamp(36px,4.8cqw,58px)}
+.hm-reading span {position:absolute;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;overflow:hidden}
+.hm-node svg.hm-dial {width:100%;height:auto;stroke-width:4;stroke-linecap:butt;stroke:var(--edge)}
+.hm147 .hm-node svg.hm-package {width:clamp(110px,15cqw,178px);height:auto;color:var(--action);stroke-width:2}
+.hm-package>path {stroke-width:4;stroke-linecap:butt}
+.hm-package .hm-block rect {stroke:none;fill:var(--edge)}
+.hm-package .hm-block[data-lit=true] rect {fill:var(--action)}
+.hm-package .hm-block[data-lit=true] path {stroke:var(--panel)}
+html body .hm147 button.hm-board {background:var(--panel);border-radius:18px}
+html body .hm147 button.hm-node[aria-pressed=true] {background:color-mix(in srgb,var(--panel) 93%,var(--action))}
+@container (max-width:680px) {
+  .hm147 .hm-node svg.hm-package {grid-row:1/4;width:72px}
+  html body .hm147 button.hm-node:has(.hm-reading) {padding-inline-end:9px}
+  .hm147 .hm-node .hm-reading {top:8px;right:7px;width:28px;transform:none}
+  .hm147 .hm-node:has(.hm-reading)>span:first-child {padding-inline-end:25px;min-height:26px}
+}
+
+/* Process identity and measured relationships */
+html body #map #path109 {display:grid;gap:16px;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+#path109 .identity153 {display:grid;gap:4px}
+#path109 .identity153:only-child {grid-column:1/-1}
+#path109 .readings153 {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;gap:10px}
+#path109 .readings153 div {padding-inline-start:10px;border-inline-start:1px solid var(--edge)}
+#path109 .readings153 dt {font-size:12px;color:var(--secondary)}
+#path109 .readings153 dd {font:600 clamp(13px,1.42cqw,18px)/1.3 var(--face84);margin:4px 0 0;font-variant-numeric:tabular-nums}
+#map #mapBoard .port153 {stroke:var(--action);stroke-width:3;stroke-linecap:round}
+#map #mapBoard .chosen .port153 {stroke:var(--focusSub102)}
+#map #mapBoard .absent153 {fill:var(--note102);font:500 12px var(--face84);text-anchor:middle}
+#map #mapBoard path.wire:not(.linked153) {stroke-width:1.2}
+#map #mapBoard path.wire.linked153 {stroke-width:2.6;stroke:var(--action)}
+#map #mapBoard .vertex:focus-visible rect {stroke-width:3;stroke:var(--info102)}
+#map #mapBoard .vertex:focus-visible {outline:2px solid var(--info102);outline-offset:4px}
+html body #map #rankStrip {grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+@container (max-width:870px) {
+  html body #map #path109 {grid-template-columns:minmax(0,1fr);gap:10px}
+}
+@container (max-width:500px) {
+  #path109 .readings153 {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+#map #mapBoard .mapList150 {position:relative;isolation:isolate;padding-inline-start:28px}
+#map #mapBoard .mapList150::before {content:"";position:absolute;left:14px;top:22px;bottom:22px;border-left:1px solid var(--edge)}
+#map #mapBoard .mapList150 button::before {content:"";position:absolute;left:-20px;top:15px;width:7px;height:7px;border:2px solid var(--secondary);background:var(--panel);border-radius:50%}
+#map #mapBoard .mapList150 button[aria-pressed=true]::before {background:var(--action);border-color:var(--action)}

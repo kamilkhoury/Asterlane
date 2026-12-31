@@ -6,6 +6,28 @@
 <button id="integrity123Button" aria-pressed="false" aria-controls="integrity123" onclick="selectWorkspace123(true)">Integrity</button>
 </div>
 <div class="row ledgerTools" id="transferTools123"><input type="search" id="find85" placeholder="File, app, PID or address" aria-label="Filter transfers" oninput="downloads85()"><button id="downloadsConnections131" aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this)">Connection history</button><button id="refresh106" onclick="refresh106Now()">↻　Refresh</button></div></div><div id="transfers123" role="region" aria-labelledby="transfers123Button">
+<div id="traffic153" class="card" role="region" aria-labelledby="trafficTitle153">
+  <div class="trafficHead153">
+    <h2 id="trafficTitle153">Interface traffic</h2>
+    <small>All apps · includes local network traffic</small>
+    <div><button id="peak153" type="button">Peak receive</button>
+      <button id="follow153" type="button" aria-pressed="true">Latest</button></div>
+  </div>
+  <div class="trafficBody153">
+    <div class="trafficRates153">
+      <div><span>↓ Receive</span><strong id="receive153">N/A</strong></div>
+      <div><span>↑ Send</span><strong id="send153">N/A</strong></div>
+      <small id="instant153"></small>
+    </div>
+    <div>
+      <div id="trafficPlot153" tabindex="0" role="slider" aria-label="Inspect interface traffic" aria-describedby="trafficHint153" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <svg viewBox="0 0 800 112" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <i aria-hidden="true"></i>
+      </div>
+      <div class="trafficTime153"><span>5 min ago</span><span id="trafficHint153">Select a sample or use ← → · Esc for latest</span><span id="edge153"></span></div>
+    </div>
+  </div>
+</div>
 <div id="ledger14" class="card unit85" role="region" aria-label="Transfer records" hidden>
 <div id="tabs14" role="tablist" aria-label="Download sections"></div>
 <div id="records14" role="tabpanel" tabindex="0">

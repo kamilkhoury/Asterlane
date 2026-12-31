@@ -205,6 +205,34 @@ class ConnectionHistoryTests(unittest.TestCase):
             stats = ledger._stats(db)
             self.assertEqual((stats["gaps"], stats["partials"], stats["interruptions"]), (5, 2, 2))
 
+    def test_local_recovery_boundary_is_visible_without_a_second_outage(self):
+        from asterlane_core import sample_service as service
+        from universal import Traffic
+        from unittest.mock import Mock
+        w = self.worker()
+        stop = Mock()
+        stop.is_set.return_value = False
+        def frame(step, value):
+            return (sample(value, 0), {51:"42"}, self.t + 5*step, 100 + 5*step)
+        def first():
+            yield frame(0, 10), ("a", 1), None
+            raise TimeoutError("PRIVATE SOURCE DETAIL")
+        resumed = [(frame(2, 200), ("a", 3), frame(1, 90)), (frame(3, 205), ("a", 4), None)]
+        traffic = Traffic(w)
+        with patch.object(service, "frames", side_effect=[first(), iter(resumed)]), \
+                patch.object(service, "collect", return_value=frame(1, 90)), \
+                patch.object(w, "link_sample", return_value=None):
+            traffic.run(stop)
+        self.assertTrue(w.close())
+        records = self.read()
+        reasons = [r["reason"] for r in records if r["kind"] == "gap"]
+        self.assertEqual(reasons, [service.Gap.TIMEOUT.value, "Collector resumed",
+                                   service.Gap.SWITCH.value, "Collector resumed"])
+        self.assertEqual(w.status["interruptions"], 1)
+        self.assertEqual([r["deltaRx"] for r in records if r["kind"] != "gap"], [None, None, 5])
+        self.assertEqual(traffic.live["rows"][0]["deltaRx"], 5)
+        self.assertNotIn(b"PRIVATE SOURCE DETAIL", self.file.read_bytes())
+
     def test_partial_reason_and_duplicate_at_capacity(self):
         rows = "".join(sample(10, 2, local=20000+i) for i in range(2048))
         reasons, missing = {}, {}

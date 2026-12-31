@@ -4,9 +4,25 @@
   <div class="row">
     <button id="current130">Latest sample</button>
     <label>Compare <select id="span130"><option value="60">1 min</option><option value="300">5 min</option><option value="900">15 min</option></select></label>
-    <label>Find peak <select id="peakKey130"></select></label>
+    <label>Signal <select id="peakKey130"></select></label>
     <button id="peak130">Go to peak</button>
   </div>
-  <div id="result130"></div>
+  <div id="result130">
+    <div class="scope153">
+      <div class="key153">
+        <h3><span id="metric153"></span> <strong id="reading153"></strong></h3>
+        <span>Window</span><span>Prior</span>
+      </div>
+      <div class="plot153">
+        <svg id="chart153" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <i id="marker153"></i>
+      </div>
+      <div class="axis153"><span id="from153"></span><span id="ceiling153"></span><span id="end153"></span></div>
+      <label class="scrub153">Sample <input id="scrub153" aria-label="Inspect recorded sample" type="range" min="0" step="1"><span id="step153" aria-hidden="true"></span></label>
+    </div>
+    <p>Choose a signal. Each pair shares a scale. Means use available samples only.</p>
+    <div class="grid130" id="grid153"></div>
+    <div id="context153"></div>
+  </div>
   <div id="related130" class="row" aria-label="Related live views"></div>
 </dialog>

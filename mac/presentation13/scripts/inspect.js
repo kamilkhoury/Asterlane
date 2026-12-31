@@ -66,17 +66,18 @@ const witness130 = (() => {
     draw()
   }
 
-  function series(data, idx, start, width) {
-    const points = data.filter(([,v]) => Number.isFinite(v[idx]))
+  const valid = (idx,x) => Number.isFinite(x) && x>=0 && (![0,1,4].includes(idx) || x<=100)
+
+  function series(data, idx, start, width, hi) {
+    const points = data.filter(([,v]) => valid(idx,v[idx]))
     if (!points.length) return {count:0, path:'', text:'Unknown'}
     const values = points.map(([,v]) => v[idx])
-    const hi = [0,1,4].includes(idx) ? 100 : Math.max(...values,1)
     let last, path = '', broken = false
     for (const [time, row] of data) {
-      if (!Number.isFinite(row[idx])) { last = null; broken = true; continue }
+      if (!valid(idx,row[idx])) { last = null; broken = true; continue }
       const gap = last != null && traceGap85(last,time)
       broken ||= gap
-      const x = (time-start)*180/width, y = 32 - row[idx]*30/hi
+      const x = (time-start)*600/width, y = 96 - row[idx]*92/hi
       path += (last == null || gap ? 'M' : 'L') + x.toFixed(2) + ',' + y.toFixed(2) + 'h0.01'
       last = time
     }
@@ -107,7 +108,7 @@ const witness130 = (() => {
       '<p>No positive CPU reading with a valid process scan.</p>'
     const queue = !q || q.limited ? '<p>Dispatch order unavailable.</p>' :
       q.count === 0 ? '<p>No pending dispatch.</p>' :
-      line('Current eligibility ranking',q.order.join(' → ') || 'Held') +
+      line('Current eligibility ranking',(q.order || []).join(' → ') || 'Held') +
       line('Over 15 min since service or arrival',q.waiting) +
       line('Repeated source and destination pairs',q.duplicates) +
       '<p>One scheduling decision per work unit. Start times depend on competing work.</p>'
@@ -117,55 +118,120 @@ const witness130 = (() => {
         Number.isFinite(w.cpu) ? num(w.cpu,2,'%') : 'Unknown') + healthView(w.health))
   }
 
+  // Keep the time domain fixed while stepping, including when telemetry is sparse.
+  let windowRows = []
   function draw() {
-    const span = Number($('span130').value)
-    const windowAt = t => rows.filter(([x]) => x > t-span && x <= t)
-    const now = windowAt(selected), prior = windowAt(selected-span)
-    const exact = now.at(-1)?.[0] === selected ? now.at(-1)[1] : []
-    const cards = fields.map((label,i) => {
-      const idx=indices[i], a=series(now,idx,selected-span,span), b=series(prior,idx,selected-span*2,span)
-      const chart = a.path ? '<svg aria-hidden="true" viewBox="0 0 180 34" preserveAspectRatio="none">' +
-        '<path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" d="' +
-        a.path + '"/></svg>' : '<p>No measurements</p>'
-      return '<article>' + label + '<strong>' + value(i,exact[idx]) + '</strong>' + chart +
-        '<small>Mean ' + value(i,a.mean) + ' · ' + a.count + (a.partial?' partial':' samples') +
-        '<br>Prior ' + value(i,b.mean) + ' · ' + b.count + (b.partial?' partial':' samples') + '</small></article>'
+    const span = Number($('span130').value), start = anchor-span
+    windowRows = rows.filter(([t]) => t > start && t <= anchor)
+    const prior = rows.filter(([t]) => t > start-span && t <= start)
+    const metric = Number($('peakKey130').value)
+    const traces = fields.map((label,i) => {
+      const idx = indices[i]
+      const high = [0,1,4].includes(idx) ? 100 :
+        Math.max(1,...[...windowRows,...prior].map(([,v]) => valid(idx,v[idx]) ? v[idx] : 0))
+      const a = series(windowRows,idx,start,span,high)
+      const b = series(prior,idx,start-span,span,high)
+      const path = (r,type) => r.count ? '<path class="'+type+'" d="'+r.path+'"/>' : ''
+      const lines = path(b,'previous153') + path(a,'current153')
+      const count = r => r.count ? r.count+(r.partial?' partial':' samples') : 'No samples'
+      const means = 'Mean '+value(i,a.mean)+' · '+count(a)+'<br>Prior '+value(i,b.mean)+' · '+count(b)
+      const card = '<button class="measure153" data-index="'+i+'" aria-pressed="'+(i===metric)+'">'+
+        '<span>'+label+'</span><strong></strong><svg aria-hidden="true" viewBox="0 0 600 100" preserveAspectRatio="none">'+
+        lines+'</svg><small>'+means+'</small></button>'
+      return {card,lines,high}
     })
-    $('when130').textContent = 'Frozen · ' + clock(selected)
+    const active = traces[metric]
+    $('metric153').textContent = fields[metric]
+    $('ceiling153').textContent = value(metric,active.high)
+    $('chart153').innerHTML = active.lines
+    $('from153').textContent = stamp(start)
+    $('end153').textContent = stamp(anchor)
+    $('scrub153').max = Math.max(0,windowRows.length-1)
+    $('scrub153').disabled = windowRows.length<2
     $('peak130').title = 'Window ending ' + clock(anchor)
-    $('result130').innerHTML = '<p>Retained samples only · sample means for consecutive windows. ' +
-      'Each trace has its own scale. Missing measurements stay blank.</p><div class="grid130">' +
-      cards.join('') + '</div>' + section('Highest observed CPU process',context(evidence.get(selected)))
     $('peak130').disabled = !peak()
+    const grid = $('grid153')
+    const focus = grid.contains(document.activeElement) ? document.activeElement.dataset.index : null
+    grid.innerHTML = traces.map(t=>t.card).join('')
+    if (focus != null) grid.children[focus].focus({preventScroll:true})
+    inspect()
   }
 
+  function inspect() {
+    const index = windowRows.findIndex(([t])=>t===selected)
+    const exact = windowRows[index]?.[1] || []
+    const span = Number($('span130').value), i = Number($('peakKey130').value)
+    const read = k => valid(indices[k],exact[indices[k]]) ? value(k,exact[indices[k]]) : 'Unknown'
+    $('when130').textContent = 'Frozen · ' + clock(selected)
+    $('reading153').textContent = read(i)
+    $('marker153').hidden = index<0
+    $('marker153').style.left = (100*(1-(anchor-selected)/span))+'%'
+    $('scrub153').value = Math.max(0,index)
+    $('scrub153').setAttribute('aria-valuetext',index<0 ? 'No matching sample' :
+      clock(selected)+' · '+fields[i]+' '+read(i))
+    $('step153').textContent = index<0 ? 'No sample' : (index+1)+' / '+windowRows.length
+    fields.forEach((label,k) => {
+      $('grid153').children[k].querySelector('strong').textContent = read(k)
+    })
+    $('context153').innerHTML = section('Highest observed CPU process',context(evidence.get(selected)))
+  }
+
+  $('grid153').onclick = e => {
+    const el = e.target.closest('button[data-index]')
+    if (!el) return
+    el.focus({preventScroll:true})
+    $('peakKey130').value = el.dataset.index
+    draw()
+    if (e.detail && $('chart153').getBoundingClientRect().top < dialog.getBoundingClientRect().top+100) {
+      dialog.scrollTop = 0
+      $('scrub153').focus({preventScroll:true})
+    }
+  }
+  $('scrub153').oninput = e => {
+    const row = windowRows[Number(e.target.value)]
+    if (row) { selected=row[0]; inspect() }
+  }
+  $('chart153').onclick = e => {
+    const bounds = e.currentTarget.getBoundingClientRect()
+    const span = Number($('span130').value)
+    const at = anchor - span*(bounds.right-e.clientX)/bounds.width
+    const hit = windowRows.reduce((best,row) => !best || Math.abs(row[0]-at)<Math.abs(best[0]-at) ? row : best,null)
+    if (!hit || Math.abs(hit[0]-at)>Math.min(5,span*10/bounds.width)) return
+    selected = hit[0]
+    inspect()
+  }
   function peak() {
     const idx = indices[Number($('peakKey130').value)]
-    return rows.filter(([t,v]) => t > anchor - Number($('span130').value) && Number.isFinite(v[idx]))
+    return rows.filter(([t,v]) => t > anchor - Number($('span130').value) && valid(idx,v[idx]))
       .reduce((a,b) => !a || a[1][idx] <= b[1][idx] ? b : a, null)
   }
 
-  function open() {
+  let origin
+  function open(event) {
     if (!s || dialog.open) return
+    origin = event?.currentTarget || (compact ? $('miniInspect130') : $('clock'))
     const held = tab === 'overview' ? held84 : null
     capture(held ?? s.ts)
     $('related130').replaceChildren(document.createTextNode('Open current view'))
     for (const key of route[tab] || []) {
       const b = document.createElement('button')
       b.textContent = liveName(key)
-      b.onclick = () => { dialog.close(); go(key); $('nav'+key).focus({preventScroll:true}) }
+      b.onclick = () => { origin=null; dialog.close(); go(key); $('nav'+key).focus({preventScroll:true}) }
       $('related130').append(b)
     }
     dialog.showModal()
     dialog.scrollTop = 0
   }
   fields.forEach((name,i) => $('peakKey130').add(new Option(name,String(i))))
-  $('peak130').onclick = () => { const hit=peak(); if (hit) { selected=hit[0]; draw() } }
+  $('peak130').onclick = () => { const hit=peak(); if (hit) { selected=hit[0]; inspect() } }
   $('span130').onchange = () => { selected=anchor; draw() }
   $('peakKey130').onchange = draw
   $('current130').onclick = () => capture(s.ts)
   $('miniInspect130').onclick = $('inspect130').onclick = $('clock').onclick = open
   $('openSample130').onclick = () => { $('whatChanged111').close(); open() }
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) origin?.focus({preventScroll:true})
+  })
   $('close130').onclick = () => dialog.close()
   return {observe}
 })()

@@ -90,7 +90,22 @@ final class LiveCheck: NSObject, WKNavigationDelegate {
           $('connections131').close()
           go('overview')
           $('inspect130').click()
-          if (!$('sample130').open || $('result130').querySelectorAll('article').length !== 8) return false
+          const signals = $('grid153')
+          const selector = $('peakKey130')
+          if (!$('sample130').open || selector.options.length !== 8 ||
+              signals.querySelectorAll('button[data-index]').length !== 8) return false
+          // Each selection redraws the grid. Check the new button and its detail reading.
+          const start = selector.selectedIndex
+          for (let step = 1; step <= 8; step++) {
+            const index = (start + step) % 8
+            signals.children[index].click()
+            const active = signals.querySelectorAll('button[aria-pressed="true"]')
+            if (active.length !== 1 || active[0] !== signals.children[index] ||
+                !active[0].getBoundingClientRect().height || selector.selectedIndex !== index ||
+                $('metric153').textContent !== selector.options[index].text ||
+                !$('reading153').textContent ||
+                $('reading153').textContent !== active[0].querySelector('strong').textContent) return false
+          }
           $('sample130').close()
           receive(payload, false, true)
           const tabs = [...document.querySelectorAll('#miniTabs button')]

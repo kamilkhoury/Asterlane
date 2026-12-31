@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="sage"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"><title>Asterlane 1.0.0rc27</title>
+<!doctype html><html lang="en" class="sage"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"><title>Asterlane 1.0.0rc28</title>
 <style>
 :root {
   color-scheme: dark;
@@ -8785,6 +8785,78 @@ html body article.volume95 .base97 {padding-top:11px;margin-top:11px;border-top:
   .record136 { display:block }
   .place136 { display:flex; flex-wrap:wrap; text-align:left; align-items:center; justify-content:space-between; padding:0 8px 12px 8px }
 }
+
+/* Mirrored link rates use the same time axis and magnitude in both directions. */
+#downloads #traffic153 {
+  container-type:inline-size;
+  font-variant-numeric:tabular-nums;
+  margin-block:10px;
+  padding:14px 18px;
+  color:var(--text);
+}
+.trafficHead153, .trafficHead153 > div, .trafficTime153 {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px;
+}
+.trafficHead153 > div {margin-left:auto;gap:6px}
+#downloads #traffic153 h2 {margin:0}
+#traffic153 :is(small,.trafficTime153) {font-size:12px;color:var(--secondary)}
+#traffic153 button[aria-pressed=true] {background:var(--picked);color:var(--action);border-color:var(--action)}
+.trafficBody153 {
+  display:grid;
+  grid-template-columns:minmax(155px,auto) minmax(0,1fr);
+  margin-top:10px;
+  gap:16px;
+  align-items:center;
+}
+.trafficRates153 {display:grid; gap:6px; font-weight:600}
+.trafficRates153 div {color:var(--action);font-size:13px}
+.trafficRates153 div + div {color:var(--send152)}
+.trafficRates153 strong {display:block; font-size:23px; letter-spacing:-.035em; line-height:1.18}
+.trafficRates153 small {font-weight:450}
+.trafficTime153 {justify-content:space-between;margin-top:5px}
+#trafficPlot153 {
+  position:relative;
+  height:112px;
+  border-block:1px solid var(--edge);
+  background:linear-gradient(var(--edge),var(--edge)) center/100% 1px no-repeat,
+    linear-gradient(to right,var(--edge) 1px,transparent 1px) left/20% 100%,
+    linear-gradient(color-mix(in srgb,var(--action) 3%,transparent) 50%,color-mix(in srgb,var(--send152) 4%,transparent) 50%);
+  cursor:crosshair;
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+}
+#trafficPlot153 svg {display:block; width:100%; height:100%}
+#trafficPlot153 i:not([hidden]) {
+  position:absolute; inset-block:0; width:1px; background:var(--text); pointer-events:none;
+}
+#trafficPlot153 i.rx::before, #trafficPlot153 i.tx::after {
+  content:'';position:absolute;top:var(--rx);left:50%;translate:-50% -50%;background:var(--action);
+  width:7px;height:7px;border:2px solid var(--panel);border-radius:50%;
+}
+#trafficPlot153:focus-visible {outline:2px solid var(--action);outline-offset:2px}
+#downloads #browser85 details {margin:6px 0 0; background:none; border:0; padding:0}
+#downloads #browser85 summary {font-size:13px;color:var(--action)}
+@container (max-width:690px) {
+  .trafficBody153 {grid-template-columns:minmax(0,1fr);gap:8px}
+  .trafficRates153 {grid-template-columns:1fr 1fr;overflow-wrap:anywhere}
+  .trafficRates153 strong {font-size:clamp(16px,5cqi,22px)}
+  .trafficRates153 small {grid-column:1/-1}
+  .trafficHead153 > div {margin:0}
+  #trafficPlot153 {height:92px}
+}
+@container (max-width:500px) {
+  #trafficHint153 {order:3;flex:1 1 100%}
+  .trafficHead153 small {flex-basis:100%}
+}
+
+#trafficPlot153 i.tx::after {top:var(--tx);background:var(--send152)}
+#downloads #items14 .checked153 {grid-column:2/4;display:block}
+#downloads #items14 .checked153 .flow111 {display:block;margin:0;height:5px}
+#downloads #items14 .checked153 .flow111 i {background:var(--action)}
+@container (max-width:510px) {
+  #downloads #items14 .checked153 {grid-column:2}
+}
 #sensor14 {
   border: 1px solid var(--edge14);
   border-radius: 12px;
@@ -8815,13 +8887,13 @@ html body article.volume95 .base97 {padding-top:11px;margin-top:11px;border-top:
 </style>
 
 <button id="skipContent105" onclick="focusView()">Skip to active view</button>
-<div id="head"><header><button id="changeBrand111" class="brand" aria-haspopup="dialog" aria-label="What changed in Asterlane 1.0.0rc27 build 152" title="What changed in Asterlane 1.0.0rc27 · Build 152"><svg class="sig84" viewBox="0 0 64 64" color="#79dfc6" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M4.2 43.7 21.7 11A11.65 11.65 0 0 1 42.3 11L54 32.9Q48 30 41.1 31.4L33.6 16.6Q32 13.8 30.4 16.6L13.5 47.6Q12.9 49.1 14.8 48.7L41.3 40.4Q53.8 36.5 59 48.2L63 57.5H51.6L49.4 52.4Q48.1 49.4 44.4 50.5L18.1 58.5Q8.7 61.2 4.5 54.2Q1.3 49.5 4.2 43.7Z"/><circle class="seed" fill="#96c9ff" cx="32" cy="31.5" r="5.9"/><path class="absent84" d="M26 31.5H38" stroke="#ffc277" stroke-width="5" stroke-linecap="round"/></svg><span><svg xmlns="http://www.w3.org/2000/svg" class="letter84" viewBox="-1 -1 185 38" fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 31 13 6Q15 2 17 6L27 31 M8 21H22 M45 14C40 10 31 12 31 17S45 20 45 26S35 33 30 29 M54 6V25Q54 32 62 31 M50 13H62 M68 21H85C85 8 67 9 67 22Q68 36 84 29 M92 31V13 M92 21Q94 12 102 12 M109 4V31 M132 13V31 M132 22C132 8 115 10 115 22S132 35 132 22 M140 31V13 M140 20Q141 12 148 12Q156 12 156 20V31 M163 21H180C180 8 162 9 162 22Q163 36 179 29"/></svg></span><em>1.0.0rc27<br>152</em></button>
+<div id="head"><header><button id="changeBrand111" class="brand" aria-haspopup="dialog" aria-label="What changed in Asterlane 1.0.0rc28 build 153" title="What changed in Asterlane 1.0.0rc28 · Build 153"><svg class="sig84" viewBox="0 0 64 64" color="#79dfc6" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M4.2 43.7 21.7 11A11.65 11.65 0 0 1 42.3 11L54 32.9Q48 30 41.1 31.4L33.6 16.6Q32 13.8 30.4 16.6L13.5 47.6Q12.9 49.1 14.8 48.7L41.3 40.4Q53.8 36.5 59 48.2L63 57.5H51.6L49.4 52.4Q48.1 49.4 44.4 50.5L18.1 58.5Q8.7 61.2 4.5 54.2Q1.3 49.5 4.2 43.7Z"/><circle class="seed" fill="#96c9ff" cx="32" cy="31.5" r="5.9"/><path class="absent84" d="M26 31.5H38" stroke="#ffc277" stroke-width="5" stroke-linecap="round"/></svg><span><svg xmlns="http://www.w3.org/2000/svg" class="letter84" viewBox="-1 -1 185 38" fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 31 13 6Q15 2 17 6L27 31 M8 21H22 M45 14C40 10 31 12 31 17S45 20 45 26S35 33 30 29 M54 6V25Q54 32 62 31 M50 13H62 M68 21H85C85 8 67 9 67 22Q68 36 84 29 M92 31V13 M92 21Q94 12 102 12 M109 4V31 M132 13V31 M132 22C132 8 115 10 115 22S132 35 132 22 M140 31V13 M140 20Q141 12 148 12Q156 12 156 20V31 M163 21H180C180 8 162 9 162 22Q163 36 179 29"/></svg></span><em>1.0.0rc28<br>153</em></button>
 <button id="clock" aria-haspopup="dialog" title="Inspect this sample, workload evidence and collector costs"><span id="live">LIVE</span> <small id="stamp"></small></button><div class="row"><select id="jump86" hidden aria-label="Jump to section"></select><button hidden id="outboundList" aria-haspopup="dialog" aria-label="LuLu outbound rules" title="Review LuLu rules for new outbound connections across all apps and ports"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2 17 5v5q0 4-7 8-7-4-7-8V5Z"/><path d="M7 12l6-5m-4 0h4v4"/></svg>LuLu</button><button id="appearance101" onclick="theme101(!document.documentElement.classList.contains('sage'),true)"></button><button id="pin" title="Keep on top on this display. Unpin before moving to another display." onclick="send('pinWindow')">Pin</button><button id="compact" onclick="send('toggle')">Compact</button><button id="export" onclick="send('export')">Export</button><button id="exit" onclick="send('quit')">Quit</button></div></header>
 <div id="rail46"><button id="watts46" onclick="energy46()"></button><button id="manage46" onclick="panel46()">Processes</button></div>
 <div id="notice"></div><nav id="nav" aria-label="Views"></nav></div><div id="mini"><div id="miniTabs" role="group" aria-label="Compact views"><button onclick="miniPage=0;paint()">Overview</button><button onclick="miniPage=1;paint()">Work</button><button onclick="miniPage=2;paint()">Traffic</button><button onclick="miniPage=3;paint()">Power</button></div><button id="miniNote" onclick="go('signals')"></button><div id="miniBody"></div><button id="mJump" onclick="go('overview')">Full dashboard ↗</button></div>
 <dialog id="whatChanged111" aria-labelledby="changeTitle111">
   <div class="spread">
-    <div><small>Asterlane 1.0.0rc27 · Build 152</small><h2 id="changeTitle111">What changed</h2></div>
+    <div><small>Asterlane 1.0.0rc28 · Build 153</small><h2 id="changeTitle111">What changed</h2></div>
     <button id="closeChanges111">Close</button>
   </div>
   <div class="releaseSwitch" role="group" aria-label="Change source">
@@ -8831,6 +8903,8 @@ html body article.volume95 .base97 {padding-top:11px;margin-top:11px;border-top:
   <button id="openSample130" aria-haspopup="dialog">Inspect measurements</button>
   <div id="releasePanel111">
     <div id="buildNotes111">
+      <h3>Build 152 → 153</h3>
+      <p>Choose Inspect to compare two intervals on a shared scale and step through captured samples. Explore the updated system map, hardware readings and transfer history.</p>
       <h3>Build 151 → 152</h3>
       <p>Inspect a point on the resource timeline by clicking or using the arrow keys. Check the time, compare incoming and outgoing traffic and spot gaps in the readings. The power view shows how the Mac draws power and whether the battery is charging.</p>
       <h3>Build 150 → 151</h3>
@@ -8984,10 +9058,26 @@ html body article.volume95 .base97 {padding-top:11px;margin-top:11px;border-top:
   <div class="row">
     <button id="current130">Latest sample</button>
     <label>Compare <select id="span130"><option value="60">1 min</option><option value="300">5 min</option><option value="900">15 min</option></select></label>
-    <label>Find peak <select id="peakKey130"></select></label>
+    <label>Signal <select id="peakKey130"></select></label>
     <button id="peak130">Go to peak</button>
   </div>
-  <div id="result130"></div>
+  <div id="result130">
+    <div class="scope153">
+      <div class="key153">
+        <h3><span id="metric153"></span> <strong id="reading153"></strong></h3>
+        <span>Window</span><span>Prior</span>
+      </div>
+      <div class="plot153">
+        <svg id="chart153" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <i id="marker153"></i>
+      </div>
+      <div class="axis153"><span id="from153"></span><span id="ceiling153"></span><span id="end153"></span></div>
+      <label class="scrub153">Sample <input id="scrub153" aria-label="Inspect recorded sample" type="range" min="0" step="1"><span id="step153" aria-hidden="true"></span></label>
+    </div>
+    <p>Choose a signal. Each pair shares a scale. Means use available samples only.</p>
+    <div class="grid130" id="grid153"></div>
+    <div id="context153"></div>
+  </div>
   <div id="related130" class="row" aria-label="Related live views"></div>
 </dialog>
 <dialog id="connections131" aria-labelledby="historyTitle131">
@@ -9121,7 +9211,7 @@ html body article.volume95 .base97 {padding-top:11px;margin-top:11px;border-top:
 <div class="card mapFrame">
 <div class="tools42" id="mapInputs"><input type="search" id="mapQuery" aria-label="Find a process" placeholder="Process or PID" oninput="mapSearch()"><select id="resource43" aria-label="Rank processes by" onchange="field43=+this.value;drawMap()"><option value="3">CPU</option><option value="10">GPU time</option><option value="4">Memory</option><option value="5">Host reads</option><option value="6">Host writes</option><option value="7">RAM growth</option></select><select id="mapPick" aria-label="Focus process" onchange="focusPid(+this.value)"></select><select id="mapMetric" aria-label="Reference metric" onchange="node42='';drawMap()"></select><small id="mapKey"></small></div>
 <details id="episode43" ontoggle="if(tape.length)incidents43()"><summary onclick="event.stopPropagation()">Trace contention <small id="incidentNote">Start · peak · recovery</small></summary><div class="row"><select id="incidentType" aria-label="Contention threshold" onchange="incidents43()"></select><small>Choose a point to freeze the map on a leading contributor. GPU selects the largest measured client when available.</small></div><div id="incidentBody"></div></details><div class="small" id="gpuNote44" style="margin:6px 0 10px"></div><div id="path109" class="work109"></div><div id="rankStrip"></div>
-<details id="family109" hidden><summary onclick="event.stopPropagation()" id="familySummary109"></summary><div class="row"><select id="familyList109" aria-label="Child process by name and PID"></select><button id="focusChild109" type="button">Center on child</button></div></details><div id="mapBoard"></div><div id="actionLine"></div><div role="status" id="actionStatus"></div>
+<details id="family109" hidden><summary onclick="event.stopPropagation()" id="familySummary109"></summary><div class="row"><select id="familyList109" aria-label="Child process by name and PID"></select><button id="focusChild109" type="button">Center on child</button></div></details><div id="mapBoard" onkeydown="navigateMap153(event)"></div><div id="actionLine"></div><div role="status" id="actionStatus"></div>
 <div class="spread" style="margin-top:12px"><button id="mapBack126" hidden onclick="backMap126()">Back to previous map</button><button id="mapHold" onclick="holdFrame()">Pause replay</button><input id="mapTime" aria-label="Snapshot time" type="range" min="0" value="0" oninput="seekFrame()"><span id="mapStamp" class="small"></span></div>
 </div>
 <div class="card"><div id="mapFacts"></div><div id="diagnostic44" class="small"></div><div id="tracePanel"></div></div><details hidden id="actionHistory" class="well"><summary onclick="event.stopPropagation()">Recovery results · this session</summary><div id="actionLog"></div></details>
@@ -9336,6 +9426,28 @@ html body article.volume95 .base97 {padding-top:11px;margin-top:11px;border-top:
 <button id="integrity123Button" aria-pressed="false" aria-controls="integrity123" onclick="selectWorkspace123(true)">Integrity</button>
 </div>
 <div class="row ledgerTools" id="transferTools123"><input type="search" id="find85" placeholder="File, app, PID or address" aria-label="Filter transfers" oninput="downloads85()"><button id="downloadsConnections131" aria-haspopup="dialog" aria-controls="connections131" onclick="historyConnections131.open(this)">Connection history</button><button id="refresh106" onclick="refresh106Now()">↻　Refresh</button></div></div><div id="transfers123" role="region" aria-labelledby="transfers123Button">
+<div id="traffic153" class="card" role="region" aria-labelledby="trafficTitle153">
+  <div class="trafficHead153">
+    <h2 id="trafficTitle153">Interface traffic</h2>
+    <small>All apps · includes local network traffic</small>
+    <div><button id="peak153" type="button">Peak receive</button>
+      <button id="follow153" type="button" aria-pressed="true">Latest</button></div>
+  </div>
+  <div class="trafficBody153">
+    <div class="trafficRates153">
+      <div><span>↓ Receive</span><strong id="receive153">N/A</strong></div>
+      <div><span>↑ Send</span><strong id="send153">N/A</strong></div>
+      <small id="instant153"></small>
+    </div>
+    <div>
+      <div id="trafficPlot153" tabindex="0" role="slider" aria-label="Inspect interface traffic" aria-describedby="trafficHint153" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <svg viewBox="0 0 800 112" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <i aria-hidden="true"></i>
+      </div>
+      <div class="trafficTime153"><span>5 min ago</span><span id="trafficHint153">Select a sample or use ← → · Esc for latest</span><span id="edge153"></span></div>
+    </div>
+  </div>
+</div>
 <div id="ledger14" class="card unit85" role="region" aria-label="Transfer records" hidden>
 <div id="tabs14" role="tablist" aria-label="Download sections"></div>
 <div id="records14" role="tabpanel" tabindex="0">
@@ -11189,7 +11301,7 @@ function fresh(ingesting = false) {
   const expired = previousInference &&
     (previousInference.rate !== output.rate || previousInference.status !== output.status)
   previousInference = output
-  $('changeBrand111').title = 'What changed in Asterlane 1.0.0rc27 · Build 152 · ' +
+  $('changeBrand111').title = 'What changed in Asterlane 1.0.0rc28 · Build 153 · ' +
     (stale ? 'Readings stale' : 'Receiving readings')
   $('live').textContent = stale ? 'STALE' : 'LIVE'
   // Ingestion already schedules one paint, including the board, downloads and header.
@@ -14180,6 +14292,24 @@ const boardMap = (() => {
     open61(index)
     $('query61').focus({preventScroll:true})
   }
+  // Diagrammatic component key, independent of inventory and package topology.
+  function packageFace() {
+    const pads = Array.from({length:13},(_,i)=>'M'+(28+i*8)+' 9v9').join('')
+    const contacts = [0,90,180,270].map(a=>'<path transform="rotate('+a+' 76 76)" d="'+pads+'"/>').join('')
+    const blocks = [
+      ['cpu',30,30,50,45],['gpu',30,81,50,41],['ram',86,30,36,58],['media',86,94,36,28]
+    ].map(([key,x,y,w,h])=>'<g class="hm-block" data-lit="'+(selected===key || selected==='board')+'">'+
+      '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4"/>'+
+      '<path transform="translate('+(x+w/2-10)+' '+(y+h/2-10)+') scale(.83)" d="'+icons[key]+'"/></g>').join('')
+    return '<svg class="hm-package" viewBox="0 0 152 152" aria-hidden="true">'+contacts+
+      '<rect x="18" y="18" width="116" height="116" rx="11"/><circle cx="25" cy="25" r="1.5"/>'+blocks+'</svg>'
+  }
+  function dial(amount,cue) {
+    const length = 30*Math.PI
+    return '<svg class="hm-dial" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15"/>'+
+      '<circle cx="20" cy="20" r="15" transform="rotate(-90 20 20)" style="stroke:'+esc(cue.tone)+
+      '" stroke-dasharray="'+(length*amount/100)+' '+length+'"/></svg>'
+  }
   function render() {
     const f = s.fabric || {}, live = current85() && !s.frozen
     const validBoard = live && thermal142.fresh(f.scan,135) && !!f.board?.board
@@ -14199,19 +14329,20 @@ const boardMap = (() => {
     const cores = coreGroups.map(l=>l.physical+' '+(l.name || 'cores')).join(' · ')
     const gpuW = finite(gpu?.power) && gpu.power>=0 && thermal142.fresh(gpu.metricTimes?.power ?? f.stamp,20)
     const active = live && thermal142.fresh(s.gpuAt ?? s.ts,20)
-    const used = live ? s.continuity?.used : null
+    const utilization = value => live && finite(value) && value>=0 && value<=100
+    const used = live && finite(s.continuity?.used) && s.continuity.used>=0 ? s.continuity.used : null
     const percent = (n,d) => finite(n) && finite(d) && d>0 && n>=0 && n<=d ? 100*n/d : null
     const speed = v => live && finite(v) && v>=0 ? rate(v) : 'Unknown'
-    const estimate = powerPaths.device('gpu')
+    const estimate = live ? powerPaths.device('gpu') : null
     const gpuLabel = gpu?.coreConflict ? 'Core counts differ' : gpu ? count(gpu.cores,'GPU cores') : count(cards.length,'GPUs')
     const parts = {
       board:[title, [b.board,platform.target].filter(Boolean).join(' · ') || 'Model pending',
         'Hosts the processor, memory paths and device controllers. The platform target identifies a design family. It is not a board serial number.',
         [['PCIe entries',Array.isArray(b.pci) ? b.pci.length : 'Unreported'],['Board peak',thermal('board')],['Interfaces',drivers(['usb','thunderbolt','bluetooth']).join(' · ') || 'Unreported']],2],
-      cpu:[live && finite(s.cpu) ? pc(s.cpu) : 'Unknown',count(platform.physicalCores || s.cores,'cores')+' · '+thermal('cpu'),
+      cpu:[utilization(s.cpu) ? pc(s.cpu) : 'Unknown',count(platform.physicalCores || s.cores,'cores')+' · '+thermal('cpu'),
         'Runs application threads and coordinates work sent to other engines. Utilization is for the host. Temperatures are sensor group peaks.',
         [['Core classes',cores || 'Unreported'],['Logical CPUs',platform.logicalCores || s.cores],['Cache line',count(platform.cacheLine,'bytes')]],null,0,'cpu',live ? s.cpu : null],
-      gpu:[active && finite(s.gpu) ? pc(s.gpu) : 'Unknown',gpuLabel+' · '+thermal('gpu')+(estimate && apple && !gpuW && cards.length<=1 ? ' · '+estimate : ''),
+      gpu:[active && utilization(s.gpu) ? pc(s.gpu) : 'Unknown',gpuLabel+' · '+thermal('gpu')+(estimate && apple && !gpuW && cards.length<=1 ? ' · '+estimate : ''),
         'Renders the display and runs supported parallel compute. Activity is aggregate. Open Graphics to inspect individual devices.',
         [['Accelerator',gpu?.name || gpuLabel],['Device draw',gpuW ? w(gpu.power) : apple && cards.length<=1 && estimate ? estimate+' · estimated' : 'No device watts'],['Sensors',thermal('gpu')]],1,1,'gpu',active ? s.gpu : null],
       ram:[finite(used) ? gb(used) : 'Unknown',gb(s.ram)+(apple ? ' unified' : ' installed'),
@@ -14238,11 +14369,12 @@ const boardMap = (() => {
       const metric = parts[key][6], amount = parts[key][7]
       const meter = finite(amount) && amount>=0 && amount<=100
       const cue = meter ? signal115(metric,amount) : null
-      const face = key === 'board' ? '<span class="hm-die" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : ''
+      const face = key === 'board' ? packageFace() : ''
+      const dialValue = meter ? (key==='ram' ? 'Memory in use · ' : 'Activity · ') + pc(amount) + ' · ' + cue.label : ''
       return '<button type="button" class="hm-node hm-'+key+'" data-key="'+key+'" aria-pressed="'+(key===selected)+
         '" onclick="boardMap.inspect(\''+key+'\')">' + face + '<span>'+(face?'':icon(key))+name[key]+'</span><strong'+(key==='power' && ready ? power143.attrs(supply,'load') : '')+'>'+
-        esc(value)+'</strong><small>'+esc(note)+'</small>'+(meter ? '<i class="hm-meter" aria-hidden="true"><i style="width:'+amount+
-        '%;background:'+esc(cue.tone)+'"></i></i>' : '')+'</button>'
+        esc(value)+'</strong><small>'+esc(note)+'</small>'+(meter ?
+          '<span class="hm-reading" title="'+esc(dialValue)+'">'+dial(amount,cue)+'<span>'+esc(dialValue)+'</span></span>' : '')+'</button>'
     }
     const [,,why,stats,tabIndex,resource] = parts[selected]
     const cache = selected==='cpu' ? coreGroups.map(l=>'<li>'+esc(l.name || 'CPU')+' · L1 instruction '+esc(count(l.l1i/1024,'KiB'))+
@@ -14250,12 +14382,17 @@ const boardMap = (() => {
     const detail = stats.map(([k,v],i)=>'<div><dt>'+esc(k)+'</dt><dd'+
       (selected==='power' && ready ? power143.attrs(supply,power143.metricKeys[i]) : '')+'>'+esc(v ?? 'Unreported')+'</dd></div>').join('')
     const traces = '<svg class="hm-traces" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
-      [13,38,62,87].map((y,i)=>[1,-1].map(dx=>'<path data-lit="'+(selected==='board'||selected===(dx===1?['power','cooling','disk','network']:['cpu','gpu','ram','media'])[i])+
-        '" d="M50 50 H'+(50+dx*12)+' L'+(50+dx*17)+' '+(y<50?45:55)+' V'+y+' H'+(50+dx*28)+'"/>').join('')).join('')+'</svg>'
+      [13.5,38,62,86.5].map((y,i)=>[1,-1].map(dx=>{
+        const key=(dx===1?['power','cooling','disk','network']:['cpu','gpu','ram','media'])[i]
+        const start = 41+i*6
+        const turn=50+dx*(i===0 || i===3 ? 16.6 : 18.7)
+        return '<path data-lit="'+(selected==='board'||selected===key)+'" d="M50 '+start+' H'+
+          (turn-dx*2)+' L'+turn+' '+(start+(y<50?-3:3))+' V'+y+' H'+(50+dx*28)+'"/>'
+      }).join('')).join('')+'</svg>'
     return '<div class="hm147"><div class="hm-caption"><b>Host hardware</b><small>'+
       esc(validBoard ? 'Inventory · '+stamp(f.scan) : 'Inventory unavailable')+'</small></div><div class="hm-field">'+traces+
       ['cpu','gpu','ram','media','board','power','cooling','disk','network'].map(node).join('')+
-      '</div><small class="hm-caption150">Functional groups · Lines show logical relationships. Watts describe the system unless labeled by device.</small>' +
+      '</div><small class="hm-caption150">Schematic · Lines show logical relationships. Watts describe the system unless labeled by device.</small>' +
       '<small class="hm-path150">' + (selected === 'board' ? 'Logic board · Select a component to inspect its role.' :
         'Logic board / ' + esc(name[selected]) + ' · Functional group') + ' Watts describe the system unless labeled by device.</small>'+
       '<div class="hm-inspector" data-key="'+selected+'"><strong>'+name[selected]+'</strong><p>'+esc(why)+'</p><dl>'+detail+'</dl>'+
@@ -18386,7 +18523,7 @@ function drawMap() {
   $('mapHold').textContent = now ? 'Freeze map' : 'Return live'
   $('mapTime').max = (heldFrames || tape).length - 1
   if (now) $('mapTime').value = tape.length - 1
-  $('mapStamp').textContent = (now ? 'Live · ' : 'Frozen · ') + stamp(f.t)
+  $('mapStamp').textContent = (!now ? 'Frozen · ' : live13(f.t, Date.now()/1000) && current85() && !s.frozen ? 'Live · ' : 'Last sample · ') + stamp(f.t)
   $('mapKey').textContent = corr
     ? 'Dashed links · changes over 15 min, no causal inference'
     : proc
@@ -18396,19 +18533,17 @@ function drawMap() {
     focus = ''
   vertices = []
   edges = []
-  function node(id, col, y, title, sub, why, extra = {}) {
-    vertices.push({ id, x: [32, 315, 598][col], y, title, sub, why, ...extra })
+  function node(id, col, title, sub, why, extra = {}) {
+    vertices.push({ id, x: [32, 315, 598][col], title, sub, why, ...extra })
     return id
   }
   function edge(u, v, score = null) {
     edges.push({ u, v, score })
   }
-  const rowY = (i, n) => 196 + (i - (n - 1) / 2) * Math.min(70, 276 / Math.max(1, n - 1))
-  const person = (r, col, y, why) =>
+  const person = (r, col, why) =>
     node(
       'pid' + r[1],
       col,
-      y,
       r[0],
       '#' + r[1] + '  ·  ' + show43(r),
       why + '  Footprint ' + gb(r[4]) + '. Parent PID ' + r[2] + '.',
@@ -18450,18 +18585,17 @@ function drawMap() {
       focus = person(
         j,
         1,
-        192,
         'Selected process. ' +
           kids.length +
           ' direct children. Showing up to six leading names by ' +
           dimensions43[field43][0] +
           '.',
       )
-      if (par && par !== j) edge(person(par, 0, 192, 'Reported parent of PID ' + j[1] + '.'), focus)
+      if (par && par !== j) edge(person(par, 0, 'Reported parent of PID ' + j[1] + '.'), focus)
       const leads = [...children.values()].slice(0, 6)
-      leads.forEach(([r, ...others], i) => {
+      leads.forEach(([r, ...others]) => {
         const label = others.length ? ' Highest ranked of ' + (others.length + 1) + ' with this name.' : ''
-        edge(focus, person(r, 2, rowY(i, leads.length), 'Reported child of PID ' + j[1] + '.' + label))
+        edge(focus, person(r, 2, 'Reported child of PID ' + j[1] + '.' + label))
         if (others.length) vertices.at(-1).title = (others.length + 1) + ' × ' + r[0]
       })
       columns = ['PARENT', 'FOCUS', 'CHILDREN  /  ' + kids.length]
@@ -18473,22 +18607,20 @@ function drawMap() {
     focus = node(
       'endpoint',
       2,
-      192,
       'Local inference',
       f.clients == null ? 'Counters unavailable' : all.length + ' connections',
       'Established loopback connections at this sample. Traffic counters do not identify request content, model ownership or GPU usage.',
       { page: 'inference' },
     )
     const parents = [...new Set(pids.map((pid) => byPid.get(byPid.get(pid)?.[2])).filter(Boolean))]
-    parents.forEach((r, i) => person(r, 0, rowY(i, parents.length), 'Parent of a connected process.'))
-    pids.forEach((pid, i) => {
+    parents.forEach((r) => person(r, 0, 'Parent of a connected process.'))
+    pids.forEach((pid) => {
       const r = byPid.get(pid),
         list = all.filter((x) => x.pid === pid),
         parent = byPid.get(r?.[2])
       let n = node(
         'socket' + pid,
         1,
-        rowY(i, pids.length),
         list[0].name,
         '#' + pid + ' · ' + list.length + ' sockets',
         list.map((c) => c.state + ' · sent ' + bytes(c.tx) + ' · received ' + bytes(c.rx)).join(' / '),
@@ -18507,7 +18639,6 @@ function drawMap() {
     focus = node(
       'base',
       1,
-      192,
       metrics[key][0],
       out.length + ' valid comparisons',
       'Pearson correlation of changes per second. Last paired reading per 10-second bucket, gaps over 35 seconds skipped. At least 12 intervals and varying values required. Up to five strongest on each side. Shared sensors and unrelated workloads can affect the result.',
@@ -18515,11 +18646,10 @@ function drawMap() {
     )
     for (let dir of [-1, 1]) {
       let list = out.filter((x) => (dir < 0 ? x[1].r < 0 : x[1].r >= 0)).slice(0, 5)
-      list.forEach(([k, v], i) => {
+      list.forEach(([k, v]) => {
         let id = node(
           k,
           dir < 0 ? 0 : 2,
-          rowY(i, list.length),
           metrics[k][0],
           'r ' + (v.r > 0 ? '+' : '') + v.r.toFixed(2) + ' · n ' + v.n,
           'Compared with ' +
@@ -18538,10 +18668,23 @@ function drawMap() {
   priorities43(f)
   incidents43()
   if (!vertices.some((v) => v.id === node42)) node42 = focus
+  // Keep every diagram legible, including a single reported process.
+  const lanes = [32,315,598].map(x => vertices.filter(v => v.x === x))
+  const rows = Math.max(1,...lanes.map(lane => lane.length))
+  const height = 64 + 64 * rows
+  lanes.forEach(lane => lane.forEach((v,i) => {
+    v.y = height / 2 + 12 + (i - (lane.length-1)/2) * 64
+  }))
   let html = columns
-    .map((x, i) => '<text x="' + [32, 315, 598][i] + '" y="23" class="axisMap">' + x + '</text>')
+    .map((x, i) => '<text x="' + [32, 315, 598][i] + '" y="27" class="axisMap">' + x + '</text>')
     .join('')
-  for (let { u, v, score } of edges) {
+  lanes.forEach((lane,i) => {
+    if (lane.length || !vertices.length) return
+    const missing = corr ? 'No matching comparison' : proc ? (i ? 'No children observed' : 'Parent outside sample') :
+      (i ? (f.clients == null ? 'Clients unavailable' : 'No clients observed') : 'No parent observed')
+    html += '<text class="absent153" x="'+([32,315,598][i]+91)+'" y="'+(height/2+16)+'">'+missing+'</text>'
+  })
+  for (let [edgeIndex,{ u, v, score }] of edges.entries()) {
     let l = vertices.find((x) => x.id === u),
       r = vertices.find((x) => x.id === v)
     if (l.x > r.x) [l, r] = [r, l]
@@ -18551,7 +18694,7 @@ function drawMap() {
       w = r.y,
       c = score == null ? 'var(--action)' : score >= 0 ? 'var(--trace)' : 'var(--secondary)'
     html +=
-      '<path class="wire" stroke="' +
+      '<path class="wire" data-link153="'+edgeIndex+'" stroke="' +
       c +
       '" opacity="' +
       (score == null ? 0.8 : 0.25 + 0.75 * Math.abs(score)) +
@@ -18597,7 +18740,7 @@ function drawMap() {
       '" style="--node:' +
       (v.id === focus ? 'var(--action)' : v.x < 315 ? 'var(--secondary)' : 'var(--trace)') +
       '" tabindex="0" role="button" aria-label="' +
-      esc(v.title + ' ' + v.sub) +
+      esc(role + ' ' + v.title + ' ' + v.sub) +
       '" transform="translate(' +
       v.x +
       ' ' +
@@ -18608,26 +18751,36 @@ function drawMap() {
       i +
       ')}"><title>' +
       esc(v.title + ' · ' + v.sub) +
-      '</title><rect width="182" height="48" rx="6"/><text x="11" y="19">' +
+      '</title><rect width="182" height="48" rx="6"/><path class="port153" d="M9 14V34"/><text x="18" y="19">' +
       esc(v.title) +
-      '</text><text class="sub" x="11" y="36">' +
+      '</text><text class="sub" x="18" y="36">' +
       esc(v.sub) +
       '</text></g>'
   }
-  if (vertices.length === 1)
-    html +=
-      '<text class="axisMap" x="30" y="300">' +
-      (corr
-        ? 'WAITING FOR PAIRED DATA'
-        : proc
-          ? 'NO LINKED PROCESSES IN SAMPLE'
-          : 'NO VISIBLE CLIENT LINKS') +
-      '</text>'
   $('mapBoard').innerHTML = vertices.length
-    ? '<svg viewBox="0 0 812 370">' + html + '</svg><div class="mapList150">' + compactNodes.join('') + '</div>'
+    ? '<svg viewBox="0 0 812 '+height+'" role="group" aria-label="Relationships. Arrow keys move focus. Enter inspects.">' + html + '</svg><div class="mapList150">' + compactNodes.join('') + '</div>'
     : '<p>PID unavailable at this time. Choose another process or move the timeline.</p>'
-  fit92($('mapBoard'), 22)
+  fit92($('mapBoard'), 27)
   mapEvidence()
+}
+function navigateMap153(event) {
+  const node = event.target.closest('.vertex,[data-vertex]')
+  if (!node || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+  const list = node.hasAttribute('data-vertex')
+  const nodes = [...$('mapBoard').querySelectorAll(list ? '[data-vertex]' : '.vertex')]
+  const index = nodes.indexOf(node)
+  const dir = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(event.key)
+  if (dir < 0 || index < 0) return
+  event.preventDefault()
+  // Focus alone never selects a recovery target.
+  const origin = vertices[index]
+  const sign = dir % 2 ? 1 : -1
+  const next = list ? index + sign : vertices.map((v,i) => {
+    const dx = v.x-origin.x, dy = v.y-origin.y
+    return {i, distance: dir < 2 ? (dx*sign>0 ? Math.abs(dx)+Math.abs(dy) : Infinity) :
+      (dx===0 && dy*sign>0 ? Math.abs(dy) : Infinity)}
+  }).filter(n=>Number.isFinite(n.distance)).sort((a,b)=>a.distance-b.distance)[0]?.i
+  nodes[next]?.focus()
 }
 function chooseNode(i) {
   sticky43 = null
@@ -18645,6 +18798,10 @@ function mapEvidence() {
   $('mapBoard').querySelectorAll('[data-vertex]').forEach((button,i) => {
     button.setAttribute('aria-pressed', String(vertices[i] === v))
   })
+  $('mapBoard').querySelectorAll('[data-link153]').forEach(el => {
+    const e = edges[+el.dataset.link153]
+    el.classList.toggle('linked153',e.u === v?.id || e.v === v?.id)
+  })
   const frame = frame42()
   const member = v?.pid != null && frame.jobs.find(row => row[1] === v.pid)
   const parent = member && frame.jobs.find(row => row[1] === member[2])
@@ -18653,9 +18810,16 @@ function mapEvidence() {
     ' → ' + member[0] + ' #' + member[1] : v?.title || 'Select a node'
   const identity = member ? [owner == null ? 'Owner unavailable' : 'UID ' + owner,
     'Runtime ' + (member[9] || 'unknown'), 'Birth token ' + (frame.ids?.[v.pid] ?? 'unavailable')].join(' · ') : v?.sub
-  $('path109').innerHTML = '<small>' + (heldFrames ? 'Replay · read only' : live13(frame.t, Date.now()/1000) ? 'Live sample' : 'Last sample') +
+  const readouts = member && mode42 === 'process' ? '<dl class="readings153">' +
+    [3,4,5,6].map(index => {
+      const [label,format] = dimensions43[index]
+      const value = member[index]
+      return '<div><dt>'+esc(label)+'</dt><dd>'+esc(Number.isFinite(value) && value>=0 ? format(value) : 'Unknown')+'</dd></div>'
+    }).join('')+'</dl>' : ''
+  $('path109').innerHTML = '<div class="identity153"><small>' +
+    (heldFrames ? 'Replay · read only' : current85() && !s.frozen && live13(frame.t, Date.now()/1000) ? 'Live sample' : 'Last sample') +
     ' · ' + esc(stamp(frame.t)) + '</small><strong>' + esc(path) + '</strong><span>' +
-    esc(identity || 'No matching reading') + '</span>'
+    esc(identity || 'No matching reading') + '</span></div>'+readouts
   $('mapFacts').innerHTML = v
     ? '<div class="spread"><h2>' +
       esc(v.title) +
@@ -22354,7 +22518,10 @@ function record14(row, current, coverage) {
     ? [count(row.bytes) + ' / ' + count(row.total), live && row.rate > 0 ? rate(row.rate, true) : '']
         .filter(Boolean).join(' · ') : ''
   const track = pct != null || moving ? receivedMeter(pct, moving, row.name, live || history ? row.state : null) : ''
-  const verify = exact(row.verified) && total && row.verified <= row.total
+  const checked = !fraction && exact(row.verified) && total && row.verified <= row.total
+  const verification = checked ? '<span class="checked153">' +
+    receivedMeter(100 * row.verified / row.total, false, row.name + ' verified bytes') + '</span>' : ''
+  const verify = checked
     ? '<span class="verify109">Verified · ' + meterPercent(100 * row.verified / row.total) + '%</span>' : ''
   const when = t => Number.isFinite(t) && t > 0 ? new Date(t * 1000).toLocaleString() : 'Unavailable'
   const destination = history && driveLabel136(row)
@@ -22374,7 +22541,7 @@ function record14(row, current, coverage) {
   const date = history ? '<small class="date136">' + esc(when(row.ts)) + '</small>' : ''
   const record = '<summary onclick="event.stopPropagation()">' + marker14(row, coverage) + '<span class="name14"><bdi>' + esc(row.name) + '</bdi><small>' +
     esc(heading) + '</small>' + date + '</span><span class="state14"><b>' + esc(status) +
-    '</b><small>' + esc(metric) + '</small>' + verify + '</span>' + track +
+    '</b><small>' + esc(metric) + '</small>' + verify + '</span>' + track + verification +
     (measured ? '<span class="amount14">' + esc(measured) + '</span>' : '') + '</summary><dl>' +
     evidence.map(([k,v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl>'
   if (!history) return record
@@ -22439,7 +22606,116 @@ function commands133(report, term) {
     (focused.isConnected ? focused : $('find85')).focus({preventScroll:true})
 }
 
+// Same physical interfaces and five-minute window as Compact. Inspection changes no job.
+const traffic153 = (() => {
+  const plot = $('trafficPlot153'), chart = plot.querySelector('svg'), marker = plot.querySelector('i')
+  const follow = $('follow153'), peak = $('peak153')
+  let samples = [], selected = null, maximum = null, end = 0, scale = 0
+  const x = t => (t - end + 300) / 300
+  const valid = value => Number.isFinite(value) && value >= 0
+  const y = (value, sign) => 56 + sign * (value / (scale || 1)) * 52
+  function inspect(time) {
+    const index = samples.findIndex(row => row[0] === time)
+    selected = index < 0 ? null : time
+    const point = samples[index < 0 ? samples.length - 1 : index]
+    const [at, rx, tx] = point || []
+    const when = !point ? 'No readings' :
+      (selected !== null ? 'Held' : fresh14(at, 10) ? 'Latest' : 'Last seen') + ' · ' + stamp(at)
+    const read = v => valid(v) ? rate52(v, true) : 'N/A'
+    $('receive153').textContent = read(rx)
+    $('send153').textContent = read(tx)
+    $('instant153').textContent = when
+    marker.hidden = !point
+    if (point) {
+      marker.style.left = (100 * x(at)) + '%'
+      for (const [key,value,sign] of [['rx',rx,-1], ['tx',tx,1]]) {
+        marker.classList.toggle(key, valid(value))
+        if (valid(value)) marker.style.setProperty('--' + key, 100 * y(value, sign)/112 + '%')
+      }
+    }
+    follow.setAttribute('aria-pressed', String(selected === null))
+    plot.setAttribute('aria-valuenow', Math.max(0, samples.indexOf(point)))
+    plot.setAttribute('aria-valuetext', when + ', receive ' + (valid(rx) ? read(rx) : 'unknown') +
+      ', send ' + (valid(tx) ? read(tx) : 'unknown'))
+  }
+  peak.onclick = () => { inspect(maximum?.[0]); plot.focus({preventScroll:true}) }
+  follow.onclick = () => inspect(null)
+  plot.onkeydown = e => {
+    if (!samples.length) return
+    const last = samples.length - 1
+    const i = selected === null ? last : samples.findIndex(row => row[0] === selected)
+    const key = {Home:0, End:last, ArrowLeft:i-1, ArrowDown:i-1, ArrowRight:i+1, ArrowUp:i+1}[e.key]
+    if (e.key !== 'Escape' && !Number.isInteger(key)) return
+    e.preventDefault()
+    e.stopPropagation()
+    inspect(e.key === 'Escape' ? null : samples[Math.max(0,Math.min(last,key))][0])
+  }
+  function choose(e) {
+    if (!samples.length) return
+    const box = plot.getBoundingClientRect(), target = end - 300 + (e.clientX - box.left) * 300 / box.width
+    const closest = samples.reduce((a,b) => Math.abs(a[0]-target) < Math.abs(b[0]-target) ? a : b)
+    if (selected !== closest[0]) inspect(closest[0])
+  }
+  plot.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return
+    plot.focus({preventScroll:true})
+    plot.setPointerCapture(e.pointerId)
+    choose(e)
+  }
+  plot.onpointermove = e => { if (plot.hasPointerCapture(e.pointerId)) choose(e) }
+  return () => {
+    end = s.ts
+    const points = []
+    for (const [t, row] of buffer) {
+      if (Number.isFinite(t) && t >= end - 300 && t <= end)
+        points.push([t, row.physicalRx, row.physicalTx])
+    }
+    points.sort((a,b) => a[0] - b[0])
+    samples = points.filter(([,rx,tx]) => valid(rx) || valid(tx))
+    maximum = null
+    scale = 0
+    for (const point of samples) {
+      const [,rx,tx] = point
+      if (valid(rx) && (!maximum || rx >= maximum[1])) maximum = point
+      scale = Math.max(scale, valid(rx) ? rx : 0, valid(tx) ? tx : 0)
+    }
+    // Both directions have the same linear scale. Close at gaps and keep singletons visible.
+    function trace(column, sign, color) {
+      let area = '', line = '', start = null, previous, path
+      function close() {
+        if (start === null) return
+        line += path + 'h.01'
+        area += path + 'V56H' + start + 'Z'
+        start = null
+      }
+      for (const point of points) {
+        const t = point[0], value = point[column]
+        if (!valid(value) || traceGap85(previous,t)) close()
+        if (!valid(value)) continue
+        const px = (800*x(t)).toFixed(2), py = y(value, sign).toFixed(2)
+        if (start === null) { start = px; path = 'M' } else path += 'L'
+        path += px + ' ' + py
+        previous = t
+      }
+      close()
+      return '<g style="color:' + color + '"><path d="' + area + '" fill="currentColor" opacity=".14"/>' +
+        '<path d="' + line + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" ' +
+        'stroke-linecap="round" vector-effect="non-scaling-stroke"' +
+        (sign > 0 ? ' stroke-dasharray="5 3"' : '') + '/></g>'
+    }
+    chart.innerHTML = trace(1,-1,'var(--action)') + trace(2,1,sendInk152)
+    peak.disabled = !maximum
+    peak.textContent = maximum ? 'Peak ↓ ' + rate52(maximum[1]) : 'Peak unavailable'
+    peak.title = maximum ? 'Inspect peak receive at ' + stamp(maximum[0]) : 'No receive samples'
+    $('edge153').textContent = stamp(end)
+    plot.setAttribute('aria-valuemax', Math.max(0, samples.length-1))
+    plot.setAttribute('aria-disabled', String(!samples.length))
+    inspect(selected)
+  }
+})()
+
 function renderLedger14(d, term) {
+  traffic153()
   const report = d.ledger14
   const available = report && [report.rows, report.history, report.coverage].every(Array.isArray)
   commands133(available && !s.portable ? report : null, term)
@@ -24697,9 +24973,7 @@ function browser87(b, term, filter, stale, d) {
   mount84(
     'browser85',
     '<div class="card unit85"><div class="spread"><h2>Browser downloads</h2><small>' +
-      rows.length +
-      ' / ' +
-      b.length +
+      (Array.isArray(d.browser) ? rows.length + ' / ' + b.length : 'N/A') +
       '</small></div>' +
       (rows.length
         ? '<table><tbody>' +
@@ -24756,10 +25030,9 @@ function browser87(b, term, filter, stale, d) {
             })
             .join('') +
           '</tbody></table>'
-        : '<p>' + esc(b.length ? 'No matches' : 'No supported partial files seen.') + '</p>') +
-      '<p>Percentages use matched macOS file progress counters. File size alone cannot establish a total. A moving segment means file growth with no known total. Quiet thresholds follow recent progress. Paused and stalled browser jobs can look alike. Check Native transfers for supported resume actions. Integrity checks start after completion and stability. ' +
-      esc((d.flags || []).join(' · ')) +
-      '</p></div>',
+        : '<p>' + esc(!Array.isArray(d.browser) ? 'Browser report unavailable.' : b.length ? 'No matches' : 'No supported partial files seen.') + '</p>') +
+      (d.flags?.length ? '<p>' + esc(d.flags.join(' · ')) + '</p>' : '') +
+      '<details><summary onclick="event.stopPropagation()">How browser progress is measured</summary><p>Percentages use matched macOS file progress counters. File size alone cannot establish a total. A moving segment means file growth with no known total. Quiet thresholds follow recent progress. Paused and stalled browser jobs can look alike. Check Native transfers for supported resume actions. Integrity checks start after completion and stability.</p></details></div>',
   )
 }
 const history88 = new Map(),
@@ -29232,10 +29505,10 @@ html body #head #changeBrand111:hover { background:var(--picked) }
 #changeList111 li {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px;padding:11px 0;border-top:1px solid var(--edge)}
 #changeList111 .changePair {display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--secondary)}
 #changeList111 .changePair b {color:var(--action);background:var(--picked);border-radius:7px;padding:3px 8px}
-#head #clock { border:0; background:transparent; text-align:left; padding:2px 5px }
+#head #clock { border:0; background:transparent; text-align:left; padding:6px 8px; min-height:34px; min-width:34px }
 #head #clock:hover { background:var(--picked) }
 #sample130 {
-  color:var(--text); background:var(--panel); width:min(760px, calc(100vw - 24px));
+  color:var(--text); background:var(--panel); width:min(842px, calc(100vw - 24px));
   max-width:none; max-height:calc(100vh - 24px); padding:0 18px 16px;
   border:1px solid var(--edge); border-radius:16px; overscroll-behavior:contain;
   font:inherit; font-size:14px; line-height:1.45; overflow-wrap:anywhere;
@@ -29250,16 +29523,57 @@ html body #head #changeBrand111:hover { background:var(--picked) }
 #sample130 h3 { font-size:15px; margin:0 0 6px; color:var(--text) }
 #sample130 section { display:block; border-top:1px solid var(--edge); margin-top:14px; padding:12px 0 0 }
 #sample130 .grid130 { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
-#sample130 article { border-radius:10px; background:var(--picked); padding:10px 12px; font-variant-numeric:tabular-nums }
-#sample130 article strong { display:block; font-size:18px; margin:2px 0 }
-#sample130 article small { display:block; margin:0 }
 #sample130 .route130 { display:flex; justify-content:space-between; gap:12px; padding:4px 0 }
 #sample130 svg { width:100%; height:34px; display:block; margin:4px 0; color:var(--action) }
 #related130 { margin-top:16px }
 html body.mini #mini #trailFoot { grid-template-columns:1.2fr .7fr 1.2fr }
 html body.mini #sample130 { font-size:13px }
 @media (max-width:735px) { #sample130 .grid130 { grid-template-columns:repeat(2,minmax(0,1fr)) } }
-@media (max-width:393px) { #sample130 .grid130 { grid-template-columns:1fr } }
+#sample130 {font-variant-numeric:tabular-nums;scroll-padding-top:84px}
+#sample130 .spread {z-index:2;border-bottom:1px solid var(--edge);margin-bottom:12px}
+#sample130 .scope153 {margin-top:14px;border:1px solid var(--edge);border-radius:13px;
+  background:var(--layer);padding:12px 16px}
+#sample130 .key153,#sample130 .axis153 {display:flex;align-items:center;gap:15px;flex-wrap:wrap;
+  color:var(--secondary);font-size:12px}
+#sample130 .key153 h3 {margin:0 auto 0 0}
+#sample130 .key153 strong {font-size:21px;color:var(--action);margin-left:6px}
+#sample130 .key153 > span::before {content:"";display:inline-block;vertical-align:middle;
+  margin-right:6px;width:18px;border-top:2px solid var(--action)}
+#sample130 .key153 > span:last-child::before {border-top:2px dashed var(--trace)}
+#sample130 .plot153 {position:relative;margin:6px 0}
+#sample130 #chart153 {height:clamp(86px,13vh,155px);cursor:crosshair;background:
+  linear-gradient(90deg,var(--edge) 1px,transparent 1px) 0 0/25% 100%,
+  linear-gradient(var(--edge) 1px,transparent 1px) 0 0/100% 50%;border-bottom:1px solid var(--edge)}
+#sample130 #marker153 {position:absolute;inset-block:0;width:1px;background:var(--text);pointer-events:none}
+#sample130 #marker153::after {content:"";position:absolute;top:0;left:-3px;width:7px;height:7px;
+  background:var(--text);transform:rotate(45deg)}
+#sample130 :is(.previous153,.current153) {stroke:var(--action);fill:none;stroke-width:1.8;
+  vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+#sample130 .previous153 {stroke:var(--trace);stroke-width:1.35;stroke-dasharray:4 4}
+#sample130 .axis153 {justify-content:space-between;gap:4px;font:11px var(--mono)}
+#sample130 #ceiling153::before {content:"Max scale "}
+#sample130 .scrub153 {display:flex;gap:14px;margin-top:7px;font-size:13px}
+#sample130 #scrub153 {flex:1;width:100%;min-width:0;height:28px;accent-color:var(--action)}
+#sample130 .measure153 {display:block;text-align:left;min-width:0;padding:9px 11px;
+  border-radius:10px;background:var(--panel);color:var(--text);white-space:normal;
+  font-size:14px;line-height:1.32;font-variant-numeric:tabular-nums;border:1px solid var(--edge)}
+#sample130 .measure153[aria-pressed=true] {background:var(--picked);border-color:var(--action);box-shadow:inset 0 3px var(--action)}
+#sample130 .measure153:hover {border-color:var(--action)}
+#sample130 .measure153 strong {display:block;font-size:18px;letter-spacing:-.02em}
+#sample130 .measure153 svg {height:40px}
+#sample130 .measure153 small {font-size:12px;display:block;margin:0}
+#sample130 .route130 {border-bottom:1px solid var(--edge);padding-block:7px}
+#sample130 .route130 b {text-align:right}
+#sample130 :is(button,select,input):focus-visible {outline:2px solid var(--action);outline-offset:2px}
+@media (max-width:460px) {
+  #sample130 {padding-inline:10px}
+  #sample130 .scope153 {padding:8px}
+  #sample130 .key153 {gap:8px}
+  #sample130 .key153 h3 {width:100%}
+  #sample130 .measure153 {padding:8px}
+  #sample130 .axis153 {font-size:10px}
+  #sample130 #ceiling153::before {content:"Max "}
+}
 #connections131 {
   background:var(--panel); color:var(--text); font:inherit; font-size:14px; line-height:1.5;
   width:min(850px, calc(100vw - 24px)); max-width:none; max-height:calc(100vh - 24px);
@@ -29842,17 +30156,7 @@ html body .hm147 button.hm-node:focus-visible {outline:2px solid var(--action);o
 .hm-node svg {width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
 .hm-node strong {letter-spacing:-.025em;font-size:clamp(17px,2.4cqw,25px);font-weight:640}
 .hm147 small {color:var(--secondary);line-height:1.45;font-size:12px}
-.hm-node .hm-meter {display:block;background:var(--edge);height:3px;border-radius:3px;overflow:hidden}
-.hm-meter i {height:100%;display:block}
 html body .hm147 button.hm-board {display:grid;text-align:center;justify-items:center;padding-block:22px;gap:8px}
-.hm-node .hm-die {
-  width:clamp(58px,10cqw,112px);aspect-ratio:1;display:grid;grid-template-columns:3fr 2fr;gap:4px;
-  padding:8px;border-radius:10px;outline:1px solid var(--action);outline-offset:3px;
-  background:var(--layer);border:1px solid var(--edge);margin:6px auto 12px
-}
-.hm-die i {height:100%;background:var(--action);border-radius:2px}
-.hm-die i:nth-child(2),.hm-die i:nth-child(3) {background:repeating-linear-gradient(90deg,var(--action) 0 3px,transparent 3px 5px)}
-.hm-die i:nth-child(4) {opacity:.52}
 .hm147 .hm-inspector {margin-top:14px;border-top:1px solid var(--edge);padding:15px 0 0;overflow-wrap:anywhere}
 .hm147 .hm-inspector>strong {font-size:18px}
 .hm147 .hm-inspector p {font-size:13px;line-height:1.5;margin:6px 0}
@@ -29865,12 +30169,59 @@ html body .hm147 button.hm-board {display:grid;text-align:center;justify-items:c
   .hm147 .hm-traces {display:none}
   html body .hm147 button.hm-node {padding:9px}
   html body .hm147 button.hm-board {grid-template-columns:76px 1fr;justify-items:start;justify-content:start;text-align:left;gap:4px 12px}
-  .hm-node .hm-die {grid-row:1/4;margin:6px}
   .hm147 dl {grid-template-columns:1fr}
 }
 @container (max-width:365px) {
   .hm147 .hm-field {grid-template-columns:1fr;grid-template-areas:"board" "cpu" "gpu" "ram" "media" "power" "cooling" "disk" "network"}
 }
+
+/* Hardware schematic and activity dials */
+html body .hm147 button.hm-node {position:relative}
+html body .hm147 button.hm-node:has(.hm-reading) {padding-inline-end:clamp(50px,6cqw,74px)}
+.hm147 .hm-node .hm-reading {position:absolute;right:9px;top:50%;transform:translateY(-50%);width:clamp(36px,4.8cqw,58px)}
+.hm-reading span {position:absolute;clip-path:inset(50%);white-space:nowrap;width:1px;height:1px;overflow:hidden}
+.hm-node svg.hm-dial {width:100%;height:auto;stroke-width:4;stroke-linecap:butt;stroke:var(--edge)}
+.hm147 .hm-node svg.hm-package {width:clamp(110px,15cqw,178px);height:auto;color:var(--action);stroke-width:2}
+.hm-package>path {stroke-width:4;stroke-linecap:butt}
+.hm-package .hm-block rect {stroke:none;fill:var(--edge)}
+.hm-package .hm-block[data-lit=true] rect {fill:var(--action)}
+.hm-package .hm-block[data-lit=true] path {stroke:var(--panel)}
+html body .hm147 button.hm-board {background:var(--panel);border-radius:18px}
+html body .hm147 button.hm-node[aria-pressed=true] {background:color-mix(in srgb,var(--panel) 93%,var(--action))}
+@container (max-width:680px) {
+  .hm147 .hm-node svg.hm-package {grid-row:1/4;width:72px}
+  html body .hm147 button.hm-node:has(.hm-reading) {padding-inline-end:9px}
+  .hm147 .hm-node .hm-reading {top:8px;right:7px;width:28px;transform:none}
+  .hm147 .hm-node:has(.hm-reading)>span:first-child {padding-inline-end:25px;min-height:26px}
+}
+
+/* Process identity and measured relationships */
+html body #map #path109 {display:grid;gap:16px;align-items:center;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+#path109 .identity153 {display:grid;gap:4px}
+#path109 .identity153:only-child {grid-column:1/-1}
+#path109 .readings153 {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;gap:10px}
+#path109 .readings153 div {padding-inline-start:10px;border-inline-start:1px solid var(--edge)}
+#path109 .readings153 dt {font-size:12px;color:var(--secondary)}
+#path109 .readings153 dd {font:600 clamp(13px,1.42cqw,18px)/1.3 var(--face84);margin:4px 0 0;font-variant-numeric:tabular-nums}
+#map #mapBoard .port153 {stroke:var(--action);stroke-width:3;stroke-linecap:round}
+#map #mapBoard .chosen .port153 {stroke:var(--focusSub102)}
+#map #mapBoard .absent153 {fill:var(--note102);font:500 12px var(--face84);text-anchor:middle}
+#map #mapBoard path.wire:not(.linked153) {stroke-width:1.2}
+#map #mapBoard path.wire.linked153 {stroke-width:2.6;stroke:var(--action)}
+#map #mapBoard .vertex:focus-visible rect {stroke-width:3;stroke:var(--info102)}
+#map #mapBoard .vertex:focus-visible {outline:2px solid var(--info102);outline-offset:4px}
+html body #map #rankStrip {grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+@container (max-width:870px) {
+  html body #map #path109 {grid-template-columns:minmax(0,1fr);gap:10px}
+}
+@container (max-width:500px) {
+  #path109 .readings153 {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+#map #mapBoard .mapList150 {position:relative;isolation:isolate;padding-inline-start:28px}
+#map #mapBoard .mapList150::before {content:"";position:absolute;left:14px;top:22px;bottom:22px;border-left:1px solid var(--edge)}
+#map #mapBoard .mapList150 button::before {content:"";position:absolute;left:-20px;top:15px;width:7px;height:7px;border:2px solid var(--secondary);background:var(--panel);border-radius:50%}
+#map #mapBoard .mapList150 button[aria-pressed=true]::before {background:var(--action);border-color:var(--action)}
 html body #balance109 span {
   color:var(--secondary);
   min-width:0;
@@ -31642,17 +31993,18 @@ const witness130 = (() => {
     draw()
   }
 
-  function series(data, idx, start, width) {
-    const points = data.filter(([,v]) => Number.isFinite(v[idx]))
+  const valid = (idx,x) => Number.isFinite(x) && x>=0 && (![0,1,4].includes(idx) || x<=100)
+
+  function series(data, idx, start, width, hi) {
+    const points = data.filter(([,v]) => valid(idx,v[idx]))
     if (!points.length) return {count:0, path:'', text:'Unknown'}
     const values = points.map(([,v]) => v[idx])
-    const hi = [0,1,4].includes(idx) ? 100 : Math.max(...values,1)
     let last, path = '', broken = false
     for (const [time, row] of data) {
-      if (!Number.isFinite(row[idx])) { last = null; broken = true; continue }
+      if (!valid(idx,row[idx])) { last = null; broken = true; continue }
       const gap = last != null && traceGap85(last,time)
       broken ||= gap
-      const x = (time-start)*180/width, y = 32 - row[idx]*30/hi
+      const x = (time-start)*600/width, y = 96 - row[idx]*92/hi
       path += (last == null || gap ? 'M' : 'L') + x.toFixed(2) + ',' + y.toFixed(2) + 'h0.01'
       last = time
     }
@@ -31683,7 +32035,7 @@ const witness130 = (() => {
       '<p>No positive CPU reading with a valid process scan.</p>'
     const queue = !q || q.limited ? '<p>Dispatch order unavailable.</p>' :
       q.count === 0 ? '<p>No pending dispatch.</p>' :
-      line('Current eligibility ranking',q.order.join(' → ') || 'Held') +
+      line('Current eligibility ranking',(q.order || []).join(' → ') || 'Held') +
       line('Over 15 min since service or arrival',q.waiting) +
       line('Repeated source and destination pairs',q.duplicates) +
       '<p>One scheduling decision per work unit. Start times depend on competing work.</p>'
@@ -31693,55 +32045,120 @@ const witness130 = (() => {
         Number.isFinite(w.cpu) ? num(w.cpu,2,'%') : 'Unknown') + healthView(w.health))
   }
 
+  // Keep the time domain fixed while stepping, including when telemetry is sparse.
+  let windowRows = []
   function draw() {
-    const span = Number($('span130').value)
-    const windowAt = t => rows.filter(([x]) => x > t-span && x <= t)
-    const now = windowAt(selected), prior = windowAt(selected-span)
-    const exact = now.at(-1)?.[0] === selected ? now.at(-1)[1] : []
-    const cards = fields.map((label,i) => {
-      const idx=indices[i], a=series(now,idx,selected-span,span), b=series(prior,idx,selected-span*2,span)
-      const chart = a.path ? '<svg aria-hidden="true" viewBox="0 0 180 34" preserveAspectRatio="none">' +
-        '<path stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none" d="' +
-        a.path + '"/></svg>' : '<p>No measurements</p>'
-      return '<article>' + label + '<strong>' + value(i,exact[idx]) + '</strong>' + chart +
-        '<small>Mean ' + value(i,a.mean) + ' · ' + a.count + (a.partial?' partial':' samples') +
-        '<br>Prior ' + value(i,b.mean) + ' · ' + b.count + (b.partial?' partial':' samples') + '</small></article>'
+    const span = Number($('span130').value), start = anchor-span
+    windowRows = rows.filter(([t]) => t > start && t <= anchor)
+    const prior = rows.filter(([t]) => t > start-span && t <= start)
+    const metric = Number($('peakKey130').value)
+    const traces = fields.map((label,i) => {
+      const idx = indices[i]
+      const high = [0,1,4].includes(idx) ? 100 :
+        Math.max(1,...[...windowRows,...prior].map(([,v]) => valid(idx,v[idx]) ? v[idx] : 0))
+      const a = series(windowRows,idx,start,span,high)
+      const b = series(prior,idx,start-span,span,high)
+      const path = (r,type) => r.count ? '<path class="'+type+'" d="'+r.path+'"/>' : ''
+      const lines = path(b,'previous153') + path(a,'current153')
+      const count = r => r.count ? r.count+(r.partial?' partial':' samples') : 'No samples'
+      const means = 'Mean '+value(i,a.mean)+' · '+count(a)+'<br>Prior '+value(i,b.mean)+' · '+count(b)
+      const card = '<button class="measure153" data-index="'+i+'" aria-pressed="'+(i===metric)+'">'+
+        '<span>'+label+'</span><strong></strong><svg aria-hidden="true" viewBox="0 0 600 100" preserveAspectRatio="none">'+
+        lines+'</svg><small>'+means+'</small></button>'
+      return {card,lines,high}
     })
-    $('when130').textContent = 'Frozen · ' + clock(selected)
+    const active = traces[metric]
+    $('metric153').textContent = fields[metric]
+    $('ceiling153').textContent = value(metric,active.high)
+    $('chart153').innerHTML = active.lines
+    $('from153').textContent = stamp(start)
+    $('end153').textContent = stamp(anchor)
+    $('scrub153').max = Math.max(0,windowRows.length-1)
+    $('scrub153').disabled = windowRows.length<2
     $('peak130').title = 'Window ending ' + clock(anchor)
-    $('result130').innerHTML = '<p>Retained samples only · sample means for consecutive windows. ' +
-      'Each trace has its own scale. Missing measurements stay blank.</p><div class="grid130">' +
-      cards.join('') + '</div>' + section('Highest observed CPU process',context(evidence.get(selected)))
     $('peak130').disabled = !peak()
+    const grid = $('grid153')
+    const focus = grid.contains(document.activeElement) ? document.activeElement.dataset.index : null
+    grid.innerHTML = traces.map(t=>t.card).join('')
+    if (focus != null) grid.children[focus].focus({preventScroll:true})
+    inspect()
   }
 
+  function inspect() {
+    const index = windowRows.findIndex(([t])=>t===selected)
+    const exact = windowRows[index]?.[1] || []
+    const span = Number($('span130').value), i = Number($('peakKey130').value)
+    const read = k => valid(indices[k],exact[indices[k]]) ? value(k,exact[indices[k]]) : 'Unknown'
+    $('when130').textContent = 'Frozen · ' + clock(selected)
+    $('reading153').textContent = read(i)
+    $('marker153').hidden = index<0
+    $('marker153').style.left = (100*(1-(anchor-selected)/span))+'%'
+    $('scrub153').value = Math.max(0,index)
+    $('scrub153').setAttribute('aria-valuetext',index<0 ? 'No matching sample' :
+      clock(selected)+' · '+fields[i]+' '+read(i))
+    $('step153').textContent = index<0 ? 'No sample' : (index+1)+' / '+windowRows.length
+    fields.forEach((label,k) => {
+      $('grid153').children[k].querySelector('strong').textContent = read(k)
+    })
+    $('context153').innerHTML = section('Highest observed CPU process',context(evidence.get(selected)))
+  }
+
+  $('grid153').onclick = e => {
+    const el = e.target.closest('button[data-index]')
+    if (!el) return
+    el.focus({preventScroll:true})
+    $('peakKey130').value = el.dataset.index
+    draw()
+    if (e.detail && $('chart153').getBoundingClientRect().top < dialog.getBoundingClientRect().top+100) {
+      dialog.scrollTop = 0
+      $('scrub153').focus({preventScroll:true})
+    }
+  }
+  $('scrub153').oninput = e => {
+    const row = windowRows[Number(e.target.value)]
+    if (row) { selected=row[0]; inspect() }
+  }
+  $('chart153').onclick = e => {
+    const bounds = e.currentTarget.getBoundingClientRect()
+    const span = Number($('span130').value)
+    const at = anchor - span*(bounds.right-e.clientX)/bounds.width
+    const hit = windowRows.reduce((best,row) => !best || Math.abs(row[0]-at)<Math.abs(best[0]-at) ? row : best,null)
+    if (!hit || Math.abs(hit[0]-at)>Math.min(5,span*10/bounds.width)) return
+    selected = hit[0]
+    inspect()
+  }
   function peak() {
     const idx = indices[Number($('peakKey130').value)]
-    return rows.filter(([t,v]) => t > anchor - Number($('span130').value) && Number.isFinite(v[idx]))
+    return rows.filter(([t,v]) => t > anchor - Number($('span130').value) && valid(idx,v[idx]))
       .reduce((a,b) => !a || a[1][idx] <= b[1][idx] ? b : a, null)
   }
 
-  function open() {
+  let origin
+  function open(event) {
     if (!s || dialog.open) return
+    origin = event?.currentTarget || (compact ? $('miniInspect130') : $('clock'))
     const held = tab === 'overview' ? held84 : null
     capture(held ?? s.ts)
     $('related130').replaceChildren(document.createTextNode('Open current view'))
     for (const key of route[tab] || []) {
       const b = document.createElement('button')
       b.textContent = liveName(key)
-      b.onclick = () => { dialog.close(); go(key); $('nav'+key).focus({preventScroll:true}) }
+      b.onclick = () => { origin=null; dialog.close(); go(key); $('nav'+key).focus({preventScroll:true}) }
       $('related130').append(b)
     }
     dialog.showModal()
     dialog.scrollTop = 0
   }
   fields.forEach((name,i) => $('peakKey130').add(new Option(name,String(i))))
-  $('peak130').onclick = () => { const hit=peak(); if (hit) { selected=hit[0]; draw() } }
+  $('peak130').onclick = () => { const hit=peak(); if (hit) { selected=hit[0]; inspect() } }
   $('span130').onchange = () => { selected=anchor; draw() }
   $('peakKey130').onchange = draw
   $('current130').onclick = () => capture(s.ts)
   $('miniInspect130').onclick = $('inspect130').onclick = $('clock').onclick = open
   $('openSample130').onclick = () => { $('whatChanged111').close(); open() }
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) origin?.focus({preventScroll:true})
+  })
   $('close130').onclick = () => dialog.close()
   return {observe}
 })()

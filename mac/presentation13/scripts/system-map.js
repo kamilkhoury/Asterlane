@@ -147,7 +147,7 @@ function drawMap() {
   $('mapHold').textContent = now ? 'Freeze map' : 'Return live'
   $('mapTime').max = (heldFrames || tape).length - 1
   if (now) $('mapTime').value = tape.length - 1
-  $('mapStamp').textContent = (now ? 'Live · ' : 'Frozen · ') + stamp(f.t)
+  $('mapStamp').textContent = (!now ? 'Frozen · ' : live13(f.t, Date.now()/1000) && current85() && !s.frozen ? 'Live · ' : 'Last sample · ') + stamp(f.t)
   $('mapKey').textContent = corr
     ? 'Dashed links · changes over 15 min, no causal inference'
     : proc
@@ -157,19 +157,17 @@ function drawMap() {
     focus = ''
   vertices = []
   edges = []
-  function node(id, col, y, title, sub, why, extra = {}) {
-    vertices.push({ id, x: [32, 315, 598][col], y, title, sub, why, ...extra })
+  function node(id, col, title, sub, why, extra = {}) {
+    vertices.push({ id, x: [32, 315, 598][col], title, sub, why, ...extra })
     return id
   }
   function edge(u, v, score = null) {
     edges.push({ u, v, score })
   }
-  const rowY = (i, n) => 196 + (i - (n - 1) / 2) * Math.min(70, 276 / Math.max(1, n - 1))
-  const person = (r, col, y, why) =>
+  const person = (r, col, why) =>
     node(
       'pid' + r[1],
       col,
-      y,
       r[0],
       '#' + r[1] + '  ·  ' + show43(r),
       why + '  Footprint ' + gb(r[4]) + '. Parent PID ' + r[2] + '.',
@@ -211,18 +209,17 @@ function drawMap() {
       focus = person(
         j,
         1,
-        192,
         'Selected process. ' +
           kids.length +
           ' direct children. Showing up to six leading names by ' +
           dimensions43[field43][0] +
           '.',
       )
-      if (par && par !== j) edge(person(par, 0, 192, 'Reported parent of PID ' + j[1] + '.'), focus)
+      if (par && par !== j) edge(person(par, 0, 'Reported parent of PID ' + j[1] + '.'), focus)
       const leads = [...children.values()].slice(0, 6)
-      leads.forEach(([r, ...others], i) => {
+      leads.forEach(([r, ...others]) => {
         const label = others.length ? ' Highest ranked of ' + (others.length + 1) + ' with this name.' : ''
-        edge(focus, person(r, 2, rowY(i, leads.length), 'Reported child of PID ' + j[1] + '.' + label))
+        edge(focus, person(r, 2, 'Reported child of PID ' + j[1] + '.' + label))
         if (others.length) vertices.at(-1).title = (others.length + 1) + ' × ' + r[0]
       })
       columns = ['PARENT', 'FOCUS', 'CHILDREN  /  ' + kids.length]
@@ -234,22 +231,20 @@ function drawMap() {
     focus = node(
       'endpoint',
       2,
-      192,
       'Local inference',
       f.clients == null ? 'Counters unavailable' : all.length + ' connections',
       'Established loopback connections at this sample. Traffic counters do not identify request content, model ownership or GPU usage.',
       { page: 'inference' },
     )
     const parents = [...new Set(pids.map((pid) => byPid.get(byPid.get(pid)?.[2])).filter(Boolean))]
-    parents.forEach((r, i) => person(r, 0, rowY(i, parents.length), 'Parent of a connected process.'))
-    pids.forEach((pid, i) => {
+    parents.forEach((r) => person(r, 0, 'Parent of a connected process.'))
+    pids.forEach((pid) => {
       const r = byPid.get(pid),
         list = all.filter((x) => x.pid === pid),
         parent = byPid.get(r?.[2])
       let n = node(
         'socket' + pid,
         1,
-        rowY(i, pids.length),
         list[0].name,
         '#' + pid + ' · ' + list.length + ' sockets',
         list.map((c) => c.state + ' · sent ' + bytes(c.tx) + ' · received ' + bytes(c.rx)).join(' / '),
@@ -268,7 +263,6 @@ function drawMap() {
     focus = node(
       'base',
       1,
-      192,
       metrics[key][0],
       out.length + ' valid comparisons',
       'Pearson correlation of changes per second. Last paired reading per 10-second bucket, gaps over 35 seconds skipped. At least 12 intervals and varying values required. Up to five strongest on each side. Shared sensors and unrelated workloads can affect the result.',
@@ -276,11 +270,10 @@ function drawMap() {
     )
     for (let dir of [-1, 1]) {
       let list = out.filter((x) => (dir < 0 ? x[1].r < 0 : x[1].r >= 0)).slice(0, 5)
-      list.forEach(([k, v], i) => {
+      list.forEach(([k, v]) => {
         let id = node(
           k,
           dir < 0 ? 0 : 2,
-          rowY(i, list.length),
           metrics[k][0],
           'r ' + (v.r > 0 ? '+' : '') + v.r.toFixed(2) + ' · n ' + v.n,
           'Compared with ' +
@@ -299,10 +292,23 @@ function drawMap() {
   priorities43(f)
   incidents43()
   if (!vertices.some((v) => v.id === node42)) node42 = focus
+  // Keep every diagram legible, including a single reported process.
+  const lanes = [32,315,598].map(x => vertices.filter(v => v.x === x))
+  const rows = Math.max(1,...lanes.map(lane => lane.length))
+  const height = 64 + 64 * rows
+  lanes.forEach(lane => lane.forEach((v,i) => {
+    v.y = height / 2 + 12 + (i - (lane.length-1)/2) * 64
+  }))
   let html = columns
-    .map((x, i) => '<text x="' + [32, 315, 598][i] + '" y="23" class="axisMap">' + x + '</text>')
+    .map((x, i) => '<text x="' + [32, 315, 598][i] + '" y="27" class="axisMap">' + x + '</text>')
     .join('')
-  for (let { u, v, score } of edges) {
+  lanes.forEach((lane,i) => {
+    if (lane.length || !vertices.length) return
+    const missing = corr ? 'No matching comparison' : proc ? (i ? 'No children observed' : 'Parent outside sample') :
+      (i ? (f.clients == null ? 'Clients unavailable' : 'No clients observed') : 'No parent observed')
+    html += '<text class="absent153" x="'+([32,315,598][i]+91)+'" y="'+(height/2+16)+'">'+missing+'</text>'
+  })
+  for (let [edgeIndex,{ u, v, score }] of edges.entries()) {
     let l = vertices.find((x) => x.id === u),
       r = vertices.find((x) => x.id === v)
     if (l.x > r.x) [l, r] = [r, l]
@@ -312,7 +318,7 @@ function drawMap() {
       w = r.y,
       c = score == null ? 'var(--action)' : score >= 0 ? 'var(--trace)' : 'var(--secondary)'
     html +=
-      '<path class="wire" stroke="' +
+      '<path class="wire" data-link153="'+edgeIndex+'" stroke="' +
       c +
       '" opacity="' +
       (score == null ? 0.8 : 0.25 + 0.75 * Math.abs(score)) +
@@ -358,7 +364,7 @@ function drawMap() {
       '" style="--node:' +
       (v.id === focus ? 'var(--action)' : v.x < 315 ? 'var(--secondary)' : 'var(--trace)') +
       '" tabindex="0" role="button" aria-label="' +
-      esc(v.title + ' ' + v.sub) +
+      esc(role + ' ' + v.title + ' ' + v.sub) +
       '" transform="translate(' +
       v.x +
       ' ' +
@@ -369,26 +375,36 @@ function drawMap() {
       i +
       ')}"><title>' +
       esc(v.title + ' · ' + v.sub) +
-      '</title><rect width="182" height="48" rx="6"/><text x="11" y="19">' +
+      '</title><rect width="182" height="48" rx="6"/><path class="port153" d="M9 14V34"/><text x="18" y="19">' +
       esc(v.title) +
-      '</text><text class="sub" x="11" y="36">' +
+      '</text><text class="sub" x="18" y="36">' +
       esc(v.sub) +
       '</text></g>'
   }
-  if (vertices.length === 1)
-    html +=
-      '<text class="axisMap" x="30" y="300">' +
-      (corr
-        ? 'WAITING FOR PAIRED DATA'
-        : proc
-          ? 'NO LINKED PROCESSES IN SAMPLE'
-          : 'NO VISIBLE CLIENT LINKS') +
-      '</text>'
   $('mapBoard').innerHTML = vertices.length
-    ? '<svg viewBox="0 0 812 370">' + html + '</svg><div class="mapList150">' + compactNodes.join('') + '</div>'
+    ? '<svg viewBox="0 0 812 '+height+'" role="group" aria-label="Relationships. Arrow keys move focus. Enter inspects.">' + html + '</svg><div class="mapList150">' + compactNodes.join('') + '</div>'
     : '<p>PID unavailable at this time. Choose another process or move the timeline.</p>'
-  fit92($('mapBoard'), 22)
+  fit92($('mapBoard'), 27)
   mapEvidence()
+}
+function navigateMap153(event) {
+  const node = event.target.closest('.vertex,[data-vertex]')
+  if (!node || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+  const list = node.hasAttribute('data-vertex')
+  const nodes = [...$('mapBoard').querySelectorAll(list ? '[data-vertex]' : '.vertex')]
+  const index = nodes.indexOf(node)
+  const dir = ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(event.key)
+  if (dir < 0 || index < 0) return
+  event.preventDefault()
+  // Focus alone never selects a recovery target.
+  const origin = vertices[index]
+  const sign = dir % 2 ? 1 : -1
+  const next = list ? index + sign : vertices.map((v,i) => {
+    const dx = v.x-origin.x, dy = v.y-origin.y
+    return {i, distance: dir < 2 ? (dx*sign>0 ? Math.abs(dx)+Math.abs(dy) : Infinity) :
+      (dx===0 && dy*sign>0 ? Math.abs(dy) : Infinity)}
+  }).filter(n=>Number.isFinite(n.distance)).sort((a,b)=>a.distance-b.distance)[0]?.i
+  nodes[next]?.focus()
 }
 function chooseNode(i) {
   sticky43 = null
@@ -406,6 +422,10 @@ function mapEvidence() {
   $('mapBoard').querySelectorAll('[data-vertex]').forEach((button,i) => {
     button.setAttribute('aria-pressed', String(vertices[i] === v))
   })
+  $('mapBoard').querySelectorAll('[data-link153]').forEach(el => {
+    const e = edges[+el.dataset.link153]
+    el.classList.toggle('linked153',e.u === v?.id || e.v === v?.id)
+  })
   const frame = frame42()
   const member = v?.pid != null && frame.jobs.find(row => row[1] === v.pid)
   const parent = member && frame.jobs.find(row => row[1] === member[2])
@@ -414,9 +434,16 @@ function mapEvidence() {
     ' → ' + member[0] + ' #' + member[1] : v?.title || 'Select a node'
   const identity = member ? [owner == null ? 'Owner unavailable' : 'UID ' + owner,
     'Runtime ' + (member[9] || 'unknown'), 'Birth token ' + (frame.ids?.[v.pid] ?? 'unavailable')].join(' · ') : v?.sub
-  $('path109').innerHTML = '<small>' + (heldFrames ? 'Replay · read only' : live13(frame.t, Date.now()/1000) ? 'Live sample' : 'Last sample') +
+  const readouts = member && mode42 === 'process' ? '<dl class="readings153">' +
+    [3,4,5,6].map(index => {
+      const [label,format] = dimensions43[index]
+      const value = member[index]
+      return '<div><dt>'+esc(label)+'</dt><dd>'+esc(Number.isFinite(value) && value>=0 ? format(value) : 'Unknown')+'</dd></div>'
+    }).join('')+'</dl>' : ''
+  $('path109').innerHTML = '<div class="identity153"><small>' +
+    (heldFrames ? 'Replay · read only' : current85() && !s.frozen && live13(frame.t, Date.now()/1000) ? 'Live sample' : 'Last sample') +
     ' · ' + esc(stamp(frame.t)) + '</small><strong>' + esc(path) + '</strong><span>' +
-    esc(identity || 'No matching reading') + '</span>'
+    esc(identity || 'No matching reading') + '</span></div>'+readouts
   $('mapFacts').innerHTML = v
     ? '<div class="spread"><h2>' +
       esc(v.title) +

@@ -369,3 +369,75 @@
   .record136 { display:block }
   .place136 { display:flex; flex-wrap:wrap; text-align:left; align-items:center; justify-content:space-between; padding:0 8px 12px 8px }
 }
+
+/* Mirrored link rates use the same time axis and magnitude in both directions. */
+#downloads #traffic153 {
+  container-type:inline-size;
+  font-variant-numeric:tabular-nums;
+  margin-block:10px;
+  padding:14px 18px;
+  color:var(--text);
+}
+.trafficHead153, .trafficHead153 > div, .trafficTime153 {
+  display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px;
+}
+.trafficHead153 > div {margin-left:auto;gap:6px}
+#downloads #traffic153 h2 {margin:0}
+#traffic153 :is(small,.trafficTime153) {font-size:12px;color:var(--secondary)}
+#traffic153 button[aria-pressed=true] {background:var(--picked);color:var(--action);border-color:var(--action)}
+.trafficBody153 {
+  display:grid;
+  grid-template-columns:minmax(155px,auto) minmax(0,1fr);
+  margin-top:10px;
+  gap:16px;
+  align-items:center;
+}
+.trafficRates153 {display:grid; gap:6px; font-weight:600}
+.trafficRates153 div {color:var(--action);font-size:13px}
+.trafficRates153 div + div {color:var(--send152)}
+.trafficRates153 strong {display:block; font-size:23px; letter-spacing:-.035em; line-height:1.18}
+.trafficRates153 small {font-weight:450}
+.trafficTime153 {justify-content:space-between;margin-top:5px}
+#trafficPlot153 {
+  position:relative;
+  height:112px;
+  border-block:1px solid var(--edge);
+  background:linear-gradient(var(--edge),var(--edge)) center/100% 1px no-repeat,
+    linear-gradient(to right,var(--edge) 1px,transparent 1px) left/20% 100%,
+    linear-gradient(color-mix(in srgb,var(--action) 3%,transparent) 50%,color-mix(in srgb,var(--send152) 4%,transparent) 50%);
+  cursor:crosshair;
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+}
+#trafficPlot153 svg {display:block; width:100%; height:100%}
+#trafficPlot153 i:not([hidden]) {
+  position:absolute; inset-block:0; width:1px; background:var(--text); pointer-events:none;
+}
+#trafficPlot153 i.rx::before, #trafficPlot153 i.tx::after {
+  content:'';position:absolute;top:var(--rx);left:50%;translate:-50% -50%;background:var(--action);
+  width:7px;height:7px;border:2px solid var(--panel);border-radius:50%;
+}
+#trafficPlot153:focus-visible {outline:2px solid var(--action);outline-offset:2px}
+#downloads #browser85 details {margin:6px 0 0; background:none; border:0; padding:0}
+#downloads #browser85 summary {font-size:13px;color:var(--action)}
+@container (max-width:690px) {
+  .trafficBody153 {grid-template-columns:minmax(0,1fr);gap:8px}
+  .trafficRates153 {grid-template-columns:1fr 1fr;overflow-wrap:anywhere}
+  .trafficRates153 strong {font-size:clamp(16px,5cqi,22px)}
+  .trafficRates153 small {grid-column:1/-1}
+  .trafficHead153 > div {margin:0}
+  #trafficPlot153 {height:92px}
+}
+@container (max-width:500px) {
+  #trafficHint153 {order:3;flex:1 1 100%}
+  .trafficHead153 small {flex-basis:100%}
+}
+
+#trafficPlot153 i.tx::after {top:var(--tx);background:var(--send152)}
+#downloads #items14 .checked153 {grid-column:2/4;display:block}
+#downloads #items14 .checked153 .flow111 {display:block;margin:0;height:5px}
+#downloads #items14 .checked153 .flow111 i {background:var(--action)}
+@container (max-width:510px) {
+  #downloads #items14 .checked153 {grid-column:2}
+}

@@ -212,11 +212,11 @@ class Traffic:
         self.t = t
 
     def run(self, stop):
-        from asterlane_core.sample_service import stream
+        from asterlane_core.sample_service import Gap, stream
 
         for sample in stream(self.history, stop):
             try:
-                if sample is None:
+                if sample is None or isinstance(sample, Gap):
                     raise OSError("Traffic sample unavailable")
                 (raw, tokens, stamp, now), cursor, seed = sample
                 dt = now - self.t
@@ -277,7 +277,7 @@ class Traffic:
                 self.mounts.observed = (0, {})
                 self.mounts.sample = None
                 if self.history is not None:
-                    self.history.unavailable()
+                    self.history.unavailable(sample if isinstance(sample, Gap) else Gap.PROCESSING)
                 self.view = None
                 self.snapshot = None
                 self.flowPrev = {}

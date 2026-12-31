@@ -88,10 +88,14 @@ class IndependentTests(unittest.TestCase):
 
     def test_stop(self):
         self.assertIn("exited", self.act("stop"))
+        # An exited child can retain a PID until its parent reaps it.
+        self.worker.wait(timeout=2)
         self.assertFalse(psutil.pid_exists(self.target.pid))
 
     def test_force(self):
         self.assertIn("exited", self.act("force"))
+        # An exited child can retain a PID until its parent reaps it.
+        self.worker.wait(timeout=2)
         self.assertFalse(psutil.pid_exists(self.target.pid))
 
     def test_exit_timeout_never_escalates(self):

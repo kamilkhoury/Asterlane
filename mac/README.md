@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc27 · build 152
+# Asterlane desktop guide · 1.0.0rc28 · build 153
 
 ## Before you start
 
@@ -6,7 +6,7 @@ This source preview includes the Apple Silicon desktop and its Sensors helper. T
 
 1. On macOS 14 or later, follow the [build and self-test instructions](../docs/release.md) in a clean copy of the source. Build outside the checkout. The hidden self-test runs without starting the operational worker.
 2. Keep existing installations and active jobs in place. For a first operational launch, use a separate test account or Mac without existing Asterlane state. The app can read process information, discover devices and inspect accessible folders, including Downloads. Review [permissions and migration](../docs/delivery.md) before opening it. Grant only the access you need.
-3. Start in **Overview**. Check that the time advances before interpreting rates. Focus a resource row and use the arrow keys to inspect a past reading. Press Escape to return to live readings. Use **Compact** to switch between Overview, Work, Traffic and Power.
+3. Start in **Overview**. Check that the time advances before interpreting rates. Focus a resource row and use the arrow keys to inspect a past reading. Press Escape to release the pin. Use Live to leave a historical window. Use **Compact** to switch between Overview, Work, Traffic and Power.
 
 The sixteen views share responsive section shortcuts, inspection controls and an attention system that distinguishes keyboard focus, watch, active urgency and missing data. An urgent cue fades under the visible instrument. Reduced motion keeps the cue steady. See Alerts & thresholds to inspect the episode and its evidence. A busy resource may be doing useful work.
 
@@ -16,9 +16,17 @@ Review the live input, demand and signed battery flow together. Remaining charge
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
 
+### Build 153
+
+Open Inspect from Overview, the status clock or the compact dashboard. The inspector freezes a local snapshot. Choose a metric and use the sample slider or arrow keys to move through retained readings. The solid line shows the selected interval. The dashed line uses the same scale for the previous interval. Each point comes from a measurement. Gaps mean there is no reliable comparison. A missing workload record stays unknown even if the same process is active now.
+
+Select Latest sample to capture again. Go to peak selects the most recent tied maximum within the chosen window. In Overview, the Battery low shortcut instead jumps to the minimum. In a narrow window, open Peaks first.
+
+Use System map to follow resource relationships, Hardware to inspect individual components and Downloads to inspect transfer activity. Total traffic includes activity that may have no associated file.
+
 ### Build 152
 
-In Overview, move over the resource timeline to compare readings at the same time. Click to hold a reading while new samples arrive. With the chart focused, use the arrow keys to move between samples and Escape to return to live readings. Check the selected timestamp before comparing it with current workload or power information.
+In Overview, move over the resource timeline to compare readings at the same time. Click to hold a reading while new samples arrive. With the chart focused, use the arrow keys to move between samples and Escape to release the pin. Use Live to leave a historical window. Check the selected timestamp before comparing it with current workload or power information.
 
 Read incoming and outgoing traffic separately. A gap means the Mac has no usable reading for that interval. A measured zero means the source reported no activity. Neither a change in traffic nor a simultaneous CPU peak identifies which app caused it.
 

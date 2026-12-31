@@ -2,6 +2,7 @@
 
 from collections import deque
 from contextlib import closing
+from enum import Enum
 import ctypes
 import fcntl
 import json
@@ -28,6 +29,25 @@ LIMIT = 1024 * 1024
 GRACE = 35
 INTERVAL = 5
 RETRY_PERIODS = (1, 3, 12)
+# One deadline includes cadence, nettop, process lookup and IPC. Leave
+# scheduling headroom without extending the 17-second freshness threshold.
+FRAME_TIMEOUT = 15
+
+
+class Gap(Enum):
+    """Local signals only. Never persist text from the peer or an exception."""
+    TIMEOUT = "Source unavailable · collector timed out"
+    DISCONNECTED = "Source unavailable · collector disconnected"
+    ACCESS = "Source unavailable · collector permission changed"
+    CONNECT = "Source unavailable · collector I/O error"
+    INVALID = "Source unavailable · invalid collector frame"
+    ABSENT = "Source unavailable · collector returned no sample"
+    SEQUENCE = "Source unavailable · collector sequence changed"
+    STALE = "Source unavailable · sample outside time window"
+    LOCAL = "Source unavailable · local sampling failed"
+    LOCAL_TIMEOUT = "Source unavailable · local sampling timed out"
+    PROCESSING = "Source unavailable · sample processing failed"
+    SWITCH = "Independent collector restored · new baseline"
 
 
 def _normalize(raw):
@@ -177,17 +197,19 @@ def attach(root, stop):
         raise OSError("Collector unavailable")
 
 
-def _read(sock, size, stop):
+def _read(sock, size, stop, deadline):
     data = bytearray()
-    deadline = time.monotonic() + 13
     while len(data) < size:
-        if stop.is_set() or time.monotonic() >= deadline:
+        remaining = deadline - time.monotonic()
+        if stop.is_set() or remaining <= 0:
             raise TimeoutError()
-        if select.select([sock], [], [], .4)[0]:
+        if select.select([sock], [], [], min(.4, remaining))[0]:
             chunk = sock.recv(size - len(data))
             if not chunk:
                 raise EOFError()
             data.extend(chunk)
+    if time.monotonic() > deadline:
+        raise TimeoutError()
     return data
 
 
@@ -211,25 +233,28 @@ def frames(root, stop):
         cursor = None
         delivered = False
         while not stop.is_set():
-            size, = struct.unpack("!I", _read(sock, 4, stop))
+            deadline = time.monotonic() + FRAME_TIMEOUT
+            size, = struct.unpack("!I", _read(sock, 4, stop, deadline))
             if not 0 < size <= LIMIT:
                 raise ValueError()
-            epoch, seq, data = json.loads(_read(sock, size, stop))
+            epoch, seq, data = json.loads(_read(sock, size, stop, deadline))
             if (require_history(root) != grant or not isinstance(epoch, str) or len(epoch) != 32
                     or type(seq) is not int or seq <= 0):
                 raise ValueError()
             if cursor and (cursor[0] != epoch or cursor[1] + 1 != seq):
                 previous = None
                 delivered = False
-                yield None
+                yield Gap.SEQUENCE
             cursor = epoch, seq
             if last and last[0] == epoch and seq < last[1]:
                 continue
-            if not data:
+            if data is None:
                 previous = None
                 delivered = False
-                yield None
+                yield Gap.ABSENT
                 continue
+            if not isinstance(data, list) or len(data) != 4:
+                raise ValueError()
             raw, tokens, stamp, clock = data
             if (not isinstance(raw, str) or not isinstance(tokens, dict) or type(stamp) is not int
                     or type(clock) not in (float, int)):
@@ -238,7 +263,7 @@ def frames(root, stop):
                 previous = None
                 if delivered:
                     delivered = False
-                    yield None
+                    yield Gap.STALE
                 continue
             item = raw, {int(k): v for k,v in tokens.items()}, stamp, clock
             if last == (epoch, seq):
@@ -254,10 +279,11 @@ def stream(history, stop):
     grant = permission(history.root) if history is not None else None
     retries = periods = 0
     local_clock = None
+    local_valid = False
     while not stop.is_set():
         if history is not None and (not grant or permission(history.root) != grant):
             history.status["collector"] = "unavailable"
-            yield None
+            yield Gap.ACCESS
             return
         if history is None or periods:
             if history is not None:
@@ -267,13 +293,19 @@ def stream(history, stop):
             try:
                 data = collect()
                 local_clock = data[3]
+                local_valid = True
                 if stop.is_set():
                     return
                 if history is not None and permission(history.root) != grant:
                     continue
                 yield data, None, None
-            except (OSError, subprocess.SubprocessError, ValueError, OverflowError):
-                yield None
+            except (OSError, subprocess.SubprocessError, ValueError, OverflowError) as exc:
+                if stop.is_set():
+                    return
+                # A failed fallback must not allow the ring to replay pre-gap traffic.
+                local_clock = time.monotonic()
+                local_valid = False
+                yield Gap.LOCAL_TIMEOUT if isinstance(exc, subprocess.TimeoutExpired) else Gap.LOCAL
             stop.wait(INTERVAL)
             continue
         consecutive = 0
@@ -283,26 +315,41 @@ def stream(history, stop):
                     return
                 if permission(history.root) != grant:
                     raise PermissionError()
-                if sample and local_clock is not None:
+                if isinstance(sample, Gap):
+                    consecutive = 0
+                    history.status["collector"] = "unavailable"
+                    yield sample
+                    continue
+                if local_clock is not None:
                     # A surviving sampler may replay a ring overlapping the fallback.
                     if sample[0][3] <= local_clock:
                         continue
-                    yield None
+                    if local_valid:
+                        yield Gap.SWITCH
                     if stop.is_set() or permission(history.root) != grant:
                         return
                     sample = sample[0], sample[1], None
                     local_clock = None
-                consecutive = consecutive + 1 if sample else 0
+                consecutive += 1
                 if consecutive >= 2:
                     retries = 0
-                history.status["collector"] = "independent" if sample else "unavailable"
+                history.status["collector"] = "independent"
                 yield sample
             return
-        except (OSError, ValueError, TypeError, EOFError, RecursionError, OverflowError):
+        except (OSError, ValueError, TypeError, EOFError, RecursionError, OverflowError) as exc:
             if stop.is_set():
                 return
             history.status["collector"] = "unavailable"
-            yield None
+            if isinstance(exc, TimeoutError):
+                yield Gap.TIMEOUT
+            elif isinstance(exc, (EOFError, ConnectionError)):
+                yield Gap.DISCONNECTED
+            elif isinstance(exc, PermissionError):
+                yield Gap.ACCESS
+            elif isinstance(exc, OSError):
+                yield Gap.CONNECT
+            else:
+                yield Gap.INVALID
             if permission(history.root) != grant:
                 return
             # A permanently broken sampler must not cause a relaunch loop.

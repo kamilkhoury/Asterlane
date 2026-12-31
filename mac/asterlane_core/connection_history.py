@@ -18,6 +18,7 @@ from .operations import require_history as _permission
 from .private_files import prepare_database
 from .receipt_delivery import ReceiptDelivery
 from .transport_delivery import TransportDelivery
+from .sample_service import Gap
 from .transfer_origin import KINDS, TOOLS, classify_name
 
 DAYS = 7
@@ -346,7 +347,8 @@ def _stats(db):
         (SELECT COUNT(*) FROM events WHERE kind='gap' AND
             (reason GLOB 'Partial socket sample · *' OR reason GLOB '[0-9]* ambiguous or incomplete rows')) AS partials,
         (SELECT COUNT(*) FROM events WHERE kind='gap' AND
-            reason IN ('Sampling interrupted','Source unavailable')) AS interruptions""").fetchone())
+            (reason IN ('Sampling interrupted','Source unavailable') OR
+             reason GLOB 'Source unavailable · *')) AS interruptions""").fetchone())
 
 
 def _clear_guard(db):
@@ -439,15 +441,15 @@ class ConnectionHistory:
             self._put(("sample", ts, now, rows, omitted, cursor, prior, links, reasons, unmeasured, closed))
             return rows, omitted
         except (ValueError, TypeError, AttributeError, OverflowError):
-            self._put(("gap", ts))
+            self._put(("gap", ts, Gap.PROCESSING))
             return {}, 1
 
     def link_sample(self, clock):
         return self.monitor.sample(clock, self.closed.is_set() or self.work.qsize() >= 8)
 
-    def unavailable(self):
+    def unavailable(self, cause=Gap.PROCESSING):
         self.monitor.stop("gap")
-        self._put(("gap", int(time.time())))
+        self._put(("gap", int(time.time()), cause if isinstance(cause, Gap) else Gap.PROCESSING))
 
     def attribute(self, ts, births, origins):
         if not _number(ts) or self.attributed == ts or not births or not origins:
@@ -646,7 +648,7 @@ class ConnectionHistory:
                             db.execute("DELETE FROM coverage_latest")
                             db.execute("DELETE FROM sample_cursor")
                             if self.status["state"] != "unavailable":
-                                db.execute(INSERT, event(task[1], "gap", reason="Source unavailable"))
+                                db.execute(INSERT, event(task[1], "gap", reason=task[2].value))
                             _trim(db, task[1])
                             behavior.observe(db, task[1], {}, False)
                             old, previous = {}, 0

@@ -12,9 +12,7 @@ function browser87(b, term, filter, stale, d) {
   mount84(
     'browser85',
     '<div class="card unit85"><div class="spread"><h2>Browser downloads</h2><small>' +
-      rows.length +
-      ' / ' +
-      b.length +
+      (Array.isArray(d.browser) ? rows.length + ' / ' + b.length : 'N/A') +
       '</small></div>' +
       (rows.length
         ? '<table><tbody>' +
@@ -71,10 +69,9 @@ function browser87(b, term, filter, stale, d) {
             })
             .join('') +
           '</tbody></table>'
-        : '<p>' + esc(b.length ? 'No matches' : 'No supported partial files seen.') + '</p>') +
-      '<p>Percentages use matched macOS file progress counters. File size alone cannot establish a total. A moving segment means file growth with no known total. Quiet thresholds follow recent progress. Paused and stalled browser jobs can look alike. Check Native transfers for supported resume actions. Integrity checks start after completion and stability. ' +
-      esc((d.flags || []).join(' · ')) +
-      '</p></div>',
+        : '<p>' + esc(!Array.isArray(d.browser) ? 'Browser report unavailable.' : b.length ? 'No matches' : 'No supported partial files seen.') + '</p>') +
+      (d.flags?.length ? '<p>' + esc(d.flags.join(' · ')) + '</p>' : '') +
+      '<details><summary onclick="event.stopPropagation()">How browser progress is measured</summary><p>Percentages use matched macOS file progress counters. File size alone cannot establish a total. A moving segment means file growth with no known total. Quiet thresholds follow recent progress. Paused and stalled browser jobs can look alike. Check Native transfers for supported resume actions. Integrity checks start after completion and stability.</p></details></div>',
   )
 }
 const history88 = new Map(),

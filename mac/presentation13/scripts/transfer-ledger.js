@@ -180,7 +180,10 @@ function record14(row, current, coverage) {
     ? [count(row.bytes) + ' / ' + count(row.total), live && row.rate > 0 ? rate(row.rate, true) : '']
         .filter(Boolean).join(' · ') : ''
   const track = pct != null || moving ? receivedMeter(pct, moving, row.name, live || history ? row.state : null) : ''
-  const verify = exact(row.verified) && total && row.verified <= row.total
+  const checked = !fraction && exact(row.verified) && total && row.verified <= row.total
+  const verification = checked ? '<span class="checked153">' +
+    receivedMeter(100 * row.verified / row.total, false, row.name + ' verified bytes') + '</span>' : ''
+  const verify = checked
     ? '<span class="verify109">Verified · ' + meterPercent(100 * row.verified / row.total) + '%</span>' : ''
   const when = t => Number.isFinite(t) && t > 0 ? new Date(t * 1000).toLocaleString() : 'Unavailable'
   const destination = history && driveLabel136(row)
@@ -200,7 +203,7 @@ function record14(row, current, coverage) {
   const date = history ? '<small class="date136">' + esc(when(row.ts)) + '</small>' : ''
   const record = '<summary onclick="event.stopPropagation()">' + marker14(row, coverage) + '<span class="name14"><bdi>' + esc(row.name) + '</bdi><small>' +
     esc(heading) + '</small>' + date + '</span><span class="state14"><b>' + esc(status) +
-    '</b><small>' + esc(metric) + '</small>' + verify + '</span>' + track +
+    '</b><small>' + esc(metric) + '</small>' + verify + '</span>' + track + verification +
     (measured ? '<span class="amount14">' + esc(measured) + '</span>' : '') + '</summary><dl>' +
     evidence.map(([k,v]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd></div>').join('') + '</dl>'
   if (!history) return record
@@ -265,7 +268,116 @@ function commands133(report, term) {
     (focused.isConnected ? focused : $('find85')).focus({preventScroll:true})
 }
 
+// Same physical interfaces and five-minute window as Compact. Inspection changes no job.
+const traffic153 = (() => {
+  const plot = $('trafficPlot153'), chart = plot.querySelector('svg'), marker = plot.querySelector('i')
+  const follow = $('follow153'), peak = $('peak153')
+  let samples = [], selected = null, maximum = null, end = 0, scale = 0
+  const x = t => (t - end + 300) / 300
+  const valid = value => Number.isFinite(value) && value >= 0
+  const y = (value, sign) => 56 + sign * (value / (scale || 1)) * 52
+  function inspect(time) {
+    const index = samples.findIndex(row => row[0] === time)
+    selected = index < 0 ? null : time
+    const point = samples[index < 0 ? samples.length - 1 : index]
+    const [at, rx, tx] = point || []
+    const when = !point ? 'No readings' :
+      (selected !== null ? 'Held' : fresh14(at, 10) ? 'Latest' : 'Last seen') + ' · ' + stamp(at)
+    const read = v => valid(v) ? rate52(v, true) : 'N/A'
+    $('receive153').textContent = read(rx)
+    $('send153').textContent = read(tx)
+    $('instant153').textContent = when
+    marker.hidden = !point
+    if (point) {
+      marker.style.left = (100 * x(at)) + '%'
+      for (const [key,value,sign] of [['rx',rx,-1], ['tx',tx,1]]) {
+        marker.classList.toggle(key, valid(value))
+        if (valid(value)) marker.style.setProperty('--' + key, 100 * y(value, sign)/112 + '%')
+      }
+    }
+    follow.setAttribute('aria-pressed', String(selected === null))
+    plot.setAttribute('aria-valuenow', Math.max(0, samples.indexOf(point)))
+    plot.setAttribute('aria-valuetext', when + ', receive ' + (valid(rx) ? read(rx) : 'unknown') +
+      ', send ' + (valid(tx) ? read(tx) : 'unknown'))
+  }
+  peak.onclick = () => { inspect(maximum?.[0]); plot.focus({preventScroll:true}) }
+  follow.onclick = () => inspect(null)
+  plot.onkeydown = e => {
+    if (!samples.length) return
+    const last = samples.length - 1
+    const i = selected === null ? last : samples.findIndex(row => row[0] === selected)
+    const key = {Home:0, End:last, ArrowLeft:i-1, ArrowDown:i-1, ArrowRight:i+1, ArrowUp:i+1}[e.key]
+    if (e.key !== 'Escape' && !Number.isInteger(key)) return
+    e.preventDefault()
+    e.stopPropagation()
+    inspect(e.key === 'Escape' ? null : samples[Math.max(0,Math.min(last,key))][0])
+  }
+  function choose(e) {
+    if (!samples.length) return
+    const box = plot.getBoundingClientRect(), target = end - 300 + (e.clientX - box.left) * 300 / box.width
+    const closest = samples.reduce((a,b) => Math.abs(a[0]-target) < Math.abs(b[0]-target) ? a : b)
+    if (selected !== closest[0]) inspect(closest[0])
+  }
+  plot.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return
+    plot.focus({preventScroll:true})
+    plot.setPointerCapture(e.pointerId)
+    choose(e)
+  }
+  plot.onpointermove = e => { if (plot.hasPointerCapture(e.pointerId)) choose(e) }
+  return () => {
+    end = s.ts
+    const points = []
+    for (const [t, row] of buffer) {
+      if (Number.isFinite(t) && t >= end - 300 && t <= end)
+        points.push([t, row.physicalRx, row.physicalTx])
+    }
+    points.sort((a,b) => a[0] - b[0])
+    samples = points.filter(([,rx,tx]) => valid(rx) || valid(tx))
+    maximum = null
+    scale = 0
+    for (const point of samples) {
+      const [,rx,tx] = point
+      if (valid(rx) && (!maximum || rx >= maximum[1])) maximum = point
+      scale = Math.max(scale, valid(rx) ? rx : 0, valid(tx) ? tx : 0)
+    }
+    // Both directions have the same linear scale. Close at gaps and keep singletons visible.
+    function trace(column, sign, color) {
+      let area = '', line = '', start = null, previous, path
+      function close() {
+        if (start === null) return
+        line += path + 'h.01'
+        area += path + 'V56H' + start + 'Z'
+        start = null
+      }
+      for (const point of points) {
+        const t = point[0], value = point[column]
+        if (!valid(value) || traceGap85(previous,t)) close()
+        if (!valid(value)) continue
+        const px = (800*x(t)).toFixed(2), py = y(value, sign).toFixed(2)
+        if (start === null) { start = px; path = 'M' } else path += 'L'
+        path += px + ' ' + py
+        previous = t
+      }
+      close()
+      return '<g style="color:' + color + '"><path d="' + area + '" fill="currentColor" opacity=".14"/>' +
+        '<path d="' + line + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" ' +
+        'stroke-linecap="round" vector-effect="non-scaling-stroke"' +
+        (sign > 0 ? ' stroke-dasharray="5 3"' : '') + '/></g>'
+    }
+    chart.innerHTML = trace(1,-1,'var(--action)') + trace(2,1,sendInk152)
+    peak.disabled = !maximum
+    peak.textContent = maximum ? 'Peak ↓ ' + rate52(maximum[1]) : 'Peak unavailable'
+    peak.title = maximum ? 'Inspect peak receive at ' + stamp(maximum[0]) : 'No receive samples'
+    $('edge153').textContent = stamp(end)
+    plot.setAttribute('aria-valuemax', Math.max(0, samples.length-1))
+    plot.setAttribute('aria-disabled', String(!samples.length))
+    inspect(selected)
+  }
+})()
+
 function renderLedger14(d, term) {
+  traffic153()
   const report = d.ledger14
   const available = report && [report.rows, report.history, report.coverage].every(Array.isArray)
   commands133(available && !s.portable ? report : null, term)
