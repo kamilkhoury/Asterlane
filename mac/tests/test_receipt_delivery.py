@@ -127,8 +127,11 @@ class ReceiptDeliveryTests(unittest.TestCase):
                         json.dumps([dict(data, verb="SECRET")]).encode()):
             self.path.write_bytes(invalid)
             self.path.chmod(0o600)
-            w = self.worker()
-            self.assertTrue(w.close())
+            # The worker may take longer to close than the first retry delay.
+            with patch.object(delivery, "time", wraps=time) as clock:
+                clock.monotonic.return_value = 10.0
+                w = self.worker()
+                self.assertTrue(w.close())
             self.assertEqual(w.delivery.view()["errors"], 1)
             self.assertEqual(self.path.read_bytes(), invalid)
         self.path.unlink()
@@ -141,6 +144,20 @@ class ReceiptDeliveryTests(unittest.TestCase):
         self.assertTrue(w.close())
         self.assertTrue(self.path.is_symlink())
         self.assertFalse(self.marker.exists())
+
+    def test_replay_retry_boundary(self):
+        self.path.write_bytes(b"invalid")
+        queue = delivery.ReceiptDelivery(self.root)
+        with patch.object(delivery, "time", wraps=time) as clock:
+            clock.monotonic.return_value = 10.0
+            self.assertTrue(queue.claim())
+            queue.defer(failed=True)
+            clock.monotonic.return_value = 10.499
+            self.assertFalse(queue.claim())
+            clock.monotonic.return_value = 10.5
+            self.assertTrue(queue.claim())
+            self.assertFalse(queue.claim())
+        self.assertEqual(queue.view()["errors"], 1)
 
     def test_capacity_without_eviction_and_forged_fields(self):
         d = delivery.ReceiptDelivery(self.root)

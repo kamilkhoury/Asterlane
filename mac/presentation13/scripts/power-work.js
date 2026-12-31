@@ -1,0 +1,242 @@
+// Keep only the leaders observed near each power sample. No process history leaves this page.
+const powerWork143 = (() => {
+  const history = [], labels = ['Estimated W', 'GPU ms/s', 'CPU %']
+  let live, pinned, selected = 0, serial = 0, pending, expires
+  const now = () => Date.now() / 1000
+  const stamp = t => new Date(t * 1000).toLocaleTimeString()
+  const valid = n => Number.isFinite(n) && n >= 0
+  const value = (v,i) => valid(v) ? v.toFixed(i ? 1 : 2) + [' W',' ms/s','%'][i] : 'N/A'
+  function collect(frame) {
+    const ranks = [[],[],[]]
+    if (frame.processScanValid !== true) return ranks
+    for (const r of frame.jobs || []) {
+      const pid = r[1], scores = [r[13], frame.gpuJobs?.scores?.[pid]?.[0], r[12]]
+      if (!Number.isSafeInteger(pid) || pid < 2) continue
+      let row
+      for (let i=0; i<3; i++) {
+        const list = ranks[i], n = scores[i]
+        if (!valid(n) || n === 0 || (list.length === 5 && n <= list[4].scores[i])) continue
+        row ??= {pid, name:r[10] || r[0], parent:r[2], birth:frame.control?.ids?.[pid],
+          origin:originText112([r],frame), scores}
+        const pos = list.findIndex(item => item.scores[i] < n)
+        list.splice(pos < 0 ? list.length : pos,0,row)
+        if (list.length > 5) list.pop()
+      }
+    }
+    return ranks
+  }
+  function show() {
+    open61(3)
+    render()
+    $('pw143rank').focus({preventScroll:true})
+    $('powerWork143').scrollIntoView({block:'nearest'})
+  }
+  function updateTop() {
+    const box = $('powerTop143')
+    if (!box) return
+    box.hidden = !live || compact
+    if (box.hidden) return
+    if (!box.firstChild) {
+      box.innerHTML = '<button type="button"><b>Workload history ↗</b><span></span><span></span></button>'
+      box.firstChild.onclick = show
+    }
+    const ranks = live && live13(live.ts,now()) ? live.ranks : []
+    box.querySelectorAll('span').forEach((el,i) => {
+      const row = ranks[i]?.[0]
+      const text = (i ? 'GPU' : 'Est. power') + ' · ' + (row ?
+        row.name + ' #' + row.pid + ' · ' + value(row.scores[i],i) : 'No active estimate')
+      if (el.textContent !== text) el.textContent = el.title = text
+    })
+  }
+  function observe(frame) {
+    if (frame?.portable) { history.length = 0; pinned = null }
+    if (!frame || frame.portable || frame.frozen || !live13(frame.ts,now())) {
+      live = null
+      updateTop()
+      return
+    }
+    if (live?.ts !== frame.ts) {
+      const b = frame.power || {}, at = b.stamp
+      live = {ts:frame.ts, ranks:collect(frame)}
+      if (valid(b.load) && valid(at) && Math.abs(frame.ts-at) <= 6 &&
+          b.intelligence?.state === 'fresh' && (!history.length || at > history.at(-1).at)) {
+        history.push({...live, at, demand:b.load, input:b.input, flow:b.net})
+      }
+      while (history.length > 320 || (history.length && frame.ts-history[0].at > 1800)) {
+        if (history.shift() === pinned) pinned = null
+      }
+    }
+    updateTop()
+  }
+  function mount(box) {
+    box.innerHTML = `<div class="pw143head"><h3>Workloads at a glance</h3>
+      <select id="pw143rank" aria-label="Rank by resource">${labels.map((l,i)=>'<option value="'+i+'">'+l+'</option>').join('')}</select>
+      <button id="pw143peak">Peak demand</button><button id="pw143now">Live</button></div>
+      <div id="pw143plot"></div>
+      <input type="range" min="0" id="pw143range" aria-label="Review recorded demand and workloads">
+      <div id="pw143when"></div><div id="pw143rows"></div>
+      <div id="pw143threads" role="status"></div>
+      <small>Session history · up to 30 min · click a demand sample or use the slider. Snapshots match nearby process intervals within 6 s. Rankings show positive measurements only. GPU time can overlap. CPU uses 100% per core. Process energy excludes some device costs.</small>`
+    $('pw143rank').onchange = e => { selected = Number(e.target.value); render(true) }
+    $('pw143range').oninput = e => pin(history[Number(e.target.value)])
+    $('pw143now').onclick = () => pin(null)
+    $('pw143peak').onclick = () => pin(history.reduce((a,b)=>a && a.demand>b.demand ? a : b,null))
+    $('pw143plot').onclick = e => {
+      if (!history.length) return
+      const bounds = e.currentTarget.getBoundingClientRect()
+      const f = (e.clientX-bounds.left)/bounds.width
+      const target = history[0].at + f*(history.at(-1).at-history[0].at)
+      pin(history.reduce((a,b)=>Math.abs(b.at-target)<Math.abs(a.at-target)?b:a))
+    }
+    $('pw143rows').addEventListener('focusout', () => queueMicrotask(render))
+    $('pw143rows').addEventListener('pointerout', e => {
+      if (e.target.closest('button') && e.currentTarget.dataset.held) requestAnimationFrame(() => render())
+    })
+    $('pw143rows').onclick = e => {
+      const button = e.target.closest('button')
+      if (button) inspect(Number(button.dataset.pid),button.dataset.birth)
+    }
+  }
+  function pin(row) {
+    pinned = row
+    pending = null
+    clearTimeout(expires)
+    $('pw143threads').textContent = ''
+    render(true)
+  }
+  function plot() {
+    const slider = $('pw143range'), n = history.length, current = pinned || history[n-1]
+    slider.max = Math.max(0,n-1)
+    slider.disabled = !n
+    slider.value = pinned ? history.indexOf(pinned) : Math.max(0,n-1)
+    $('pw143peak').disabled = !n
+    $('pw143now').setAttribute('aria-pressed',String(!pinned))
+    slider.setAttribute('aria-valuetext',current ? stamp(current.at)+' · '+value(current.demand,0) : 'No samples')
+    const graph = $('pw143plot')
+    graph.hidden = !n
+    if (!n) return
+    const ceiling = Math.max(1,...history.map(h=>h.demand)), start = history[0].at
+    const width = Math.max(1,history[n-1].at-start)
+    graph.innerHTML = '<svg viewBox="0 0 800 54" preserveAspectRatio="none" aria-hidden="true">' +
+      history.map(h=>{
+        const x = n===1 ? 400 : 4+792*(h.at-start)/width
+        return '<path class="'+(h===current?'point':'sample')+'" d="M'+x+' 52V'+(52-48*h.demand/ceiling)+'"><title>'+
+          esc(stamp(h.at)+' · '+value(h.demand,0))+'</title></path>'
+      }).join('')+'</svg>'
+  }
+  function updateText(el,text) {
+    if (el.textContent !== text) el.textContent = text
+  }
+  function updateRows(rows,list) {
+    if (!list.length) {
+      if (!rows.querySelector(':scope > small')) {
+        const empty = document.createElement('small')
+        empty.textContent = 'No positive readings in this interval.'
+        rows.replaceChildren(empty)
+      }
+      return
+    }
+    // Keep native accessibility targets intact when consumption or rank changes.
+    const key = row => row.pid + '/' + (row.birth ?? '')
+    const wanted = new Set(list.map(key))
+    const existing = new Map()
+    for (const item of Array.from(rows.children)) {
+      if (wanted.has(item.dataset.identity)) existing.set(item.dataset.identity,item)
+      else item.remove()
+    }
+    list.forEach((row,index) => {
+      const identity = key(row)
+      let item = existing.get(identity)
+      if (!item) {
+        item = document.createElement('div')
+        item.className = 'pw143item'
+        item.dataset.identity = identity
+        item.innerHTML = '<div><b></b><small></small></div><div><b></b><small></small></div><small></small>'
+      }
+      const [task,metrics,action] = item.children
+      updateText(task.firstElementChild,row.name+' · '+row.pid)
+      updateText(task.lastElementChild,[row.parent ? 'Parent '+row.parent : '',row.origin].filter(Boolean).join(' · '))
+      updateText(metrics.firstElementChild,value(row.scores[selected],selected))
+      updateText(metrics.lastElementChild,labels.map((l,i)=>i===selected?'':l.split(' ')[0]+' '+value(row.scores[i],i)).filter(Boolean).join(' · '))
+      const canRead = !pinned && row.birth && /^\d+$/.test(row.birth) && window.webkit?.messageHandlers?.pulse
+      if (canRead && action.tagName !== 'BUTTON') {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.dataset.pid = row.pid
+        button.dataset.birth = row.birth
+        button.setAttribute('aria-label','Sample CPU threads for PID '+row.pid)
+        button.textContent = 'CPU threads'
+        action.replaceWith(button)
+      } else if (!canRead) {
+        if (action.tagName === 'BUTTON') action.replaceWith(document.createElement('small'))
+        updateText(item.lastElementChild,pinned ? 'History' : 'No live access')
+      }
+      const before = rows.children[index] || null
+      if (item !== before) {
+        if (item.parentNode === rows && rows.moveBefore) rows.moveBefore(item,before)
+        else rows.insertBefore(item,before)
+      }
+    })
+  }
+  function render(explicit = false) {
+    const box = $('powerWork143')
+    if (!box) return
+    box.hidden = resource61 !== 3
+    if (box.hidden) return
+    if (!$('pw143rank')) mount(box)
+    plot()
+    const rows = $('pw143rows')
+    // Only passive refreshes hold a target. Explicit history and ranking changes always win.
+    if (!explicit && !pinned && (rows.matches(':active') || rows.contains(document.activeElement) ||
+        rows.querySelector('button:hover'))) {
+      if (!rows.dataset.held) {
+        rows.dataset.held = '1'
+        $('pw143when').textContent = $('pw143when').textContent.replace('Live processes', 'Held for inspection')
+      }
+      return
+    }
+    delete rows.dataset.held
+    const active = live && live13(live.ts,now())
+    const frame = pinned || (active ? live : null)
+    const last = history.at(-1)
+    $('pw143when').textContent = pinned ?
+      stamp(pinned.at)+' · Demand '+value(pinned.demand,0)+' · Input '+value(pinned.input,0)+
+      ' · Battery '+(Number.isFinite(pinned.flow) ? pinned.flow.toFixed(1)+' W' : 'N/A')+
+      ' · Processes '+stamp(pinned.ts) :
+      (active ? 'Live processes · '+stamp(live.ts) : 'Live process sample unavailable') +
+      (last ? '   /   Latest matched demand '+value(last.demand,0)+' · '+stamp(last.at) : '   /   Waiting for fresh demand')
+    updateRows(rows,frame?.ranks[selected] || [])
+  }
+  function inspect(pid,birth) {
+    const message = $('pw143threads')
+    if (pending) return
+    if (pinned || !live || !live13(live.ts,now()) || s?.control?.ids?.[pid] !== birth ||
+        !live.ranks[selected].some(r=>r.pid===pid && r.birth===birth)) {
+      message.textContent = 'Process or sample changed. Refresh the live selection.'
+      return
+    }
+    pending = {pid,birth,request:String(++serial)}
+    message.textContent = 'Sampling CPU time · PID '+pid
+    expires = setTimeout(()=>receive({request:pending?.request}),3500)
+    send('powerThreads143',[pid,birth,pending.request].join('/'))
+  }
+  function receive(data) {
+    if (!pending || pending.request !== data.request) return
+    const {pid,birth} = pending
+    pending = null
+    clearTimeout(expires)
+    const target = $('pw143threads')
+    if (!target) return
+    if (!data.rows || s?.control?.ids?.[pid] !== birth || pinned || resource61 !== 3) {
+      target.textContent = 'No matching CPU sample for PID '+pid+'. The task may have changed, exited or be unavailable.'
+      return
+    }
+    const rows = data.rows.split(',').map(pair=>{
+      const [id,ns] = pair.split('/')
+      return 'TID '+id+' · '+(Number(ns)/1e6).toFixed(1)+' ms'
+    })
+    target.textContent = 'PID '+pid+' · '+stamp(now())+' · '+data.paired+' paired threads over '+data.ms+
+      ' ms · CPU time only   /   '+rows.join('   /   ')
+  }
+  return {observe,render,receive}
+})()

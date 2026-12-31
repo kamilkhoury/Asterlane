@@ -100,6 +100,7 @@ extension Asterlane {
       {
         send(a)
       }
+    case "powerThreads143": inspectPowerThreads143(v)
     case "study":
       let parts = v.split(separator: "/")
       if win.isVisible && !mini && parts.count == 2, let pid = pid_t(parts[0]),

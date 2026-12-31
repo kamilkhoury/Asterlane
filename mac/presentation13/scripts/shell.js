@@ -173,6 +173,7 @@ function ingest83(data, pin, mini) {
   restoreHistory130(s)
   compact = mini
   historyConnections131.observe(s)
+  powerWork143.observe(s)
   $('outboundList').hidden = !outboundAvailable()
   if (mini) window.closeSockets125?.()
   document.body.classList.toggle('mini', mini)

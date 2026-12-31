@@ -217,6 +217,8 @@ function paint() {
   if (!compact && typeof refreshInterface === 'function') refreshInterface()
 }
 function compactTiles(b, pressure, stale) {
+  const power = power143.read()
+  stale = power.status || stale
   const ram = memoryCapacity112(s)
   return (
     tile(
@@ -231,10 +233,10 @@ function compactTiles(b, pressure, stale) {
     tile('CPU', pc(s.cpu), s.cores + ' logical cores', 'cpu', signal115('cpu', s.cpu).tone, 'jobs') +
     tile(
       stale ? 'Battery' : 'Battery · ' + pc(b.level) + (b.arrow || ''),
-      stale || batteryFlow109(b).signed,
-      stale ? powerLast() : batteryFlow109(b).label,
+      stale || power.signed,
+      stale ? powerLast() : power.age,
       'net',
-      stale || batteryFlow109(b).conflict ? 'var(--note102)' : signal115('net', b.net).tone,
+      stale || power.direction === 'unknown' ? 'var(--note102)' : signal115('net', b.net).tone,
       'system',
     )
   )

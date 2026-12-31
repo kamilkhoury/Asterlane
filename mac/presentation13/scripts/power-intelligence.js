@@ -1,0 +1,150 @@
+// Source time is independent of interface refresh and adapter negotiation.
+const power143 = (() => {
+  const finite = Number.isFinite
+  const valid = n => finite(n) && n >= 0
+  const rows = values => Array.isArray(values) ? values.filter(x => x && typeof x === 'object') : []
+  const rated = n => valid(n) && n > 0 ? Number(n.toFixed(1)) + ' W' : 'Unknown'
+  const ink = {
+    input:'M8 2v5m8-5v5M5 7h14v3a7 7 0 0 1-14 0Zm7 10v5',
+    load:'M3 4h18v13H3zM8 21h8m-4-4v4M6 11h3l2-4 2 7 2-4h3',
+    net:'M2 6h17v12H2zm20 4v4M6 10v4m4-4v4m4-4v4',
+    port:'M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7Zm0 5h10',
+  }
+  const icon = key => '<svg viewBox="0 0 24 24" class="pi143-icon" aria-hidden="true"><path d="' + ink[key] + '"/></svg>'
+  function read() {
+    const b = s.power, info = b.intelligence || {}
+    const now = Math.max(s.ts,Date.now()/1000)
+    const recent = (t,limit) => finite(t) && t > 0 && t <= now && now-t <= limit && live13(s.ts,now)
+    const switched = rows(info.events).some(e => ['rating','attached','detached'].includes(e.kind) &&
+      finite(e.at) && e.at > b.stamp && e.at <= now)
+    const partial = !valid(b.input) || !valid(b.load) || !finite(b.net) || info.diagnosis?.includes?.('unknown')
+    const status = powerStatus() || (info.state === 'unknown' ? 'Unavailable'
+      : info.state === 'stale' || !recent(b.stamp,90) ? 'Stale'
+      : switched ? 'Source changed · awaiting reading' : partial ? 'Incomplete' : '')
+    const held = !status && (info.state === 'held' || now-b.stamp > 10)
+    const age = status || (held ? 'Held' : 'Sample') + ' · ' + ago(b.stamp)
+    const flow = batteryFlow109(status ? {} : b)
+    const codes = new Set(Array.isArray(info.diagnosis) ? info.diagnosis : [])
+    const conflict = flow.conflict || codes.has('mismatch')
+    const a = info.average
+    const average = !status && a && recent(a.at,90) && valid(a.input) && valid(a.load) && finite(a.net) &&
+      Number.isInteger(a.count) && a.count > 0 && finite(a.seconds) && a.seconds > 0 ? a : null
+    const minutes = average && average.net < 0 && !status && !conflict && flow.out &&
+      valid(info.minutes) && b.level > 5 ? Math.floor(info.minutes) : null
+    const reserve = minutes == null ? '' : (minutes < 1 ? '<1 min' :
+      (minutes >= 60 ? Math.floor(minutes/60) + ' h ' : '') + (minutes%60) + ' min') + ' to 5%'
+    const direction = status || conflict || !finite(b.net) ? 'unknown'
+      : b.net < 0 ? 'out' : b.net > 0 ? 'in' : 'balanced'
+    const label = status || (conflict ? 'Conflicting readings' : flow.label)
+    const input = !status && valid(b.input) ? w(b.input) : 'N/A'
+    const load = !status && valid(b.load) ? w(b.load) : 'N/A'
+    const signed = conflict || status ? 'N/A' : flow.signed
+    return {b,info,status,age,flow,codes,average,reserve,direction,label,input,load,signed,
+      portsFresh:recent(info.portAt,45)}
+  }
+
+  // Arrows show direction, never an inferred percentage of charger capacity.
+  function diagram(r) {
+    const {b,status,age,average,reserve,direction,input,load,signed} = r
+    const ac = b.ac === true ? 'AC input' : 'Input'
+    const source = b.ac === false ? 'On battery' : valid(b.rated) && b.rated > 0 ? rated(b.rated) + ' rated' : 'From adapter'
+    const battery = {in:'Gaining charge',out:'Supplying Mac',balanced:'Balanced',unknown:'Unconfirmed'}[direction]
+    const cell = (key,title,value,sub) => '<span class="pi143-node"><span>' + icon(key) + esc(title) +
+      '</span><b>' + esc(value) + '</b><span>' + esc(sub) + '</span></span>'
+    const arrow = dir => '<span aria-hidden="true" class="pi143-arrow" data-dir="' + dir + '"></span>'
+    const alert = r.codes.has('reconnections') || r.codes.has('source_changes')
+    const summary = status ? powerLast() : alert ? 'Check connection' : reserve ? '≈ ' + reserve :
+      average ? 'Avg in ' + w(average.input) : r.label
+    const note = status || age
+    const label = [ac + ' ' + input, 'System demand ' + load,'Battery flow ' + signed,
+      r.label, note, summary,'Inspect power sources and battery history'].join('. ')
+    const html = '<span class="pi143-flow" data-state="' + direction + '">' +
+      cell('input',ac,input,status ? 'Last reading' : source) +
+      arrow(!status && b.ac === true && b.input > 0 && valid(b.input) && valid(b.load) ? 'in' : 'unknown') +
+      cell('load','Demand',load,'System total') +
+      arrow(!status && valid(b.load) ? direction : 'unknown') +
+      cell('net','Battery flow',signed,battery) +
+      '<span class="pi143-meta"><span>' + esc(note) + '</span><strong>' + esc(summary) + '</strong>' +
+      '<span>Power details ↗</span></span></span>'
+    return {label,html}
+  }
+
+  function overview() {
+    const r = read(), el = $('balance109'), {label,html} = diagram(r)
+    if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label',label)
+    el.dataset.flow = r.direction === 'out' ? 'out' : r.direction === 'unknown' ? 'unknown' : 'known'
+    if (el.dataset.render !== html) updateLiveRegion(el,html)
+  }
+
+  function diagnosis(r) {
+    const {codes,status,reserve,direction} = r
+    if (status) return 'Waiting for a current battery reading. Supply and runtime cannot be confirmed.'
+    const notes = []
+    if (codes.has('reconnections') || codes.has('source_changes'))
+      notes.push('Power connection changed. When idle, test the charging cable and adapter separately.')
+    if (codes.has('mismatch') || r.flow.conflict)
+      notes.push('Readings disagree. Check the next source update before acting.')
+    else if (codes.has('above_capacity'))
+      notes.push('Demand exceeded the selected rating. Use a higher rated compatible supply or defer optional work.')
+    else if (codes.has('deficit'))
+      notes.push('Battery is supplementing the adapter. Check the power source before starting more work.')
+    else if (codes.has('unplugged'))
+      notes.push('On battery. Connect power for long jobs.')
+    if (!notes.length) notes.push(r.label + '.')
+    if (reserve) notes.push('About ' + reserve + ' if this deficit holds.')
+    else if (direction === 'out') notes.push('No stable estimate to 5% yet.')
+    return notes.join(' ')
+  }
+
+  function connections(r) {
+    const {info,portsFresh} = r
+    const port = p => {
+      const type = p.active === false ? 'Inactive' : p.active !== true ? 'Unknown' :
+        p.display === true ? 'Active · display' : 'Active'
+      const n = Number.isInteger(p.connections) && p.connections >= 0 ? p.connections : null
+      return '<div>' + icon('port') + '<strong>' + esc(p.name) + '</strong><span>' + type +
+        '</span><span>' + (n == null ? 'No count' : n + (n === 1 ? ' connection' : ' connections')) + '</span></div>'
+    }
+    const adapters = rows(info.adapters).slice(0,8).map(a => {
+      const profile = valid(a.volts) && valid(a.amps) ? a.volts + ' V × ' + a.amps + ' A' : ''
+      return '<div>' + icon('input') + '<strong>' + esc(rated(a.watts)) + '</strong><span>' +
+        (a.selected === true ? 'Selected' : 'Offered') + '</span><span>' + esc(profile) + '</span></div>'
+    })
+    const ports = portsFresh ? rows(info.ports).slice(0,12).map(port) : []
+    return '<div class="pi143-sources"><div><strong>Power profiles</strong>' +
+      (!r.status && adapters.length ? adapters.join('') : '<p>No current profile</p>') +
+      '<small>Only one supply is selected. Ratings do not add up.</small></div>' +
+      '<div><strong>Ports · ' + (portsFresh ? esc(ago(info.portAt)) : 'Awaiting data') + '</strong>' +
+      (ports.length ? ports.join('') : '<p>No recent port observations</p>') +
+      '<small>Connections since counter reset. A port count alone cannot identify the active charger.</small></div></div>'
+  }
+
+  function events(info) {
+    const list = rows(info.events).filter(e => finite(e.at) && e.at > 0 && e.at <= s.ts).slice(0,4).map(e => {
+      const label = e.kind === 'rating' ? rated(e.before) + ' → ' + rated(e.after) :
+        e.kind === 'reconnect' ? String(e.port || 'Port') + ' reconnected' +
+          (Number.isInteger(e.count) && e.count > 1 ? ' ×' + e.count : '') :
+        e.kind === 'attached' ? 'Power connected' : e.kind === 'detached' ? 'Power disconnected' : ''
+      return label ? '<li><time>' + esc(stamp(e.at)) + '</time> ' + esc(label) + '</li>' : ''
+    }).join('')
+    return list ? '<strong>Recent observed changes</strong><ul>' + list + '</ul>' :
+      '<small>No recent changes recorded. Brief transitions between samples can be missed.</small>'
+  }
+
+  function detail() {
+    const r = read(), a = r.average
+    const amounts = (title, values, role = 'cell') => '<div role="row"><strong role="rowheader">' + esc(title) + '</strong>' +
+      values.map(v => '<span role="' + role + '">' + esc(v) + '</span>').join('') + '</div>'
+    return '<div class="pi143-details"><div class="pi143-title"><h2>Power intelligence</h2><small>' +
+      esc(r.age) + '</small></div><div class="pi143-comparison" role="table" aria-label="Snapshot and interval power in watts">' +
+      amounts('Power', ['Input','Demand','Battery flow'],'columnheader') +
+      amounts('Snapshot', [r.input,r.load,r.signed]) +
+      (a ? amounts('Avg · ' + Math.round(a.seconds) + ' s',[w(a.input),w(a.load),(a.net > 0 ? '+' : '') + w(a.net)]) : '') +
+      '</div><small>' + (a ? esc(a.count + (a.count === 1 ? ' sample ending ' : ' samples ending ') + stamp(a.at)) + '. Average flow is input minus demand.' :
+        'Waiting for paired energy counters.') + ' Held means the source has not refreshed.</small>' +
+      '<p>Input comes from the adapter. Demand is the whole Mac. Positive flow charges the battery. Negative flow powers the Mac.</p>' +
+      '<p class="pi143-advice" data-state="' + r.direction + '">' + esc(diagnosis(r)) + '</p>' +
+      connections(r) + events(r.info) + '</div>'
+  }
+  return {read,overview,detail,diagnosis}
+})()

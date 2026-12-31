@@ -30,21 +30,10 @@ html body #sheet83 #sensors .sensor {min-height:76px}
 html body #sheet83 #sensors .sensor .label {letter-spacing:.005em;font-size:14px}
 html body #sheet83 #sensors .sensor strong {letter-spacing:-.035em}
 #balance109 {
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(170px,1.4fr);
-  width:100%;gap:8px 14px;background:var(--panel);border:1px solid var(--edge);
-  color:var(--text);border-radius:14px;align-items:center;padding:12px 18px;
-  text-align:left;margin:0 0 14px;white-space:normal;box-shadow:var(--lift109)
+  display:block;container-type:inline-size;width:100%;padding:11px 16px;background:var(--panel);border:1px solid var(--edge);
+  color:var(--text);border-radius:14px;text-align:left;margin:0 0 14px;white-space:normal;box-shadow:var(--lift109)
 }
 #balance109:hover {border-color:var(--action)}
-#balance109 span {font:520 13px/1.4 -apple-system,sans-serif;color:var(--secondary)}
-#balance109 b {font-size:clamp(17px,1.55vw,25px);display:block;font-weight:650;letter-spacing:-.035em;color:var(--text);font-variant-numeric:tabular-nums}
-#balance109 span + span {border-inline-start:1px solid var(--edge);padding-inline-start:15px}
-#balance109[data-flow=out] :is(.flowNote,span:nth-child(3) b) {color:var(--watch109)}
-#balance109 .flowNote {font-weight:620;text-align:right}
-#balance109 > i {display:block;grid-column:1/-1;height:5px;border-radius:4px;overflow:hidden;background:var(--trace)}
-#balance109[data-flow=out] > i {background:repeating-linear-gradient(-45deg,var(--watch109) 0 2px,transparent 2px 4px)}
-#balance109 > i i {display:block;height:100%;background:var(--action)}
-#balance109[data-flow=unknown] > i {display:none}
 html body #history #historyTrace {background:var(--panel);color:var(--text);padding:var(--pad);border:1px solid var(--edge);border-radius:14px}
 html body #history #historyTrace .chart {background:var(--layer);border-radius:7px}
 html body #history #historyTrace .chart path:first-child {stroke:var(--edge);stroke-dasharray:3 4}
@@ -65,11 +54,6 @@ html body.mini #mini #peek84 {border-radius:12px}
 html body.mini #mini #miniNote {white-space:normal;overflow-wrap:anywhere}
 html body.mini #mini #miniBody .card .chart path:last-child {stroke:var(--action)}
 @media(max-width:720px){
-  #balance109 {grid-template-columns:repeat(3,minmax(0,1fr));padding:10px;gap:6px}
-  #balance109 span + span {padding-inline-start:7px}
-  #balance109 .flowNote {grid-column:1/-1;text-align:left;border:0;padding:0}
-  #balance109 span {font-size:12px}
-  #balance109 b {font-size:15px}
   html body section.show .sectionLinks .densitySwitch {margin-inline-start:0}
   html body section.show .sectionLinks button {padding-inline:8px}
 }

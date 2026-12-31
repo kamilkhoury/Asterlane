@@ -225,6 +225,7 @@ addEventListener('scroll', location83, { passive: true })
 $('intro').insertAdjacentHTML(
   'afterend',
   `<button id="balance109" title="Inspect current power and battery history" onclick="open61(3)"></button>
+<div id="powerTop143" hidden></div>
 <div id="score83">
 <div id="sheet83"><div id="bar83"><b>Resource history</b><output id="at83"></output><div id="range83">${[5, 10, 15, 60, 360, 1440].map((v) => '<button onclick="span83=' + v + ';end84();render83()">' + (v >= 60 ? v / 60 + 'h' : v + 'm') + '</button>').join('')}</div></div>
 <div id="periodBar88"><button id="earlier88" onclick="page88(-1)" aria-label="Earlier interval">← Earlier</button><span id="period88"></span><button id="later88" onclick="page88(1)" aria-label="Later interval">Later →</button><button id="now88" onclick="page88(0)">Live</button></div><div id="ruler83"></div><details class="foot111" id="scales124" ontoggle="if(s)baselineView123()"><summary onclick="event.stopPropagation()">Meter scales · calibration and thresholds</summary>
@@ -242,6 +243,7 @@ function placeBalance115() {
   const sheet = $('score83'), balance = $('balance109')
   if (short115.matches) sheet.after(balance)
   else sheet.before(balance)
+  balance.after($('powerTop143'))
 }
 short115.addEventListener('change',placeBalance115)
 $('score83').after($('thermal142'), glanceRow, strip82)

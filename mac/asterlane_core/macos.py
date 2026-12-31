@@ -11,6 +11,7 @@ import time
 from xml.parsers.expat import ExpatError
 
 import intelligence
+from . import power_intelligence
 
 HOME = Path.home()
 L = C.CDLL(None, use_errno=True)
@@ -37,7 +38,7 @@ def signed(x):
     return x - 2**64 if x >= 2**63 else x
 
 
-def power(condition):
+def power(condition, *, monitor=False):
     b = io("AppleSmartBattery")
     p = b.get("PowerTelemetryData", {})
     data = b.get("BatteryData") or {}
@@ -75,6 +76,13 @@ def power(condition):
             r["ac"] = "AC Power" in source[0]
             r["sourceMethod"] = "pmset"
     intelligence.extend_power(r, b)
+    if not monitor:
+        return r
+    # Diagnostics cannot change the battery observations used by the controller.
+    try:
+        power_intelligence.observe(r, b)
+    except (ArithmeticError, LookupError, OSError, TypeError, ValueError, sp.SubprocessError):
+        r.pop("intelligence", None)
     return r
 
 

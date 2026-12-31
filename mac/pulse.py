@@ -77,7 +77,7 @@ condition = {}
 
 
 def power():
-    return macos.power(condition)
+    return macos.power(condition, monitor=True)
 
 
 def process_rows(last, dt, observations=None, priorities=None):

@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc17 · build 142
+# Asterlane desktop guide · 1.0.0rc19 · build 144
 
 ## Before you start
 
@@ -15,6 +15,22 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 144
+
+#### Why does my battery drain while plugged in?
+
+Select the **power strip** in System overview. **AC input** is power arriving from the selected supply. The rating is the power profile advertised to your Mac. Actual draw varies. The Mac uses one source at a time. **Demand** is the total power the system uses, including hardware and connected accessories. **Battery flow** is positive while storing energy and negative while helping power the computer. For example, 80 W coming in and 110 W used means the battery supplies about 30 W. A charge flag can lag behind the measured flow.
+
+Compare the latest snapshot against the average. The average uses changes in hardware totals over a common sample count. Its battery balance is input minus demand. The snapshot uses the separate battery reading. Held readings are over ten seconds old. Readings older than 90 seconds are stale here. A busy chart or refreshing window does not make a reading newer. An unavailable sensor or an interval with missing counts can leave a blank. An estimate to 5% requires measured capacity, pack voltage and sustained discharge over at least 30 seconds and ten samples. It assumes the same drain continues. Charging, changes in the selected supply and uncertain evidence can remove the estimate.
+
+Compare power profiles with the list of physical connections. Profile order does not identify a port. Connection counts can predate the app. Watch for new increases and changes to the selected rating. Ports refresh about every 15 seconds. Changes are observed during sampling, so short transitions can be missed. The recent list keeps up to 24 events across ten minutes. Check a suspect charging path with known good equipment at an idle time. A count alone cannot prove a hardware fault.
+
+#### Which work was active?
+
+Choose **Workload history** in Overview. Rank by estimated watts, GPU time in milliseconds per second or CPU percentage per core. Select **Peak demand**, a bar or a position on the keyboard slider. **Live** restores current rankings. Each demand point records the leading measured jobs within six seconds of the source reading. The current page keeps up to 320 points over 30 minutes in memory. Older battery charts do not contain this list. Gaps indicate missing observations. Process counters do not cover every hardware cost. GPU time can overlap and a nearby job does not prove causation.
+
+The list keeps the selected row in place while you inspect its thread control. Choose **CPU threads** on a live process for a short read-only sample. The identifier and cumulative CPU time change are shown for up to five threads. These are milliseconds of work, not electrical watts. An exited, inaccessible or replaced task may have no result. Guest details and remote origin require direct evidence. These diagnostics cannot pause work or change charging settings.
 
 ### Build 142
 

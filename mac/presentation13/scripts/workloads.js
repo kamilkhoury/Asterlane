@@ -681,28 +681,21 @@ function priorityAudit109() {
 
 function continuityBalance109() {
   const b = s.power, plan = s.chargePlan, q = s.origin?.queue
-  const status = powerStatus(), fresh = live13(s.ts, Date.now()/1000)
-  const flow = batteryFlow109(status ? {} : b)
-  const known = !status && !flow.conflict && Number.isFinite(b.input) && Number.isFinite(b.load) && b.input >= 0 && b.load >= 0
+  const reading = power143.read(), {status,input,load,signed,label,age} = reading
+  const fresh = live13(s.ts, Date.now()/1000)
   const jobs = fresh && Array.isArray(q?.rows) ? q.rows.filter(r => r[4] === 'Running').length : null
   const reductions = confirmedReductions(s.control)
-  const max = known ? Math.max(1, b.input, b.load) : 1
-  const meter = (value, tone) => '<span><i style="width:' + Math.min(100, value / max * 100) +
-    '%;background:' + tone + '"></i></span>'
   const scope = jobs == null ? 'Managed activity unavailable' : jobs + ' registered jobs running'
   const response = reductions != null ? reductions + ' active priority reductions · ' +
     s.control.pins.length + ' manual protections' : 'Priority readback unavailable'
   const stage = plan && fresh && !status ? 'Stage ' + plan.stage + ' · ' + plan.why : 'Power policy unavailable'
-  const next = flow.conflict ? 'Flow and current disagree. Wait for corroborating readings.'
-    : flow.out && b.ac ? 'Check negotiated input. Existing remote jobs can continue drawing power even when new starts are held.'
-      : status ? 'Wait for a fresh power update.' : 'Compare results in the before and after panel.'
+  const next = power143.diagnosis(reading)
   $('continuityBalance109').innerHTML = '<div class="spread"><h2>Power balance</h2><small>' +
-    esc(status || stamp(b.stamp)) + '</small></div>' + workCells109([
-      [b.ac === true ? 'AC input' : 'Input', known ? w(b.input) : null, !status && b.rated != null ? w(b.rated) + ' rated' : 'Rating unavailable'],
-      ['Host demand', known ? w(b.load) : null, known && b.ac && b.load > b.input ? w(b.load - b.input) + ' above input' : 'System total'],
-      ['Battery flow', flow.signed, flow.label],
-    ]) + (known ? '<div class="balanceMeter109" aria-hidden="true">' +
-      meter(b.input, 'var(--info102)') + meter(b.load, signal115('net', b.net).tone) + '</div>' : '') +
+    esc(age) + '</small></div>' + workCells109([
+      [b.ac === true ? 'AC input' : 'Input', input, !status && b.rated != null ? w(b.rated) + ' rated' : 'Rating unavailable'],
+      ['Host demand', load, 'Whole system'],
+      ['Battery flow', signed, label],
+    ]) +
     '<p><b>' + esc(stage) + '</b></p><p>' + esc(scope + ' · ' + response) +
     '</p><p>' + esc(jobs === 0 && reductions === 0 ? 'No registered work to shed. ' + next : next) +
     '</p>' + (plan?.stage && fresh && !status ? '<small>Release review · 90 s stable at target or a confirmed plateau. A hold alone does not establish savings.</small>' : '')

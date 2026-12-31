@@ -18,6 +18,7 @@
     "assistance"
   ],
   "commands": [
+    "powerThreads143",
     "ack121",
     "advice",
     "allow",

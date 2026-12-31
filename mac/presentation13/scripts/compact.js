@@ -350,10 +350,10 @@ function miniLead() {
     head = named84('Interface traffic ↓', rate52(s.physicalRx), '↑ ' + rate52(s.physicalTx))
     plot = graph84()
   } else {
-    const b = s.power, status = powerStatus()
+    const {b,status,label,age,reserve} = power143.read()
     const source = b.ac === true ? 'Plugged in' : b.ac === false ? 'On battery' : 'Source unknown'
-    head = named84(status ? 'Battery' : pc(b.level) + ' · ' + source, status || batteryFlow109(b).label,
-      status ? powerLast() : [ago(b.stamp), b.condition, b.maximum].filter(Boolean).join(' · '))
+    head = named84(status ? 'Battery' : pc(b.level) + ' · ' + source, label,
+      status ? powerLast() : [age,reserve || b.condition].filter(Boolean).join(' · '))
     const signal = signal115('level', status ? null : b.level)
     plot = dial84(status ? null : b.level, 'charge', signal.tone)
   }

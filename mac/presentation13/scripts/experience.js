@@ -54,30 +54,7 @@ function syncAttention109() {
 $('inbox84').addEventListener('close', syncAttention109)
 new MutationObserver(syncAttention109).observe($('inbox84'), { attributes:true, attributeFilter:['open'] })
 
-// Measured power balance uses the same observation for the bar and the text.
-function balance109() {
-  const b = s.power, status = powerStatus()
-  const flow = status ? null : batteryFlow109(b)
-  const valid = !status && !flow.conflict && [b.load, b.input].every(x => Number.isFinite(x) && x >= 0)
-  const columns = [
-    [b.ac === true ? 'AC input' : 'Input', status ? '—' : w(b.input)],
-    ['Demand', status ? '—' : w(b.load)],
-    ['Battery flow', status || flow.signed],
-  ]
-  const scale = valid && Number.isFinite(b.net) ? Math.max(b.input, b.load) : 0
-  const proportion = scale > 0 ? Math.min(b.load, b.input) * 100 / scale : 0
-  const note = status ? powerLast() : flow.label + ' · ' + ago(b.stamp)
-  const signal = scale ? signal115('net', b.net) : null
-  const label = columns.map(([name,value]) => name + ' ' + value).join(', ') + '. ' + note +
-    (signal ? ' · ' + signal.label : '')
-  const el = $('balance109')
-  if (el.getAttribute('aria-label') === label) return
-  el.setAttribute('aria-label', label)
-  el.dataset.flow = valid && Number.isFinite(b.net) ? (flow.out ? 'out' : 'known') : 'unknown'
-  el.innerHTML = columns.map(([name,value]) => '<span>' + name + '<b>' + esc(value) + '</b></span>').join('') +
-    '<span class="flowNote">' + esc(note) + ' ↗</span>' +
-    (scale ? '<i aria-hidden="true"><i style="width:' + proportion + '%;background:' + signal.tone + '"></i></i>' : '')
-}
+function balance109() { power143.overview() }
 function coverage109(a) {
   if (a.summary) return historyCoverage130(a)
   if (s.history130?.status === 'loading') return 'Reading local history…'

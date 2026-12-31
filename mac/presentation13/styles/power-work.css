@@ -1,0 +1,30 @@
+#powerTop143 button {
+  display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));align-items:center;
+  gap:6px 18px;width:100%;text-align:start;margin:3px 0 10px;padding:9px 14px;
+  border:1px solid var(--edge);background:var(--panel);color:var(--secondary);
+  border-radius:10px;font:500 13px/1.4 -apple-system,sans-serif;font-variant-numeric:tabular-nums
+}
+#powerTop143 button:hover {border-color:var(--action)}
+#powerTop143 b {color:var(--action)}
+#powerTop143 span {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#powerWork143 {container-type:inline-size;margin:14px 0 22px;padding:14px;border:1px solid var(--edge);border-radius:12px;background:var(--panel);color:var(--text);font-variant-numeric:tabular-nums}
+#powerWork143 .pw143head {display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#powerWork143 .pw143head h3 {margin:0 auto 0 0;font-size:16px}
+#powerWork143 button[aria-pressed=true] {border-color:var(--action);color:var(--action)}
+#pw143plot {cursor:crosshair;margin-top:12px;border-block-end:1px solid var(--edge);background:linear-gradient(to top,color-mix(in srgb,var(--action) 6%,transparent),transparent)}
+#pw143plot svg {display:block;width:100%;height:58px}
+#pw143plot path {fill:none;stroke:var(--secondary);stroke-width:2;vector-effect:non-scaling-stroke}
+#pw143plot .point {stroke:var(--action);stroke-width:5}
+#powerWork143 #pw143range {width:100%;min-height:26px;margin:0;accent-color:var(--action)}
+#pw143when,#pw143threads:not(:empty) {padding:9px 0;font:550 13px/1.5 var(--mono);overflow-wrap:anywhere;color:var(--text)}
+#powerWork143 .pw143item {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 118px;align-items:center;gap:6px 18px;border-block-start:1px solid var(--edge);padding:9px 0;overflow-wrap:anywhere}
+#powerWork143 .pw143item b {font-size:14px;color:var(--text)}
+#powerWork143 small {display:block;color:var(--secondary);font-size:12px;line-height:1.45}
+#powerWork143 > small {margin-top:9px}
+@container (max-width:540px) {
+  #powerWork143 .pw143item {grid-template-columns:minmax(0,1fr) auto}
+  #powerWork143 .pw143item div:nth-child(2) {grid-column:1}
+  #powerWork143 .pw143item > button,#powerWork143 .pw143item > small {grid-column:2;grid-row:1/3}
+  #powerWork143 .pw143head h3 {width:100%}
+}
+@media(max-width:800px){#powerTop143 button {grid-template-columns:minmax(0,1fr)}}

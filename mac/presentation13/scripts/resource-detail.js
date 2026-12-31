@@ -108,6 +108,8 @@ function render61() {
   if (i < 0 || !s || tab !== 'overview') return
   const energy = $('battery71')
   energy.hidden = i !== 3
+  $('powerWork143').hidden = energy.hidden
+  if (!energy.hidden) powerWork143.render()
   if (i === 3 && !energy.matches(':active')) {
     const selected = energy.contains(document.activeElement) ? document.activeElement.innerText : null
     const scroll = energy.querySelector('.scroll')?.scrollTop

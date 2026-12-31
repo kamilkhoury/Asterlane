@@ -1,8 +1,8 @@
 function powerBody71(b, p, inline) {
-  const status = powerStatus()
+  const {status,label} = power143.read()
   if (status) b = { stamp: b.stamp, healthAt: b.healthAt }
   return (
-    '<div class="powerGrid71"><div>' +
+    power143.detail() + '<div class="powerGrid71"><div>' +
     powerView70() +
     '</div><div><h2>Power &amp; continuity</h2>' +
     (status ? note53('Power · ' + status + ' · ' + powerLast()) : '') +
@@ -10,7 +10,7 @@ function powerBody71(b, p, inline) {
       || s.sentinel86?.lanes?.find(remoteLane130), false) +
     details([
       ['Charge trend', b.history],
-      ['Present flow', batteryFlow109(b).label],
+      ['Present flow', label],
       ['Controller state', b.now],
       ['Condition', b.condition],
       ['Maximum capacity', b.maximum],

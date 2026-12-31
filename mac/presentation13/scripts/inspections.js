@@ -17,19 +17,20 @@ function batteryFlow109(b) {
 function power46() {
   const b = s.power,
     p = s.chargePlan,
-    unavailable = powerStatus(),
-    flow = batteryFlow109(b)
+    reading = power143.read(),
+    unavailable = reading.status,
+    flow = reading.flow
   const source = b.ac ? 'AC' : b.ac === false ? 'Battery' : 'Source unknown'
   const lines = [
-    pc(b.level) + ' ' + (b.arrow || '') + ' ' + (b.trend || '') + ' · ' + source + ' · ' + flow.label,
+    pc(b.level) + ' ' + (b.arrow || '') + ' ' + (b.trend || '') + ' · ' + source + ' · ' + reading.label,
     'In ' + w(b.input),
     'Use ' + w(b.load),
-    (flow.conflict ? 'Check current · ' + flow.signed : 'Flow ' + flow.signed) +
+    'Flow ' + reading.signed +
       (b.change5 != null ? ' · ' + (b.change5 > 0 ? '+' : '') + b.change5 + ' pts / 5m' : ''),
     (b.condition || 'Health unknown') + ' ' + (b.maximum || ''),
     p?.stage ? p.why + ' · ' + p.target + '% goal' : 'Power ↗',
   ]
-  $('watts46').classList.toggle('deficit', !unavailable && (b.trend === 'Falling' || (flow.out && b.ac) || distress124('battery')))
+  $('watts46').classList.toggle('deficit', !unavailable && (b.trend === 'Falling' || (reading.direction === 'out' && b.ac) || distress124('battery')))
   $('watts46').innerHTML =
     unavailable ? '<b>Power · ' + unavailable + '</b><span>' + esc(powerLast()) + '</span>' : lines
       .map((x, i) => (i === 0 || i === 3 ? '<b>' + esc(x) + '</b>' : '<span>' + esc(x) + '</span>'))
