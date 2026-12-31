@@ -207,5 +207,5 @@ class ChargePlan:
         elif self.stage and not current_ok and not falling:
             self.lastReason = "Recovery needs current and a five-minute power trend"
         elif self.stage and falling:
-            self.lastReason = f"Stage {self.stage} · battery charge falling"
+            self.lastReason = f"Stage {self.stage} · recent reserve loss"
         return result(self.lastReason)

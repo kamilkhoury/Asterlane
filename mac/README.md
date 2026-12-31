@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc23 · build 148
+# Asterlane desktop guide · 1.0.0rc24 · build 149
 
 ## Before you start
 
@@ -15,6 +15,14 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 149
+
+**Read the power strip.** Battery percentage shows reserve. Green is above the low limit, amber is low and red is urgent. The signed battery flow shows charging in green, draw in red and balance in neutral. Red flow alone does not signal a fault. A depleted battery can be charging. A rising battery can still have lost charge over the past five minutes. The five-minute change is in percentage points. Policy stages describe protective actions and can persist during recovery.
+
+**Check the power budget.** Green input covers demand. Amber means the battery is helping a connected supply. Red input means no measured input during a deficit on external power. Amber demand signals reliance on battery assistance or less than about 10% of the selected rating left. Red demand exceeds the selected rating. A rating is a ceiling, not a measurement of wall power. These cues do not trigger actions. Battery-only operation has no adapter budget.
+
+**Check the sample age.** Held values retain the last valid measurement and show its age. After a source change, conflicting readings or expiry, wait for a confirmed sample. Gray indicates unavailable, historical or balanced values. Open the strip for the source timeline, energy and policy details.
 
 ### Build 148
 

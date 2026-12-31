@@ -55,7 +55,8 @@ const send = (op, value = '', fields = {}) =>
     return clockAhead(t, now) ? 'Clock mismatch' : Math.max(0, Math.round(now - t)) + 's ago'
   },
   stamp = (t) => new Date(t * 1000).toLocaleTimeString(),
-  detail = (a, b) => '<div class="spread detail"><span>' + esc(a) + '</span><b>' + esc(b) + '</b></div>',
+  detail = (a, b, key) => '<div class="spread detail"><span>' + esc(a) + '</span>' +
+    (['input','load','net'].includes(key) ? power143.metric(power143.read(),key,b) : '<b>' + esc(b) + '</b>') + '</div>',
   card = (h, c) => '<div class="card"><h2>' + h + '</h2>' + c + '</div>',
   meter = (v, c = 'good') =>
     '<div class="meter ' + c + '"><i style="width:' + Math.max(0, Math.min(100, v)) + '%"></i></div>'

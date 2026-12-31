@@ -27,6 +27,22 @@ def port(n, active=True):
 
 
 class PowerIntelligenceTests(unittest.TestCase):
+    def test_reserve_and_flow_are_independent_of_percentage_history(self):
+        from lifecycle import direction, reserve_title
+
+        for net, change, label in [(36.5, -2, "Charging"), (-7, 2, "Discharging")]:
+            sample = reading(120, level=9, net=net, current=net * 80, change5=change)
+            history = direction(sample, 120, None)["history"]
+            self.assertIn("over 5 min", history)
+            self.assertEqual(reserve_title(9, True, net, sample["current"]), "Urgent · 9% · " + label)
+
+    def test_unconfirmed_reserve_alerts_do_not_guess_a_direction(self):
+        from lifecycle import reserve_title
+
+        for net, current in [(None, 1), (-30, 150), (10, -750)]:
+            self.assertEqual(reserve_title(15, False, net, current), "Low · 15% · Flow unconfirmed")
+        self.assertEqual(reserve_title(15, False, 0, 0), "Low · 15% · Balanced")
+
     def setUp(self):
         self.monitor = pi.Monitor()
         self.read = self.monitor.observe

@@ -1,6 +1,16 @@
 """Observations, not authorization to terminate a task."""
 
 
+def reserve_title(level, urgent, flow, current):
+    """Report the latest flow separately from the percentage history in the details."""
+    title = f"{'Urgent' if urgent else 'Low'} · {level:g}%"
+    if flow is None or (current and flow * current < 0):
+        return title + " · Flow unconfirmed"
+    if flow == 0:
+        return title + " · Balanced"
+    return title + (" · Charging" if flow > 0 else " · Discharging")
+
+
 def direction(b, t, prior):
     pct = b.get("level")
     stamp = b.get("stamp") or 0

@@ -2051,6 +2051,7 @@ button[aria-pressed='true']:not(.sensor) {
   border-bottom: 1px solid var(--edge101, #313339);
 }
 #watts46 {
+  min-width: 0;
   min-height: 30px;
   flex: 1;
   text-align: left;
@@ -2064,14 +2065,9 @@ button[aria-pressed='true']:not(.sensor) {
   padding: 3px 0;
   color: var(--sub101, #caced5);
 }
-#watts46 b {
-  color: var(--mint);
-}
-#watts46.deficit b {
-  color: var(--danger101, #ff997b);
-}
 #watts46 span {
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 #manage46,
 .act46 {

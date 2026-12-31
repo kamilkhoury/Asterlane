@@ -9,33 +9,16 @@ function batteryFlow109(b) {
   if (!Number.isFinite(b?.net))
     return { label: 'Flow unknown', conflict: false, signed: '—', out: false }
   const conflict = Number.isFinite(b.current) && b.current * b.net < 0
-  const signed = (b.net > 0 ? '+' : '') + w(b.net)
+  const tiny = b.net !== 0 && Math.abs(b.net) < 0.05
+  const signed = tiny ? (b.net > 0 ? '+<0.1 W' : '−<0.1 W') : (b.net > 0 ? '+' : '') + w(b.net)
   const label = conflict ? 'Conflicting flow' : b.net === 0 ? 'Balanced'
     : (b.net < 0 ? 'Supplying ' : 'Gaining ') + (Math.abs(b.net) < 0.05 ? '<0.1 W' : w(Math.abs(b.net)))
   return { label, signed, conflict, out: !conflict && b.net < 0 }
 }
 function power46() {
-  const b = s.power,
-    p = s.chargePlan,
-    reading = power143.read(),
-    unavailable = reading.status,
-    {when,summary} = reading
-  const source = b.ac ? 'AC' : b.ac === false ? 'Battery' : 'Source unknown'
-  const lines = [
-    pc(b.level) + ' ' + (b.arrow || '') + ' ' + (b.trend || '') + ' · ' + source + ' · ' + reading.label,
-    'In ' + w(b.input),
-    'Use ' + w(b.load),
-    'Flow ' + reading.signed +
-      (b.change5 != null ? ' · ' + (b.change5 > 0 ? '+' : '') + b.change5 + ' pts / 5m' : ''),
-    (b.condition || 'Health unknown') + ' ' + (b.maximum || ''),
-    p?.stage ? p.why + ' · ' + p.target + '% goal' : 'Power ↗',
-  ]
-  $('watts46').classList.toggle('deficit', !unavailable && (b.trend === 'Falling' || (reading.direction === 'out' && b.ac) || distress124('battery')))
-  $('watts46').innerHTML =
-    unavailable ? '<b>' + esc(when || 'Power') + ' · ' + esc(unavailable) + '</b><span>' +
-      esc(when ? reading.values : summary) + '</span>' : lines
-      .map((x, i) => (i === 0 || i === 3 ? '<b>' + esc(x) + '</b>' : '<span>' + esc(x) + '</span>'))
-      .join('')
+  const strip = $('watts46')
+  const html = power143.strip()
+  if (strip.dataset.render !== html) updateLiveRegion(strip,html)
   const n = Object.values(s.inventory?.rows || {}).filter((x) => x.flags.length).length
   $('manage46').textContent = 'Processes' + (n ? ' · ' + n : '')
   $('manage46').title = n + ' review flags · show live controls'

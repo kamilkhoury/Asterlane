@@ -756,7 +756,7 @@ class Diagnosis:
             )
         ac = b.get("ac")
         net = b.get("net") if fresh else None
-        from lifecycle import direction
+        from lifecycle import direction, reserve_title
 
         if self.battery and (
             level is None
@@ -794,7 +794,7 @@ class Diagnosis:
                 why = (
                     "External power is disconnected."
                     if ac == False
-                    else "Charge is falling on external power."
+                    else "Charge dropped during the recent observation window."
                     if ac and falling
                     else "External power is connected but charging is unconfirmed."
                     if ac
@@ -806,17 +806,7 @@ class Diagnosis:
                     if ac == False
                     else "Check the charger and cable. Reduce demand until charge rises."
                 )
-                title = (
-                    ("Urgent" if urgent else "Low")
-                    + " · "
-                    + str(round(level))
-                    + "% "
-                    + view["arrow"]
-                    + " "
-                    + view["trend"]
-                    + " · "
-                    + view["now"]
-                )
+                title = reserve_title(level, urgent, net, b.get("current"))
                 add(
                     "battery",
                     "red" if urgent else "amber",
@@ -829,7 +819,7 @@ class Diagnosis:
                 add(
                     "recovering",
                     "blue",
-                    f"Low · {level:g}% ↑ Rising · Charging",
+                    reserve_title(level, False, net, b.get("current")),
                     view["history"],
                     "Keep power connected.",
                     "system",

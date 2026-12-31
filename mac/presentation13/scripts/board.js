@@ -101,14 +101,15 @@ const boardMap = (() => {
       const cue = meter ? signal115(metric,amount) : null
       const face = key === 'board' ? '<span class="hm-die" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : ''
       return '<button type="button" class="hm-node hm-'+key+'" data-key="'+key+'" aria-pressed="'+(key===selected)+
-        '" onclick="boardMap.inspect(\''+key+'\')">' + face + '<span>'+(face?'':icon(key))+name[key]+'</span><strong>'+
+        '" onclick="boardMap.inspect(\''+key+'\')">' + face + '<span>'+(face?'':icon(key))+name[key]+'</span><strong'+(key==='power' && ready ? power143.attrs(supply,'load') : '')+'>'+
         esc(value)+'</strong><small>'+esc(note)+'</small>'+(meter ? '<i class="hm-meter" aria-hidden="true"><i style="width:'+amount+
         '%;background:'+esc(cue.tone)+'"></i></i>' : '')+'</button>'
     }
     const [,,why,stats,tabIndex,resource] = parts[selected]
     const cache = selected==='cpu' ? coreGroups.map(l=>'<li>'+esc(l.name || 'CPU')+' · L1 instruction '+esc(count(l.l1i/1024,'KiB'))+
       ' · L1 data '+esc(count(l.l1d/1024,'KiB'))+' · L2 '+esc(count(l.l2/1048576,'MiB'))+' per '+esc(count(l.coresPerL2,'cores'))+'</li>').join('') : ''
-    const detail = stats.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v ?? 'Unreported')+'</dd></div>').join('')
+    const detail = stats.map(([k,v],i)=>'<div><dt>'+esc(k)+'</dt><dd'+
+      (selected==='power' && ready ? power143.attrs(supply,power143.metricKeys[i]) : '')+'>'+esc(v ?? 'Unreported')+'</dd></div>').join('')
     const traces = '<svg class="hm-traces" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
       [13,38,62,87].map((y,i)=>[1,-1].map(dx=>'<path data-lit="'+(selected==='board'||selected===(dx===1?['power','cooling','disk','network']:['cpu','gpu','ram','media'])[i])+
         '" d="M50 50 H'+(50+dx*12)+' L'+(50+dx*17)+' '+(y<50?45:55)+' V'+y+' H'+(50+dx*28)+'"/>').join('')).join('')+'</svg>'

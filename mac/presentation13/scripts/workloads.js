@@ -600,9 +600,10 @@ function auditDisk() {
 
 let frozenContext109 = null
 
-function workCells109(entries) {
-  return '<div class="workCells109">' + entries.map(([name, value, note]) =>
-    '<div><small>' + esc(name) + '</small><strong>' + esc(String(value ?? 'Unknown')) +
+function workCells109(entries, power = null) {
+  return '<div class="workCells109">' + entries.map(([name, value, note], i) =>
+    '<div><small>' + esc(name) + '</small><strong' +
+    (power ? power143.attrs(power,power143.metricKeys[i]) : '') + '>' + esc(String(value ?? 'Unknown')) +
     '</strong><span>' + esc(note) + '</span></div>').join('') + '</div>'
 }
 
@@ -688,14 +689,14 @@ function continuityBalance109() {
   const scope = jobs == null ? 'Managed activity unavailable' : jobs + ' registered jobs running'
   const response = reductions != null ? reductions + ' active priority reductions · ' +
     s.control.pins.length + ' manual protections' : 'Priority readback unavailable'
-  const stage = plan && fresh && !status ? 'Stage ' + plan.stage + ' · ' + plan.why : 'Power policy unavailable'
+  const stage = plan && fresh && !status ? power143.policy(plan) : 'Power policy unavailable'
   const next = power143.diagnosis(reading)
   $('continuityBalance109').innerHTML = '<div class="spread"><h2>Power balance</h2><small>' +
     esc(age) + '</small></div>' + workCells109([
       [!status && b.ac === true ? 'AC input' : 'Input', display.input, !status && b.rated != null ? w(b.rated) + ' rated' : 'Rating unavailable'],
       ['Host demand', display.load, 'Whole system'],
       ['Battery flow', display.signed, label],
-    ]) +
+    ], reading) +
     '<p><b>' + esc(stage) + '</b></p><p>' + esc(scope + ' · ' + response) +
     '</p><p>' + esc(jobs === 0 && reductions === 0 ? 'No registered work to shed. ' + next : next) +
     '</p>' + (plan?.stage && fresh && !status ? '<small>Release review · 90 s stable at target or a confirmed plateau. A hold alone does not establish savings.</small>' : '')

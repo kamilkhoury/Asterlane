@@ -129,7 +129,7 @@ function render61() {
     'CPU · ' + pc(s.cpu),
     'GPU · ' + pc(s.gpu),
     'Disk · ' + rate(s.read) + ' read / ' + rate(s.write) + ' write',
-    'Battery · ' + (powerStatus() || pc(s.power.level) + ' · ' + (s.power.now || 'Power status pending')),
+    'Battery · ' + (powerStatus() || pc(s.power.level) + ' · ' + power143.read().label),
     f
       ? 'Network · ↓ ' + sum(2) + ' receiving / ↑ ' + sum(3) + ' sending'
       : 'Network · awaiting flow counters',

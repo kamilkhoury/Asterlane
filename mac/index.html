@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" class="sage"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"><title>Asterlane 1.0.0rc23</title>
+<!doctype html><html lang="en" class="sage"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"><title>Asterlane 1.0.0rc24</title>
 <style>
 :root {
   color-scheme: dark;
@@ -2053,6 +2053,7 @@ button[aria-pressed='true']:not(.sensor) {
   border-bottom: 1px solid var(--edge101, #313339);
 }
 #watts46 {
+  min-width: 0;
   min-height: 30px;
   flex: 1;
   text-align: left;
@@ -2066,14 +2067,9 @@ button[aria-pressed='true']:not(.sensor) {
   padding: 3px 0;
   color: var(--sub101, #caced5);
 }
-#watts46 b {
-  color: var(--mint);
-}
-#watts46.deficit b {
-  color: var(--danger101, #ff997b);
-}
 #watts46 span {
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 #manage46,
 .act46 {
@@ -8751,13 +8747,13 @@ body.mini #head .brand span {
 </style>
 
 <button id="skipContent105" onclick="focusView()">Skip to active view</button>
-<div id="head"><header><button id="changeBrand111" class="brand" aria-haspopup="dialog" aria-label="What changed in Asterlane 1.0.0rc23 build 148" title="What changed in Asterlane 1.0.0rc23 · Build 148"><svg class="sig84" viewBox="0 0 64 64" color="#79dfc6" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M4.2 43.7 21.7 11A11.65 11.65 0 0 1 42.3 11L54 32.9Q48 30 41.1 31.4L33.6 16.6Q32 13.8 30.4 16.6L13.5 47.6Q12.9 49.1 14.8 48.7L41.3 40.4Q53.8 36.5 59 48.2L63 57.5H51.6L49.4 52.4Q48.1 49.4 44.4 50.5L18.1 58.5Q8.7 61.2 4.5 54.2Q1.3 49.5 4.2 43.7Z"/><circle class="seed" fill="#96c9ff" cx="32" cy="31.5" r="5.9"/><path class="absent84" d="M26 31.5H38" stroke="#ffc277" stroke-width="5" stroke-linecap="round"/></svg><span><svg xmlns="http://www.w3.org/2000/svg" class="letter84" viewBox="-1 -1 185 38" fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 31 13 6Q15 2 17 6L27 31 M8 21H22 M45 14C40 10 31 12 31 17S45 20 45 26S35 33 30 29 M54 6V25Q54 32 62 31 M50 13H62 M68 21H85C85 8 67 9 67 22Q68 36 84 29 M92 31V13 M92 21Q94 12 102 12 M109 4V31 M132 13V31 M132 22C132 8 115 10 115 22S132 35 132 22 M140 31V13 M140 20Q141 12 148 12Q156 12 156 20V31 M163 21H180C180 8 162 9 162 22Q163 36 179 29"/></svg></span><em>1.0.0rc23<br>148</em></button>
+<div id="head"><header><button id="changeBrand111" class="brand" aria-haspopup="dialog" aria-label="What changed in Asterlane 1.0.0rc24 build 149" title="What changed in Asterlane 1.0.0rc24 · Build 149"><svg class="sig84" viewBox="0 0 64 64" color="#79dfc6" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M4.2 43.7 21.7 11A11.65 11.65 0 0 1 42.3 11L54 32.9Q48 30 41.1 31.4L33.6 16.6Q32 13.8 30.4 16.6L13.5 47.6Q12.9 49.1 14.8 48.7L41.3 40.4Q53.8 36.5 59 48.2L63 57.5H51.6L49.4 52.4Q48.1 49.4 44.4 50.5L18.1 58.5Q8.7 61.2 4.5 54.2Q1.3 49.5 4.2 43.7Z"/><circle class="seed" fill="#96c9ff" cx="32" cy="31.5" r="5.9"/><path class="absent84" d="M26 31.5H38" stroke="#ffc277" stroke-width="5" stroke-linecap="round"/></svg><span><svg xmlns="http://www.w3.org/2000/svg" class="letter84" viewBox="-1 -1 185 38" fill="none" stroke="currentColor" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 31 13 6Q15 2 17 6L27 31 M8 21H22 M45 14C40 10 31 12 31 17S45 20 45 26S35 33 30 29 M54 6V25Q54 32 62 31 M50 13H62 M68 21H85C85 8 67 9 67 22Q68 36 84 29 M92 31V13 M92 21Q94 12 102 12 M109 4V31 M132 13V31 M132 22C132 8 115 10 115 22S132 35 132 22 M140 31V13 M140 20Q141 12 148 12Q156 12 156 20V31 M163 21H180C180 8 162 9 162 22Q163 36 179 29"/></svg></span><em>1.0.0rc24<br>149</em></button>
 <button id="clock" aria-haspopup="dialog" title="Inspect this sample, workload evidence and collector costs"><span id="live">LIVE</span> <small id="stamp"></small></button><div class="row"><select id="jump86" hidden aria-label="Jump to section"></select><button hidden id="outboundList" aria-haspopup="dialog" aria-label="LuLu outbound rules" title="Review LuLu rules for new outbound connections across all apps and ports"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2 17 5v5q0 4-7 8-7-4-7-8V5Z"/><path d="M7 12l6-5m-4 0h4v4"/></svg>LuLu</button><button id="appearance101" onclick="theme101(!document.documentElement.classList.contains('sage'),true)"></button><button id="pin" title="Keep on top on this display. Unpin before moving to another display." onclick="send('pinWindow')">Pin</button><button id="compact" onclick="send('toggle')">Compact</button><button id="export" onclick="send('export')">Export</button><button id="exit" onclick="send('quit')">Quit</button></div></header>
 <div id="rail46"><button id="watts46" onclick="energy46()"></button><button id="manage46" onclick="panel46()">Processes</button></div>
 <div id="notice"></div><nav id="nav" aria-label="Views"></nav></div><div id="mini"><div id="miniTabs" role="group" aria-label="Compact views"><button onclick="miniPage=0;paint()">Overview</button><button onclick="miniPage=1;paint()">Work</button><button onclick="miniPage=2;paint()">Traffic</button><button onclick="miniPage=3;paint()">Power</button></div><button id="miniNote" onclick="go('signals')"></button><div id="miniBody"></div><button id="mJump" onclick="go('overview')">Full dashboard ↗</button></div>
 <dialog id="whatChanged111" aria-labelledby="changeTitle111">
   <div class="spread">
-    <div><small>Asterlane 1.0.0rc23 · Build 148</small><h2 id="changeTitle111">What changed</h2></div>
+    <div><small>Asterlane 1.0.0rc24 · Build 149</small><h2 id="changeTitle111">What changed</h2></div>
     <button id="closeChanges111">Close</button>
   </div>
   <div class="releaseSwitch" role="group" aria-label="Change source">
@@ -8767,6 +8763,8 @@ body.mini #head .brand span {
   <button id="openSample130" aria-haspopup="dialog">Inspect measurements</button>
   <div id="releasePanel111">
     <div id="buildNotes111">
+      <h3>Build 148 → 149</h3>
+      <p>Read battery reserve, adapter coverage, demand and signed flow independently. The five-minute change and protection stage are separate from the latest sample.</p>
       <h3>Build 147 → 148</h3>
       <p>Follow the selected power source and its recovery, compare observed energy and inspect component estimates. An optional two-second Apple diagnostic requires local authorization.</p>
       <h3>Build 146 → 147</h3>
@@ -10859,7 +10857,8 @@ const send = (op, value = '', fields = {}) =>
     return clockAhead(t, now) ? 'Clock mismatch' : Math.max(0, Math.round(now - t)) + 's ago'
   },
   stamp = (t) => new Date(t * 1000).toLocaleTimeString(),
-  detail = (a, b) => '<div class="spread detail"><span>' + esc(a) + '</span><b>' + esc(b) + '</b></div>',
+  detail = (a, b, key) => '<div class="spread detail"><span>' + esc(a) + '</span>' +
+    (['input','load','net'].includes(key) ? power143.metric(power143.read(),key,b) : '<b>' + esc(b) + '</b>') + '</div>',
   card = (h, c) => '<div class="card"><h2>' + h + '</h2>' + c + '</div>',
   meter = (v, c = 'good') =>
     '<div class="meter ' + c + '"><i style="width:' + Math.max(0, Math.min(100, v)) + '%"></i></div>'
@@ -11014,7 +11013,7 @@ function fresh(ingesting = false) {
   const expired = previousInference &&
     (previousInference.rate !== output.rate || previousInference.status !== output.status)
   previousInference = output
-  $('changeBrand111').title = 'What changed in Asterlane 1.0.0rc23 · Build 148 · ' +
+  $('changeBrand111').title = 'What changed in Asterlane 1.0.0rc24 · Build 149 · ' +
     (stale ? 'Readings stale' : 'Receiving readings')
   $('live').textContent = stale ? 'STALE' : 'LIVE'
   // Ingestion already schedules one paint, including the board, downloads and header.
@@ -11657,9 +11656,10 @@ function auditDisk() {
 
 let frozenContext109 = null
 
-function workCells109(entries) {
-  return '<div class="workCells109">' + entries.map(([name, value, note]) =>
-    '<div><small>' + esc(name) + '</small><strong>' + esc(String(value ?? 'Unknown')) +
+function workCells109(entries, power = null) {
+  return '<div class="workCells109">' + entries.map(([name, value, note], i) =>
+    '<div><small>' + esc(name) + '</small><strong' +
+    (power ? power143.attrs(power,power143.metricKeys[i]) : '') + '>' + esc(String(value ?? 'Unknown')) +
     '</strong><span>' + esc(note) + '</span></div>').join('') + '</div>'
 }
 
@@ -11745,14 +11745,14 @@ function continuityBalance109() {
   const scope = jobs == null ? 'Managed activity unavailable' : jobs + ' registered jobs running'
   const response = reductions != null ? reductions + ' active priority reductions · ' +
     s.control.pins.length + ' manual protections' : 'Priority readback unavailable'
-  const stage = plan && fresh && !status ? 'Stage ' + plan.stage + ' · ' + plan.why : 'Power policy unavailable'
+  const stage = plan && fresh && !status ? power143.policy(plan) : 'Power policy unavailable'
   const next = power143.diagnosis(reading)
   $('continuityBalance109').innerHTML = '<div class="spread"><h2>Power balance</h2><small>' +
     esc(age) + '</small></div>' + workCells109([
       [!status && b.ac === true ? 'AC input' : 'Input', display.input, !status && b.rated != null ? w(b.rated) + ' rated' : 'Rating unavailable'],
       ['Host demand', display.load, 'Whole system'],
       ['Battery flow', display.signed, label],
-    ]) +
+    ], reading) +
     '<p><b>' + esc(stage) + '</b></p><p>' + esc(scope + ' · ' + response) +
     '</p><p>' + esc(jobs === 0 && reductions === 0 ? 'No registered work to shed. ' + next : next) +
     '</p>' + (plan?.stage && fresh && !status ? '<small>Release review · 90 s stable at target or a confirmed plateau. A hold alone does not establish savings.</small>' : '')
@@ -13111,33 +13111,16 @@ function batteryFlow109(b) {
   if (!Number.isFinite(b?.net))
     return { label: 'Flow unknown', conflict: false, signed: '—', out: false }
   const conflict = Number.isFinite(b.current) && b.current * b.net < 0
-  const signed = (b.net > 0 ? '+' : '') + w(b.net)
+  const tiny = b.net !== 0 && Math.abs(b.net) < 0.05
+  const signed = tiny ? (b.net > 0 ? '+<0.1 W' : '−<0.1 W') : (b.net > 0 ? '+' : '') + w(b.net)
   const label = conflict ? 'Conflicting flow' : b.net === 0 ? 'Balanced'
     : (b.net < 0 ? 'Supplying ' : 'Gaining ') + (Math.abs(b.net) < 0.05 ? '<0.1 W' : w(Math.abs(b.net)))
   return { label, signed, conflict, out: !conflict && b.net < 0 }
 }
 function power46() {
-  const b = s.power,
-    p = s.chargePlan,
-    reading = power143.read(),
-    unavailable = reading.status,
-    {when,summary} = reading
-  const source = b.ac ? 'AC' : b.ac === false ? 'Battery' : 'Source unknown'
-  const lines = [
-    pc(b.level) + ' ' + (b.arrow || '') + ' ' + (b.trend || '') + ' · ' + source + ' · ' + reading.label,
-    'In ' + w(b.input),
-    'Use ' + w(b.load),
-    'Flow ' + reading.signed +
-      (b.change5 != null ? ' · ' + (b.change5 > 0 ? '+' : '') + b.change5 + ' pts / 5m' : ''),
-    (b.condition || 'Health unknown') + ' ' + (b.maximum || ''),
-    p?.stage ? p.why + ' · ' + p.target + '% goal' : 'Power ↗',
-  ]
-  $('watts46').classList.toggle('deficit', !unavailable && (b.trend === 'Falling' || (reading.direction === 'out' && b.ac) || distress124('battery')))
-  $('watts46').innerHTML =
-    unavailable ? '<b>' + esc(when || 'Power') + ' · ' + esc(unavailable) + '</b><span>' +
-      esc(when ? reading.values : summary) + '</span>' : lines
-      .map((x, i) => (i === 0 || i === 3 ? '<b>' + esc(x) + '</b>' : '<span>' + esc(x) + '</span>'))
-      .join('')
+  const strip = $('watts46')
+  const html = power143.strip()
+  if (strip.dataset.render !== html) updateLiveRegion(strip,html)
   const n = Object.values(s.inventory?.rows || {}).filter((x) => x.flags.length).length
   $('manage46').textContent = 'Processes' + (n ? ' · ' + n : '')
   $('manage46').title = n + ' review flags · show live controls'
@@ -14035,14 +14018,15 @@ const boardMap = (() => {
       const cue = meter ? signal115(metric,amount) : null
       const face = key === 'board' ? '<span class="hm-die" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' : ''
       return '<button type="button" class="hm-node hm-'+key+'" data-key="'+key+'" aria-pressed="'+(key===selected)+
-        '" onclick="boardMap.inspect(\''+key+'\')">' + face + '<span>'+(face?'':icon(key))+name[key]+'</span><strong>'+
+        '" onclick="boardMap.inspect(\''+key+'\')">' + face + '<span>'+(face?'':icon(key))+name[key]+'</span><strong'+(key==='power' && ready ? power143.attrs(supply,'load') : '')+'>'+
         esc(value)+'</strong><small>'+esc(note)+'</small>'+(meter ? '<i class="hm-meter" aria-hidden="true"><i style="width:'+amount+
         '%;background:'+esc(cue.tone)+'"></i></i>' : '')+'</button>'
     }
     const [,,why,stats,tabIndex,resource] = parts[selected]
     const cache = selected==='cpu' ? coreGroups.map(l=>'<li>'+esc(l.name || 'CPU')+' · L1 instruction '+esc(count(l.l1i/1024,'KiB'))+
       ' · L1 data '+esc(count(l.l1d/1024,'KiB'))+' · L2 '+esc(count(l.l2/1048576,'MiB'))+' per '+esc(count(l.coresPerL2,'cores'))+'</li>').join('') : ''
-    const detail = stats.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v ?? 'Unreported')+'</dd></div>').join('')
+    const detail = stats.map(([k,v],i)=>'<div><dt>'+esc(k)+'</dt><dd'+
+      (selected==='power' && ready ? power143.attrs(supply,power143.metricKeys[i]) : '')+'>'+esc(v ?? 'Unreported')+'</dd></div>').join('')
     const traces = '<svg class="hm-traces" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+
       [13,38,62,87].map((y,i)=>[1,-1].map(dx=>'<path data-lit="'+(selected==='board'||selected===(dx===1?['power','cooling','disk','network']:['cpu','gpu','ram','media'])[i])+
         '" d="M50 50 H'+(50+dx*12)+' L'+(50+dx*17)+' '+(y<50?45:55)+' V'+y+' H'+(50+dx*28)+'"/>').join('')).join('')+'</svg>'
@@ -14376,13 +14360,13 @@ function powerBody71(b, p, inline) {
     details([
       ['Charge trend', b.history],
       ['Present flow', label],
-      ['Controller state', b.now],
+      ['Controller charge flag', yes(b.charging)],
       ['Condition', b.condition],
       ['Maximum capacity', b.maximum],
       ['Cycles', b.cycles],
       ['Adapter rating', w(b.rated)],
       [(when ? 'Last input / demand' : 'Input / demand'), display.input + ' / ' + display.load],
-      [when ? 'Last reported flow' : 'Reported flow', display.signed],
+      [when ? 'Last reported flow' : 'Reported flow', display.signed, 'net'],
       ['Instant current', num(b.current, 0, ' mA')],
       ['Change over 5 min', num(b.change5, 0, ' pts')],
       ['Recent average', w(p?.mean)],
@@ -14390,7 +14374,7 @@ function powerBody71(b, p, inline) {
       ['Health update', ago(b.healthAt)],
       ['Temperature', num(b.temp, 1, ' °C')],
       ['Managed work', p ? 'Stage ' + p.stage + ' of 3' : 'Unknown'],
-      ['Policy', p?.why],
+      ['Policy', power143.policy(p)],
       ['Power evidence', status || !p?.evidence ? 'Awaiting fresh data' :
         p.evidence.count + ' readings over ' + p.evidence.span + ' s'],
       ['Raw gap to full', status ? '—' : num(p?.evidence?.deficit, 0, ' mAh')],
@@ -15417,11 +15401,11 @@ function compactTiles(b, pressure, stale) {
     tile('GPU', pc(s.gpu), gb(s.gpuMem) + ' shared', 'gpu', signal115('gpu', s.gpu).tone, 'system') +
     tile('CPU', pc(s.cpu), s.cores + ' logical cores', 'cpu', signal115('cpu', s.cpu).tone, 'jobs') +
     tile(
-      stale ? 'Battery' : 'Battery · ' + pc(b.level) + (b.arrow || ''),
+      stale ? 'Battery' : 'Battery · ' + pc(b.level),
       power.when ? power.display.signed : stale || power.signed,
       power.when || (stale ? powerLast() : power.age),
       'net',
-      stale || power.direction === 'unknown' ? 'var(--note102)' : signal115('net', b.net).tone,
+      power143.flowCue(power).tone,
       'system',
     )
   )
@@ -15632,9 +15616,9 @@ function paintCore() {
         details([
           ['Connected', yes(b.ac)],
           ['Adapter rating', w(b.rated)],
-          ['Measured input', w(b.input)],
-          ['System demand', w(b.load)],
-          ['Reported flow', w(b.net)],
+          ['Measured input', watts.input, 'input'],
+          ['System demand', watts.load, 'load'],
+          ['Reported flow', watts.signed, 'net'],
           ['Instant current', num(b.current, 0, ' mA')],
           ['Change over 5 min', num(b.change5, 0, ' pts')],
         ]) +
@@ -17478,7 +17462,7 @@ function render61() {
     'CPU · ' + pc(s.cpu),
     'GPU · ' + pc(s.gpu),
     'Disk · ' + rate(s.read) + ' read / ' + rate(s.write) + ' write',
-    'Battery · ' + (powerStatus() || pc(s.power.level) + ' · ' + (s.power.now || 'Power status pending')),
+    'Battery · ' + (powerStatus() || pc(s.power.level) + ' · ' + power143.read().label),
     f
       ? 'Network · ↓ ' + sum(2) + ' receiving / ↑ ' + sum(3) + ' sending'
       : 'Network · awaiting flow counters',
@@ -17626,13 +17610,7 @@ function seedSensors(sensors) {
     s.cores + ' logical cores',
     s.gpuMem == null ? 'Shared memory' : gb(s.gpuMem) + ' shared',
     pc((100 * s.local[1]) / s.local[0]) + ' available',
-    stale ? powerLast() : p.arrow
-      ? p.arrow + ' ' + p.now
-      : p.ac
-        ? 'External power'
-        : p.ac === false
-          ? 'On battery'
-          : 'Power source unknown',
+    stale ? powerLast() : power143.read().label,
     '↑ ' + rate52(s.physicalTx),
   ]
   for (let i of [0, 1, 2, 4]) {
@@ -19048,12 +19026,17 @@ function inspectPeek126(button) {
   panel46(group.map(([pid]) => pid))
 }
 function mini42(tiles, lead, top) {
-  const peek = (id, key, label, v) => {
+  const peek = (id, key, label, v, power = null) => {
+    let value = esc(v)
+    if (power && !power.status) {
+      value = id === 'flow' ? power143.metric(power,'net',power.signed)
+        : power143.metric(power,'input',power.input)+' / '+power143.metric(power,'load',power.load)
+    }
     const metric = id === 'cpuTop' ? 4 : id === 'memory' ? 6 : null
     const action = metric || id === 'connections' ? 'inspectPeek126(this)' : 'go(&quot;' + key + '&quot;)'
     const revision = metric ? ' data-revision="' + esc(JSON.stringify(compactGroup126(metric))) + '"' : ''
     return '<button class="peek" data-key="' + id + '"' + revision + ' onclick="' + action + '">' +
-      esc(label) + '<b>' + esc(v) + ' ↗</b></button>'
+      esc(label) + '<b>' + value + ' ↗</b></button>'
   }
   let content
   if (miniPage === 0) {
@@ -19085,11 +19068,12 @@ function mini42(tiles, lead, top) {
       peek('shares', 'storage', 'Mounted shares', mountedCount95()) +
       (s.portable ? '' : peek('running', 'queue', 'Running tasks', s.queue.filter((j) => j.state === 'Running').length))
   } else {
-    const {status,display,when} = power143.read()
+    const reading = power143.read()
+    const {status,display,when} = reading
     const waiting = !when && status
     content = miniLead() +
-      peek('input', 'system', when ? 'Last input / demand' : 'Input / demand', waiting || display.input + ' / ' + display.load) +
-      peek('flow', 'system', when ? 'Last battery flow' : 'Battery flow', waiting || display.signed) +
+      peek('input', 'system', when ? 'Last input / demand' : 'Input / demand', waiting || display.input + ' / ' + display.load, reading) +
+      peek('flow', 'system', when ? 'Last battery flow' : 'Battery flow', waiting || display.signed, reading) +
       peek('thermal', 'overview', 'Thermal · ' + (current85() ? s.thermal ?? 'Unknown' : 'Stale'), thermal142.compactSummary()) +
       peek('ram', 'continuity', 'RAM headroom', gb(s.continuity.head)) +
       peek('findings', 'signals', 'Findings', assessment().count ?? 'Unknown')
@@ -20594,10 +20578,10 @@ ref84.insertAdjacentHTML(
   '<details id="legend84"><summary onclick="event.stopPropagation()">Reading the workload table</summary></details>',
 )
 $('legend84').append(ref84)
-const named84 = (label, value, detail = '') =>
+const named84 = (label, value, detail = '', power = null) =>
   '<div class="unit84"><small>' +
   esc(label) +
-  '</small><strong>' +
+  '</small><strong' + (power?.tones ? power143.attrs(power,'net') : '') + '>' +
   esc(value) +
   '</strong>' +
   (detail ? '<span>' + esc(detail) + '</span>' : '') +
@@ -21019,7 +21003,7 @@ function mini84() {
       card.dataset.state = signal.state
       coverage = signal.reason + ' · Compressed memory history · ' + coverage
     } else {
-      const signal = signal115(key, key === 'net' ? s.power.net : s[key])
+      const signal = key === 'net' ? power143.flowCue(power143.read()) : signal115(key, s[key])
       card.dataset.state = signal.state
       coverage = signal.label + ' · ' + coverage
     }
@@ -21038,10 +21022,11 @@ function miniLead() {
     head = named84('Interface traffic ↓', rate52(s.physicalRx), '↑ ' + rate52(s.physicalTx))
     plot = graph84()
   } else {
-    const {b,status,label,age,reserve,when} = power143.read()
+    const reading = power143.read()
+    const {b,status,label,age,reserve,when} = reading
     const source = b.ac === true ? powerPaths.current()?.name || 'Plugged in' : b.ac === false ? 'On battery' : 'Source unknown'
     head = named84(status ? 'Battery' : pc(b.level) + ' · ' + source, label,
-      status ? when || powerLast() : [age,reserve || b.condition].filter(Boolean).join(' · '))
+      status ? when || powerLast() : [age,reserve || b.condition].filter(Boolean).join(' · '), reading)
     const signal = signal115('level', status ? null : b.level)
     plot = dial84(status ? null : b.level, 'charge', signal.tone)
   }
@@ -29189,12 +29174,15 @@ html body #balance109 .pi143-arrow:is([data-dir=unknown],[data-dir=balanced]) {
   background:none;
   border-block-start:2px dotted var(--edge);
 }
-html body #balance109 [data-state=in] :is(.pi143-arrow:nth-child(4),.pi143-node:nth-child(5) b) {
-  color:var(--action);
-}
-html body #balance109 [data-state=out] :is(.pi143-arrow:nth-child(4),.pi143-node:nth-child(5) b) {
-  color:var(--watch109);
-}
+html body #balance109 [data-state=in] .pi143-arrow:nth-child(4) {color:var(--action)}
+html body #balance109 [data-state=out] .pi143-arrow:nth-child(4) {color:var(--danger109)}
+/* Power values keep their own meaning inside buttons, compact tiles and selected panels. */
+[data-signal][data-tone=good] {--power-ink:var(--action)}
+[data-signal][data-tone=bad] {--power-ink:var(--danger109)}
+[data-signal][data-tone=caution] {--power-ink:var(--watch109)}
+[data-signal][data-tone=neutral] {--power-ink:var(--secondary)}
+html body [data-signal][data-tone] {color:var(--power-ink) !important}
+#watts46 [data-signal] {white-space:nowrap;font-variant-numeric:tabular-nums}
 @container (max-width:660px) {
   #balance109 .pi143-flow {grid-template-columns:1fr .28fr 1fr .28fr 1fr;gap:5px}
   html body #balance109 .pi143-meta {
@@ -29393,6 +29381,59 @@ const power143 = (() => {
     port:'M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7Zm0 5h10',
   }
   const icon = key => '<svg viewBox="0 0 24 24" class="pi143-icon" aria-hidden="true"><path d="' + ink[key] + '"/></svg>'
+  // A low battery can be charging. Evaluate reserve and signed flow separately.
+  function signals(b, status) {
+    const neutral = {level:'neutral',input:'neutral',load:'neutral',net:'neutral'}
+    if (status) return neutral
+    const {low,urgent} = s.diagnosis?.limits || {}
+    const configured = valid(urgent) && urgent < low && valid(low) && low <= 100
+    const level = b.level <= (configured ? urgent : 10) ? 'bad' :
+      b.level <= (configured ? low : 20) ? 'caution' : 'good'
+    const net = b.net < 0 ? 'bad' : b.net > 0 ? 'good' : 'neutral'
+    if (b.ac !== true) return {...neutral,level,net}
+    const offer = powerPaths.current()?.watts
+    const rating = valid(b.rated) && b.rated > 0 && b.rated <= 500 &&
+      (!offer || Math.abs(offer - b.rated) <= 1) ? b.rated : null
+    const input = b.net < 0 ? (b.input > 0 ? 'caution' : 'bad') : b.input > 0 ? 'good' : 'neutral'
+    const load = rating && b.load > rating ? 'bad' :
+      b.net < 0 || (rating && b.load >= .9 * rating) ? 'caution' : input
+    return {level,input,load,net}
+  }
+  const metricKeys = ['input','load','net']
+  function attrs(r,key) {
+    return ' data-signal="'+key+'" data-tone="'+r.tones[key]+'"'
+  }
+  function metric(r,key,value) {
+    return '<b'+attrs(r,key)+'>'+esc(value)+'</b>'
+  }
+  function flowCue(r) {
+    const tone = r.tones.net
+    const color = {good:'--action',bad:'--danger109',neutral:'--secondary'}[tone]
+    return {state:tone==='bad' ? 'high' : tone==='good' ? 'normal' : 'unknown',
+      tone:'var('+color+')',label:r.label}
+  }
+  function policy(plan) {
+    if (!plan) return 'Policy unavailable'
+    const why = String(plan.why || '').replace(/^Stage [0-9]+(?: retained)? · /,'')
+    return ['Stage '+plan.stage,why].filter(Boolean).join(' · ')
+  }
+  function strip() {
+    const r = read(), {b,status,when,held} = r
+    const text = v => '<span>'+esc(v)+'</span>'
+    if (status) return text(when ? when+' · '+status : status)+text(when ? r.values : r.summary)
+    const plan = s.chargePlan
+    const source = b.ac === true ? 'AC' : b.ac === false ? 'Battery' : 'Source unknown'
+    const state = {in:'Charging',out:'Discharging',balanced:'Balanced'}[r.direction]
+    const delta = b.change5
+    const history = finite(delta) && Math.abs(delta) <= 100 ?
+      text('5 min · '+(delta>0?'+':'')+delta+(Math.abs(delta)===1?' pt':' pts')) : ''
+    return metric(r,'level',pc(b.level)) + text(source) + metric(r,'net',state+' '+r.signed) +
+      metric(r,'input','Input '+r.input) + metric(r,'load','Demand '+r.load) +
+      (held ? text(r.age) : '') + history +
+      text(b.condition || b.maximum ? ['Health',b.condition,b.maximum].filter(Boolean).join(' ') : 'Health unknown') +
+      text(plan?.stage ? 'Protection '+plan.stage+(finite(plan.target)?' · '+plan.target+'% goal':'') : 'Power ↗')
+  }
+
   function read() {
     const b = s.power, info = b.intelligence || {}
     const now = Math.max(s.ts,Date.now()/1000)
@@ -29435,7 +29476,7 @@ const power143 = (() => {
       : {input,load,signed}
     const values = 'Input ' + display.input + ' · Demand ' + display.load + ' · Flow ' + display.signed
     const summary = when ? when + ' · ' + values : powerLast()
-    return {b,info,status,age,flow,codes,average,reserve,direction,label,input,load,signed,display,when,summary,values,
+    return {b,info,status,held,tones:signals(b,status),age,flow,codes,average,reserve,direction,label,input,load,signed,display,when,summary,values,
       portsFresh:recent(info.portAt,45)}
   }
 
@@ -29444,21 +29485,22 @@ const power143 = (() => {
     const {b,status,age,average,reserve,direction,when} = r
     const {input,load,signed} = r.display
     const ac = !status && b.ac === true ? 'AC input' : 'Input'
-    const source = powerPaths.current()?.name || (b.ac === false ? 'On battery' : valid(b.rated) && b.rated > 0 ? rated(b.rated) + ' rated' : 'From adapter')
+    const source = b.ac === true && direction === 'out' ? (b.input ? 'Partial supply' : 'No input') : powerPaths.current()?.name || (b.ac === false ? 'On battery' : valid(b.rated) && b.rated > 0 ? rated(b.rated) + ' rated' : 'From adapter')
     const battery = {in:'Gaining charge',out:'Supplying Mac',balanced:'Balanced',unknown:'Unconfirmed'}[direction]
     const cell = (key,title,value,sub) => '<span class="pi143-node"><span>' + icon(key) + esc(title) +
-      '</span><b>' + esc(value) + '</b><span>' + esc(sub) + '</span></span>'
+      '</span>' + metric(r,key,value) + '<span>' + esc(sub) + '</span></span>'
     const arrow = dir => '<span aria-hidden="true" class="pi143-arrow" data-dir="' + dir + '"></span>'
     const alert = r.codes.has('reconnections') || r.codes.has('source_changes')
     const summary = status ? when || 'Awaiting sample' : alert ? 'Check connection' : reserve ? '≈ ' + reserve :
       average && !average.mixed ? 'Avg in ' + w(average.input) : r.label
     const note = status || age
     const label = [when || age,ac + ' ' + input, 'System demand ' + load,'Battery flow ' + signed,
-      r.label, when ? '' : summary,'Inspect power sources and battery history'].filter(Boolean).join('. ')
+      status && !when ? '' : r.label, when || summary === r.label ? '' : summary,'Inspect power sources and battery history'].filter(Boolean).join('. ')
     const html = '<span class="pi143-flow" data-state="' + direction + '">' +
       cell('input',ac,input,when ? 'Last sample' : status ? 'Unconfirmed' : source) +
       arrow(direction !== 'unknown' && b.ac === true && b.input > 0 && valid(b.input) && valid(b.load) ? 'in' : 'unknown') +
-      cell('load','Demand',load,when ? 'Last sample' : 'System total') +
+      cell('load','Demand',load,when ? 'Last sample' : r.tones.load === 'bad' ? 'Over rating' :
+        r.tones.load === 'caution' ? (direction === 'out' ? 'Battery assist' : 'Near rating') : 'System total') +
       arrow(!status && valid(b.load) ? direction : 'unknown') +
       cell('net','Battery flow',signed,when ? 'Last sample' : battery) +
       '<span class="pi143-meta"><span>' + esc(note) + '</span><strong>' + esc(summary) + '</strong>' +
@@ -29532,12 +29574,12 @@ const power143 = (() => {
 
   function detail() {
     const r = read(), a = r.average
-    const amounts = (title, values, role = 'cell') => '<div role="row"><strong role="rowheader">' + esc(title) + '</strong>' +
-      values.map(v => '<span role="' + role + '">' + esc(v) + '</span>').join('') + '</div>'
+    const amounts = (title, values, role = 'cell', snapshot = false) => '<div role="row"><strong role="rowheader">' + esc(title) + '</strong>' +
+      values.map((v,i) => '<span role="' + role + '"' + (snapshot ? attrs(r,metricKeys[i]) : '') + '>' + esc(v) + '</span>').join('') + '</div>'
     return '<div class="pi143-details"><div class="pi143-title"><h2>Power intelligence</h2><small>' +
       esc(r.age) + '</small></div><div class="pi143-comparison" role="table" aria-label="Snapshot and interval power in watts">' +
       amounts('Power', ['Input','Demand','Battery flow'],'columnheader') +
-      amounts(r.when ? 'Last sample' : 'Snapshot', [r.display.input,r.display.load,r.display.signed]) +
+      amounts(r.when ? 'Last sample' : 'Snapshot', [r.display.input,r.display.load,r.display.signed],'cell',true) +
       (a ? amounts((a.mixed ? 'Mixed · ' : 'Avg · ') + Math.round(a.seconds) + ' s',[w(a.input),w(a.load),(a.net > 0 ? '+' : '') + w(a.net)]) : '') +
       '</div><small>' + (a ? esc((a.mixed ? 'Historical interval spanning a source change. ' : '') + a.count + (a.count === 1 ? ' sample ending ' : ' samples ending ') + stamp(a.at)) + '. Average flow is input minus demand.' :
         'Waiting for paired energy counters.') + ' Held means the source has not refreshed.</small>' +
@@ -29545,7 +29587,7 @@ const power143 = (() => {
       '<p class="pi143-advice" data-state="' + r.direction + '">' + esc(diagnosis(r)) + '</p>' +
       powerPaths.panel(r) + powerSignals(r) + '<details class="sourceRaw148"><summary>Port counters and adapter observations</summary>' + connections(r) + events(r.info) + '</details>' + '</div>'
   }
-  return {read,overview,detail,diagnosis}
+  return {read,overview,detail,diagnosis,strip,policy,attrs,metric,metricKeys,flowCue}
 })()
 // Separate clocks for charge, pack health, configured policies and active OS state.
 function powerSignals(r) {

@@ -284,10 +284,10 @@ ref84.insertAdjacentHTML(
   '<details id="legend84"><summary onclick="event.stopPropagation()">Reading the workload table</summary></details>',
 )
 $('legend84').append(ref84)
-const named84 = (label, value, detail = '') =>
+const named84 = (label, value, detail = '', power = null) =>
   '<div class="unit84"><small>' +
   esc(label) +
-  '</small><strong>' +
+  '</small><strong' + (power?.tones ? power143.attrs(power,'net') : '') + '>' +
   esc(value) +
   '</strong>' +
   (detail ? '<span>' + esc(detail) + '</span>' : '') +

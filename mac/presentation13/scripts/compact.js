@@ -331,7 +331,7 @@ function mini84() {
       card.dataset.state = signal.state
       coverage = signal.reason + ' · Compressed memory history · ' + coverage
     } else {
-      const signal = signal115(key, key === 'net' ? s.power.net : s[key])
+      const signal = key === 'net' ? power143.flowCue(power143.read()) : signal115(key, s[key])
       card.dataset.state = signal.state
       coverage = signal.label + ' · ' + coverage
     }
@@ -350,10 +350,11 @@ function miniLead() {
     head = named84('Interface traffic ↓', rate52(s.physicalRx), '↑ ' + rate52(s.physicalTx))
     plot = graph84()
   } else {
-    const {b,status,label,age,reserve,when} = power143.read()
+    const reading = power143.read()
+    const {b,status,label,age,reserve,when} = reading
     const source = b.ac === true ? powerPaths.current()?.name || 'Plugged in' : b.ac === false ? 'On battery' : 'Source unknown'
     head = named84(status ? 'Battery' : pc(b.level) + ' · ' + source, label,
-      status ? when || powerLast() : [age,reserve || b.condition].filter(Boolean).join(' · '))
+      status ? when || powerLast() : [age,reserve || b.condition].filter(Boolean).join(' · '), reading)
     const signal = signal115('level', status ? null : b.level)
     plot = dial84(status ? null : b.level, 'charge', signal.tone)
   }

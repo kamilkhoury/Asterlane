@@ -24,13 +24,7 @@ function seedSensors(sensors) {
     s.cores + ' logical cores',
     s.gpuMem == null ? 'Shared memory' : gb(s.gpuMem) + ' shared',
     pc((100 * s.local[1]) / s.local[0]) + ' available',
-    stale ? powerLast() : p.arrow
-      ? p.arrow + ' ' + p.now
-      : p.ac
-        ? 'External power'
-        : p.ac === false
-          ? 'On battery'
-          : 'Power source unknown',
+    stale ? powerLast() : power143.read().label,
     '↑ ' + rate52(s.physicalTx),
   ]
   for (let i of [0, 1, 2, 4]) {

@@ -140,12 +140,17 @@ function inspectPeek126(button) {
   panel46(group.map(([pid]) => pid))
 }
 function mini42(tiles, lead, top) {
-  const peek = (id, key, label, v) => {
+  const peek = (id, key, label, v, power = null) => {
+    let value = esc(v)
+    if (power && !power.status) {
+      value = id === 'flow' ? power143.metric(power,'net',power.signed)
+        : power143.metric(power,'input',power.input)+' / '+power143.metric(power,'load',power.load)
+    }
     const metric = id === 'cpuTop' ? 4 : id === 'memory' ? 6 : null
     const action = metric || id === 'connections' ? 'inspectPeek126(this)' : 'go(&quot;' + key + '&quot;)'
     const revision = metric ? ' data-revision="' + esc(JSON.stringify(compactGroup126(metric))) + '"' : ''
     return '<button class="peek" data-key="' + id + '"' + revision + ' onclick="' + action + '">' +
-      esc(label) + '<b>' + esc(v) + ' ↗</b></button>'
+      esc(label) + '<b>' + value + ' ↗</b></button>'
   }
   let content
   if (miniPage === 0) {
@@ -177,11 +182,12 @@ function mini42(tiles, lead, top) {
       peek('shares', 'storage', 'Mounted shares', mountedCount95()) +
       (s.portable ? '' : peek('running', 'queue', 'Running tasks', s.queue.filter((j) => j.state === 'Running').length))
   } else {
-    const {status,display,when} = power143.read()
+    const reading = power143.read()
+    const {status,display,when} = reading
     const waiting = !when && status
     content = miniLead() +
-      peek('input', 'system', when ? 'Last input / demand' : 'Input / demand', waiting || display.input + ' / ' + display.load) +
-      peek('flow', 'system', when ? 'Last battery flow' : 'Battery flow', waiting || display.signed) +
+      peek('input', 'system', when ? 'Last input / demand' : 'Input / demand', waiting || display.input + ' / ' + display.load, reading) +
+      peek('flow', 'system', when ? 'Last battery flow' : 'Battery flow', waiting || display.signed, reading) +
       peek('thermal', 'overview', 'Thermal · ' + (current85() ? s.thermal ?? 'Unknown' : 'Stale'), thermal142.compactSummary()) +
       peek('ram', 'continuity', 'RAM headroom', gb(s.continuity.head)) +
       peek('findings', 'signals', 'Findings', assessment().count ?? 'Unknown')

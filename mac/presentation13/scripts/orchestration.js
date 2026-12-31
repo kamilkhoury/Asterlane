@@ -232,11 +232,11 @@ function compactTiles(b, pressure, stale) {
     tile('GPU', pc(s.gpu), gb(s.gpuMem) + ' shared', 'gpu', signal115('gpu', s.gpu).tone, 'system') +
     tile('CPU', pc(s.cpu), s.cores + ' logical cores', 'cpu', signal115('cpu', s.cpu).tone, 'jobs') +
     tile(
-      stale ? 'Battery' : 'Battery · ' + pc(b.level) + (b.arrow || ''),
+      stale ? 'Battery' : 'Battery · ' + pc(b.level),
       power.when ? power.display.signed : stale || power.signed,
       power.when || (stale ? powerLast() : power.age),
       'net',
-      stale || power.direction === 'unknown' ? 'var(--note102)' : signal115('net', b.net).tone,
+      power143.flowCue(power).tone,
       'system',
     )
   )
@@ -447,9 +447,9 @@ function paintCore() {
         details([
           ['Connected', yes(b.ac)],
           ['Adapter rating', w(b.rated)],
-          ['Measured input', w(b.input)],
-          ['System demand', w(b.load)],
-          ['Reported flow', w(b.net)],
+          ['Measured input', watts.input, 'input'],
+          ['System demand', watts.load, 'load'],
+          ['Reported flow', watts.signed, 'net'],
           ['Instant current', num(b.current, 0, ' mA')],
           ['Change over 5 min', num(b.change5, 0, ' pts')],
         ]) +

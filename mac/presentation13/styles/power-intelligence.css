@@ -67,12 +67,15 @@ html body #balance109 .pi143-arrow:is([data-dir=unknown],[data-dir=balanced]) {
   background:none;
   border-block-start:2px dotted var(--edge);
 }
-html body #balance109 [data-state=in] :is(.pi143-arrow:nth-child(4),.pi143-node:nth-child(5) b) {
-  color:var(--action);
-}
-html body #balance109 [data-state=out] :is(.pi143-arrow:nth-child(4),.pi143-node:nth-child(5) b) {
-  color:var(--watch109);
-}
+html body #balance109 [data-state=in] .pi143-arrow:nth-child(4) {color:var(--action)}
+html body #balance109 [data-state=out] .pi143-arrow:nth-child(4) {color:var(--danger109)}
+/* Power values keep their own meaning inside buttons, compact tiles and selected panels. */
+[data-signal][data-tone=good] {--power-ink:var(--action)}
+[data-signal][data-tone=bad] {--power-ink:var(--danger109)}
+[data-signal][data-tone=caution] {--power-ink:var(--watch109)}
+[data-signal][data-tone=neutral] {--power-ink:var(--secondary)}
+html body [data-signal][data-tone] {color:var(--power-ink) !important}
+#watts46 [data-signal] {white-space:nowrap;font-variant-numeric:tabular-nums}
 @container (max-width:660px) {
   #balance109 .pi143-flow {grid-template-columns:1fr .28fr 1fr .28fr 1fr;gap:5px}
   html body #balance109 .pi143-meta {

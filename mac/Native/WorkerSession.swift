@@ -129,7 +129,6 @@ extension Asterlane {
     let g = (d["gpu"] as? NSNumber)?.stringValue ?? "–"
     let cpu = (d["cpu"] as? NSNumber)?.intValue
     let space = (d["local"] as? [NSNumber])?.last?.doubleValue
-    let b = (d["power"] as? [String: Any])?["net"] as? Double
     let lead = ((d["diagnosis"] as? [String: Any])?["findings"] as? [[String: Any]])?.first
     let level = lead?["level"] as? String ?? "gray"
     let headline = lead?["title"] as? String ?? ""
@@ -139,18 +138,20 @@ extension Asterlane {
       : level == "amber"
         ? "🟠"
         : level == "violet" ? "🟣" : pressure == "Normal" ? "●" : pressure == "Elevated" ? "▲" : "!"
+    // The menu bar has room for reserve only. The dashboard labels the trend interval.
     var charge = ""
-    if let b = d["power"] as? [String: Any], let pct = b["level"] as? NSNumber,
-      let arrow = b["arrow"] as? String
+    if let power = d["power"] as? [String: Any], let pct = power["level"] as? NSNumber,
+      (0...100).contains(pct.doubleValue), let stamp = power["stamp"] as? Double,
+      (0...90).contains(Date().timeIntervalSince1970 - stamp)
     {
-      charge = pct.stringValue + "%" + arrow + " "
+      charge = pct.stringValue + "% "
     }
     let statusText =
       charge + "\(mark) \(pressure)  G \(g)%  "
       + (space.map { String(format: "%.1f GB", $0 / 1e9) } ?? "– GB") + (held ? "  Ⅱ" : "")
     let tip =
       "CPU \(cpu.map(String.init) ?? "–")% · GPU \(g)% · Memory \(pressure) · Battery "
-      + (b.map { String(format: "%+.1f W", $0) } ?? "unavailable")
+      + (charge.isEmpty ? "unavailable" : charge.trimmingCharacters(in: .whitespaces))
     let ctrl = d["control"] as? [String: Any]
     let count = priorityReadback(d, now: Date().timeIntervalSince1970)
     let priority = count.map { String($0) + " lowered" } ?? "Priority readback unavailable"

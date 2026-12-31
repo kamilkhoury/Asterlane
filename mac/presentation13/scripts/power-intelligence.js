@@ -11,6 +11,59 @@ const power143 = (() => {
     port:'M7 7h10a5 5 0 0 1 0 10H7A5 5 0 0 1 7 7Zm0 5h10',
   }
   const icon = key => '<svg viewBox="0 0 24 24" class="pi143-icon" aria-hidden="true"><path d="' + ink[key] + '"/></svg>'
+  // A low battery can be charging. Evaluate reserve and signed flow separately.
+  function signals(b, status) {
+    const neutral = {level:'neutral',input:'neutral',load:'neutral',net:'neutral'}
+    if (status) return neutral
+    const {low,urgent} = s.diagnosis?.limits || {}
+    const configured = valid(urgent) && urgent < low && valid(low) && low <= 100
+    const level = b.level <= (configured ? urgent : 10) ? 'bad' :
+      b.level <= (configured ? low : 20) ? 'caution' : 'good'
+    const net = b.net < 0 ? 'bad' : b.net > 0 ? 'good' : 'neutral'
+    if (b.ac !== true) return {...neutral,level,net}
+    const offer = powerPaths.current()?.watts
+    const rating = valid(b.rated) && b.rated > 0 && b.rated <= 500 &&
+      (!offer || Math.abs(offer - b.rated) <= 1) ? b.rated : null
+    const input = b.net < 0 ? (b.input > 0 ? 'caution' : 'bad') : b.input > 0 ? 'good' : 'neutral'
+    const load = rating && b.load > rating ? 'bad' :
+      b.net < 0 || (rating && b.load >= .9 * rating) ? 'caution' : input
+    return {level,input,load,net}
+  }
+  const metricKeys = ['input','load','net']
+  function attrs(r,key) {
+    return ' data-signal="'+key+'" data-tone="'+r.tones[key]+'"'
+  }
+  function metric(r,key,value) {
+    return '<b'+attrs(r,key)+'>'+esc(value)+'</b>'
+  }
+  function flowCue(r) {
+    const tone = r.tones.net
+    const color = {good:'--action',bad:'--danger109',neutral:'--secondary'}[tone]
+    return {state:tone==='bad' ? 'high' : tone==='good' ? 'normal' : 'unknown',
+      tone:'var('+color+')',label:r.label}
+  }
+  function policy(plan) {
+    if (!plan) return 'Policy unavailable'
+    const why = String(plan.why || '').replace(/^Stage [0-9]+(?: retained)? · /,'')
+    return ['Stage '+plan.stage,why].filter(Boolean).join(' · ')
+  }
+  function strip() {
+    const r = read(), {b,status,when,held} = r
+    const text = v => '<span>'+esc(v)+'</span>'
+    if (status) return text(when ? when+' · '+status : status)+text(when ? r.values : r.summary)
+    const plan = s.chargePlan
+    const source = b.ac === true ? 'AC' : b.ac === false ? 'Battery' : 'Source unknown'
+    const state = {in:'Charging',out:'Discharging',balanced:'Balanced'}[r.direction]
+    const delta = b.change5
+    const history = finite(delta) && Math.abs(delta) <= 100 ?
+      text('5 min · '+(delta>0?'+':'')+delta+(Math.abs(delta)===1?' pt':' pts')) : ''
+    return metric(r,'level',pc(b.level)) + text(source) + metric(r,'net',state+' '+r.signed) +
+      metric(r,'input','Input '+r.input) + metric(r,'load','Demand '+r.load) +
+      (held ? text(r.age) : '') + history +
+      text(b.condition || b.maximum ? ['Health',b.condition,b.maximum].filter(Boolean).join(' ') : 'Health unknown') +
+      text(plan?.stage ? 'Protection '+plan.stage+(finite(plan.target)?' · '+plan.target+'% goal':'') : 'Power ↗')
+  }
+
   function read() {
     const b = s.power, info = b.intelligence || {}
     const now = Math.max(s.ts,Date.now()/1000)
@@ -53,7 +106,7 @@ const power143 = (() => {
       : {input,load,signed}
     const values = 'Input ' + display.input + ' · Demand ' + display.load + ' · Flow ' + display.signed
     const summary = when ? when + ' · ' + values : powerLast()
-    return {b,info,status,age,flow,codes,average,reserve,direction,label,input,load,signed,display,when,summary,values,
+    return {b,info,status,held,tones:signals(b,status),age,flow,codes,average,reserve,direction,label,input,load,signed,display,when,summary,values,
       portsFresh:recent(info.portAt,45)}
   }
 
@@ -62,21 +115,22 @@ const power143 = (() => {
     const {b,status,age,average,reserve,direction,when} = r
     const {input,load,signed} = r.display
     const ac = !status && b.ac === true ? 'AC input' : 'Input'
-    const source = powerPaths.current()?.name || (b.ac === false ? 'On battery' : valid(b.rated) && b.rated > 0 ? rated(b.rated) + ' rated' : 'From adapter')
+    const source = b.ac === true && direction === 'out' ? (b.input ? 'Partial supply' : 'No input') : powerPaths.current()?.name || (b.ac === false ? 'On battery' : valid(b.rated) && b.rated > 0 ? rated(b.rated) + ' rated' : 'From adapter')
     const battery = {in:'Gaining charge',out:'Supplying Mac',balanced:'Balanced',unknown:'Unconfirmed'}[direction]
     const cell = (key,title,value,sub) => '<span class="pi143-node"><span>' + icon(key) + esc(title) +
-      '</span><b>' + esc(value) + '</b><span>' + esc(sub) + '</span></span>'
+      '</span>' + metric(r,key,value) + '<span>' + esc(sub) + '</span></span>'
     const arrow = dir => '<span aria-hidden="true" class="pi143-arrow" data-dir="' + dir + '"></span>'
     const alert = r.codes.has('reconnections') || r.codes.has('source_changes')
     const summary = status ? when || 'Awaiting sample' : alert ? 'Check connection' : reserve ? '≈ ' + reserve :
       average && !average.mixed ? 'Avg in ' + w(average.input) : r.label
     const note = status || age
     const label = [when || age,ac + ' ' + input, 'System demand ' + load,'Battery flow ' + signed,
-      r.label, when ? '' : summary,'Inspect power sources and battery history'].filter(Boolean).join('. ')
+      status && !when ? '' : r.label, when || summary === r.label ? '' : summary,'Inspect power sources and battery history'].filter(Boolean).join('. ')
     const html = '<span class="pi143-flow" data-state="' + direction + '">' +
       cell('input',ac,input,when ? 'Last sample' : status ? 'Unconfirmed' : source) +
       arrow(direction !== 'unknown' && b.ac === true && b.input > 0 && valid(b.input) && valid(b.load) ? 'in' : 'unknown') +
-      cell('load','Demand',load,when ? 'Last sample' : 'System total') +
+      cell('load','Demand',load,when ? 'Last sample' : r.tones.load === 'bad' ? 'Over rating' :
+        r.tones.load === 'caution' ? (direction === 'out' ? 'Battery assist' : 'Near rating') : 'System total') +
       arrow(!status && valid(b.load) ? direction : 'unknown') +
       cell('net','Battery flow',signed,when ? 'Last sample' : battery) +
       '<span class="pi143-meta"><span>' + esc(note) + '</span><strong>' + esc(summary) + '</strong>' +
@@ -150,12 +204,12 @@ const power143 = (() => {
 
   function detail() {
     const r = read(), a = r.average
-    const amounts = (title, values, role = 'cell') => '<div role="row"><strong role="rowheader">' + esc(title) + '</strong>' +
-      values.map(v => '<span role="' + role + '">' + esc(v) + '</span>').join('') + '</div>'
+    const amounts = (title, values, role = 'cell', snapshot = false) => '<div role="row"><strong role="rowheader">' + esc(title) + '</strong>' +
+      values.map((v,i) => '<span role="' + role + '"' + (snapshot ? attrs(r,metricKeys[i]) : '') + '>' + esc(v) + '</span>').join('') + '</div>'
     return '<div class="pi143-details"><div class="pi143-title"><h2>Power intelligence</h2><small>' +
       esc(r.age) + '</small></div><div class="pi143-comparison" role="table" aria-label="Snapshot and interval power in watts">' +
       amounts('Power', ['Input','Demand','Battery flow'],'columnheader') +
-      amounts(r.when ? 'Last sample' : 'Snapshot', [r.display.input,r.display.load,r.display.signed]) +
+      amounts(r.when ? 'Last sample' : 'Snapshot', [r.display.input,r.display.load,r.display.signed],'cell',true) +
       (a ? amounts((a.mixed ? 'Mixed · ' : 'Avg · ') + Math.round(a.seconds) + ' s',[w(a.input),w(a.load),(a.net > 0 ? '+' : '') + w(a.net)]) : '') +
       '</div><small>' + (a ? esc((a.mixed ? 'Historical interval spanning a source change. ' : '') + a.count + (a.count === 1 ? ' sample ending ' : ' samples ending ') + stamp(a.at)) + '. Average flow is input minus demand.' :
         'Waiting for paired energy counters.') + ' Held means the source has not refreshed.</small>' +
@@ -163,5 +217,5 @@ const power143 = (() => {
       '<p class="pi143-advice" data-state="' + r.direction + '">' + esc(diagnosis(r)) + '</p>' +
       powerPaths.panel(r) + powerSignals(r) + '<details class="sourceRaw148"><summary>Port counters and adapter observations</summary>' + connections(r) + events(r.info) + '</details>' + '</div>'
   }
-  return {read,overview,detail,diagnosis}
+  return {read,overview,detail,diagnosis,strip,policy,attrs,metric,metricKeys,flowCue}
 })()
