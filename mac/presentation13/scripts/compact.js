@@ -123,7 +123,7 @@ function design84() {
         ['Reply delay', s.wait, t.wait, ' s', Math.max(60, t.wait * 1.3), 'wait'],
         [
           'AC deficit',
-          !powerStatus() && s.power.ac && Number.isFinite(s.power.net) ? Math.max(0, -s.power.net) : null,
+          power143.read().direction !== 'unknown' && s.power.ac && Number.isFinite(s.power.net) ? Math.max(0, -s.power.net) : null,
           t.drain,
           ' W',
           Math.max(20, t.drain * 1.3),
@@ -350,10 +350,10 @@ function miniLead() {
     head = named84('Interface traffic ↓', rate52(s.physicalRx), '↑ ' + rate52(s.physicalTx))
     plot = graph84()
   } else {
-    const {b,status,label,age,reserve} = power143.read()
+    const {b,status,label,age,reserve,when} = power143.read()
     const source = b.ac === true ? 'Plugged in' : b.ac === false ? 'On battery' : 'Source unknown'
     head = named84(status ? 'Battery' : pc(b.level) + ' · ' + source, label,
-      status ? powerLast() : [age,reserve || b.condition].filter(Boolean).join(' · '))
+      status ? when || powerLast() : [age,reserve || b.condition].filter(Boolean).join(' · '))
     const signal = signal115('level', status ? null : b.level)
     plot = dial84(status ? null : b.level, 'charge', signal.tone)
   }

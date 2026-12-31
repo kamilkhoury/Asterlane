@@ -1,11 +1,11 @@
 function powerBody71(b, p, inline) {
-  const {status,label} = power143.read()
+  const {status,label,summary,display,when} = power143.read()
   if (status) b = { stamp: b.stamp, healthAt: b.healthAt }
   return (
     power143.detail() + '<div class="powerGrid71"><div>' +
     powerView70() +
     '</div><div><h2>Power &amp; continuity</h2>' +
-    (status ? note53('Power · ' + status + ' · ' + powerLast()) : '') +
+    (status ? note53('Power · ' + status + ' · ' + summary) : '') +
     pacing125(s.sentinel86, s.sentinel86?.lanes?.find(lane => remoteLane130(lane) && lane.state === 'Reading')
       || s.sentinel86?.lanes?.find(remoteLane130), false) +
     details([
@@ -16,8 +16,8 @@ function powerBody71(b, p, inline) {
       ['Maximum capacity', b.maximum],
       ['Cycles', b.cycles],
       ['Adapter rating', w(b.rated)],
-      ['Input / consumption', w(b.input) + ' / ' + w(b.load)],
-      ['Reported flow', w(b.net)],
+      [(when ? 'Last input / demand' : 'Input / demand'), display.input + ' / ' + display.load],
+      [when ? 'Last reported flow' : 'Reported flow', display.signed],
       ['Instant current', num(b.current, 0, ' mA')],
       ['Change over 5 min', num(b.change5, 0, ' pts')],
       ['Recent average', w(p?.mean)],

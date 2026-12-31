@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc19 · build 144
+# Asterlane desktop guide · 1.0.0rc20 · build 145
 
 ## Before you start
 
@@ -15,6 +15,10 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 145
+
+During an adapter change, a delayed reading or a brief sensor gap, **Last sample** identifies the time of the most recent complete set of watts. The numbers describe that instant only. Arrows, live flow advice and reserve estimates wait for a confirmed reading. The sampler keeps one set in memory for up to three minutes from its source time. It never fills a missing value with zero or combines numbers from different samples. The fallback never controls jobs. If no usable sample remains, check the status in the power strip and wait for an update. Charge percentage can still be available separately. When instantaneous current and the power snapshot point in different directions, **Conflicting readings** marks the uncertainty. The sign on a historical measurement describes that sample only.
 
 ### Build 144
 

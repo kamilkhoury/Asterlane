@@ -111,6 +111,33 @@ class PowerIntelligenceTests(unittest.TestCase):
             v = self.read(reading(now), {}, now)
         self.assertFalse(v["events"])
 
+    def test_display_history_does_not_refresh_or_fill_missing_values(self):
+        initial = self.read(reading(100), raw(10), 100)
+        expected = dict(stamp=100, input=80, load=120, net=-40)
+        self.assertEqual(initial["lastSample"], expected)
+        initial["lastSample"]["input"] = 0
+        missing = reading(110, input=None, rated=65)
+        incomplete = self.read(missing, {}, 111)
+        self.assertIsNone(missing["input"])
+        self.assertIsNone(incomplete["minutes"])
+        self.assertEqual(incomplete["lastSample"], expected)
+        self.assertEqual(incomplete["sourceChangedAt"], 111)
+        for r, now in [(reading(140, net=40), 140), (reading(260), 200), ({}, 280)]:
+            self.assertEqual(self.read(r, {}, now)["lastSample"], expected)
+        self.assertIsNone(self.read({}, {}, 281)["lastSample"])
+        recovered = self.read(reading(282, input=0, net=-120, ac=False), {}, 282)
+        self.assertEqual(recovered["lastSample"]["input"], 0)
+        self.assertIsNone(self.read({}, {}, 250)["lastSample"])
+
+    def test_transition_survives_event_list_rotation(self):
+        self.read(reading(100), {}, 100)
+        self.read(reading(100, rated=65), {}, 101)
+        for t in range(102, 130):
+            view = self.read(reading(100, rated=65), {}, t, t, port(t))
+        self.assertFalse(any(e["kind"] == "rating" for e in view["events"]))
+        self.assertEqual(view["sourceChangedAt"], 101)
+        self.assertEqual(view["lastSample"]["stamp"], 100)
+
     def test_sample_is_additive_and_private(self):
         r = reading(100)
         with patch.object(pi._ports, "read", return_value=(None, [])), \

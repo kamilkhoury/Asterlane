@@ -233,8 +233,8 @@ function compactTiles(b, pressure, stale) {
     tile('CPU', pc(s.cpu), s.cores + ' logical cores', 'cpu', signal115('cpu', s.cpu).tone, 'jobs') +
     tile(
       stale ? 'Battery' : 'Battery · ' + pc(b.level) + (b.arrow || ''),
-      stale || power.signed,
-      stale ? powerLast() : power.age,
+      power.when ? power.display.signed : stale || power.signed,
+      power.when || (stale ? powerLast() : power.age),
       'net',
       stale || power.direction === 'unknown' ? 'var(--note102)' : signal115('net', b.net).tone,
       'system',
@@ -252,7 +252,8 @@ function paintCore() {
   const b = s.power,
     a = s.ai,
     pressure = s.pressure || 'Unknown',
-    stale = powerStatus(),
+    watts = power143.read(),
+    stale = watts.status || (watts.direction === 'unknown' ? watts.label : ''),
     phase = inferenceDisplay(s)
   const groups = aggregate(s.jobs),
     leader = (k) => order(groups, k)[0],
@@ -440,7 +441,7 @@ function paintCore() {
           ['Thermal', s.thermal],
         ]),
       )
-    $('energy').innerHTML = stale ? card('Power · ' + stale, esc(powerLast())) :
+    $('energy').innerHTML = stale ? card('Power · ' + stale, esc(watts.summary)) :
       card(
         'Power path',
         details([

@@ -681,7 +681,7 @@ function priorityAudit109() {
 
 function continuityBalance109() {
   const b = s.power, plan = s.chargePlan, q = s.origin?.queue
-  const reading = power143.read(), {status,input,load,signed,label,age} = reading
+  const reading = power143.read(), {status,display,label,age} = reading
   const fresh = live13(s.ts, Date.now()/1000)
   const jobs = fresh && Array.isArray(q?.rows) ? q.rows.filter(r => r[4] === 'Running').length : null
   const reductions = confirmedReductions(s.control)
@@ -692,9 +692,9 @@ function continuityBalance109() {
   const next = power143.diagnosis(reading)
   $('continuityBalance109').innerHTML = '<div class="spread"><h2>Power balance</h2><small>' +
     esc(age) + '</small></div>' + workCells109([
-      [b.ac === true ? 'AC input' : 'Input', input, !status && b.rated != null ? w(b.rated) + ' rated' : 'Rating unavailable'],
-      ['Host demand', load, 'Whole system'],
-      ['Battery flow', signed, label],
+      [!status && b.ac === true ? 'AC input' : 'Input', display.input, !status && b.rated != null ? w(b.rated) + ' rated' : 'Rating unavailable'],
+      ['Host demand', display.load, 'Whole system'],
+      ['Battery flow', display.signed, label],
     ]) +
     '<p><b>' + esc(stage) + '</b></p><p>' + esc(scope + ' · ' + response) +
     '</p><p>' + esc(jobs === 0 && reductions === 0 ? 'No registered work to shed. ' + next : next) +

@@ -121,7 +121,7 @@ class Monitor:
         self.ports = {}
         self.events = deque(maxlen=24)
         self.discharge = deque(maxlen=180)
-        self.last = self.transition = None
+        self.last = self.transition = self.snapshot = None
 
     def _event(self, at, kind, port=None, count=1, before=None, after=None):
         self.events.appendleft(dict(at=at, kind=kind, port=port, count=count,
@@ -214,7 +214,16 @@ class Monitor:
                     if _valid(rated, 1) and demand > rated + 2:
                         notes.append("above_capacity")
                 minutes = self._minutes(r)
+        # Historical display only. Do not overwrite raw fields or renew time on a poll.
+        if (age is not None and age <= 180 and _valid(supply) and _valid(draw)
+                and _valid(flow, -500) and abs(supply - draw - flow) <= max(2, draw * .05)
+                and (self.snapshot is None or stamp > self.snapshot["stamp"])):
+            self.snapshot = dict(stamp=stamp, input=supply, load=draw, net=flow)
+        if self.snapshot and not 0 <= now - self.snapshot["stamp"] <= 180:
+            self.snapshot = None
         return dict(age=age, state=state, average=self.mean, adapters=_adapters(raw),
+                    lastSample=self.snapshot.copy() if self.snapshot else None,
+                    sourceChangedAt=self.transition,
                     ports=list(ports), portAt=port_at, events=events, diagnosis=notes,
                     minutes=minutes)
 

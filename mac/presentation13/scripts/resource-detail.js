@@ -5,7 +5,9 @@ function open61(i, query = '') {
   $('order61').value = 'usage'
   $('resource61').hidden = false
   render61()
-  $('resource61').scrollIntoView({ block: 'nearest' })
+  const panel = $('resource61')
+  panel.style.scrollMarginTop = Math.ceil($('head').getBoundingClientRect().bottom + 12) + 'px'
+  panel.scrollIntoView({ block: 'start' })
 }
 function activity61(i) {
   const o = s.origin || {},

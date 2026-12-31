@@ -235,8 +235,10 @@ function ask(q) {
       ' requested, ' +
       gb(c.budget) +
       ' beyond reserve. Include cache and runtime costs.'
-  } else if (/power|charg|batt|watt/i.test(q) && powerStatus())
-    a = 'Power · ' + powerStatus() + '. ' + powerLast()
+  } else if (/power|charg|batt|watt/i.test(q) && power143.read().direction === 'unknown') {
+    const reading = power143.read()
+    a = 'Power · ' + reading.label + '. ' + reading.summary
+  }
   else if (/power|charg|batt|watt/i.test(q))
     a =
       'Battery ' +

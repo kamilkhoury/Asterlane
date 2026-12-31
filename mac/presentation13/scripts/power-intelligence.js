@@ -15,19 +15,29 @@ const power143 = (() => {
     const b = s.power, info = b.intelligence || {}
     const now = Math.max(s.ts,Date.now()/1000)
     const recent = (t,limit) => finite(t) && t > 0 && t <= now && now-t <= limit && live13(s.ts,now)
-    const switched = rows(info.events).some(e => ['rating','attached','detached'].includes(e.kind) &&
-      finite(e.at) && e.at > b.stamp && e.at <= now)
-    const partial = !valid(b.input) || !valid(b.load) || !finite(b.net) || info.diagnosis?.includes?.('unknown')
-    const status = powerStatus() || (info.state === 'unknown' ? 'Unavailable'
-      : info.state === 'stale' || !recent(b.stamp,90) ? 'Stale'
-      : switched ? 'Source changed · awaiting reading' : partial ? 'Incomplete' : '')
-    const held = !status && (info.state === 'held' || now-b.stamp > 10)
-    const age = status || (held ? 'Held' : 'Sample') + ' · ' + ago(b.stamp)
-    const flow = batteryFlow109(status ? {} : b)
+    const changed = t => finite(t) && t > 0 && t >= b.stamp && t <= now
+    const switched = changed(info.sourceChangedAt) || rows(info.events).some(e =>
+      ['rating','attached','detached'].includes(e.kind) && changed(e.at))
+    const partial = !valid(b.input) || b.input > 500 || !valid(b.load) || b.load > 500 ||
+      !finite(b.net) || Math.abs(b.net) > 500 || info.diagnosis?.includes?.('unknown')
     const codes = new Set(Array.isArray(info.diagnosis) ? info.diagnosis : [])
-    const conflict = flow.conflict || codes.has('mismatch')
+    const conflict = batteryFlow109(b).conflict || codes.has('mismatch') ||
+      (!partial && Math.abs(b.input-b.load-b.net) > Math.max(2,b.load*.05))
+    const status = powerStatus() || (b.stamp > now ? 'Clock mismatch' : info.state === 'unknown' ? 'Unavailable'
+      : info.state === 'stale' || !recent(b.stamp,90) ? 'Stale'
+      : switched ? 'Source changed' : partial ? 'Incomplete' : conflict ? 'Conflicting readings' : '')
+    const held = !status && (info.state === 'held' || now-b.stamp > 10)
+    // Historical values are presentation only. Keep live values, arrows and advice gated.
+    const usable = v => v && finite(v.stamp) && v.stamp > 0 && v.stamp <= Math.min(s.ts,now) &&
+      now-v.stamp <= 180 && valid(v.input) && v.input <= 500 && valid(v.load) && v.load <= 500 &&
+      finite(v.net) && Math.abs(v.net) <= 500 && Math.abs(v.input-v.load-v.net) <= Math.max(2,v.load*.05)
+    const prior = status && status !== 'Clock mismatch' && !s.portable && !s.frozen
+      ? (usable(b) ? b : usable(info.lastSample) ? info.lastSample : null) : null
+    const when = prior ? 'Last sample · ' + stamp(prior.stamp) : ''
+    const age = prior ? when + ' · ' + status : status || (held ? 'Held' : 'Sample') + ' · ' + ago(b.stamp)
+    const flow = batteryFlow109(status ? {} : b)
     const a = info.average
-    const average = !status && a && recent(a.at,90) && valid(a.input) && valid(a.load) && finite(a.net) &&
+    const average = !status && !conflict && a && recent(a.at,90) && valid(a.input) && valid(a.load) && finite(a.net) &&
       Number.isInteger(a.count) && a.count > 0 && finite(a.seconds) && a.seconds > 0 ? a : null
     const minutes = average && average.net < 0 && !status && !conflict && flow.out &&
       valid(info.minutes) && b.level > 5 ? Math.floor(info.minutes) : null
@@ -35,35 +45,40 @@ const power143 = (() => {
       (minutes >= 60 ? Math.floor(minutes/60) + ' h ' : '') + (minutes%60) + ' min') + ' to 5%'
     const direction = status || conflict || !finite(b.net) ? 'unknown'
       : b.net < 0 ? 'out' : b.net > 0 ? 'in' : 'balanced'
-    const label = status || (conflict ? 'Conflicting readings' : flow.label)
+    const label = status || flow.label
     const input = !status && valid(b.input) ? w(b.input) : 'N/A'
     const load = !status && valid(b.load) ? w(b.load) : 'N/A'
     const signed = conflict || status ? 'N/A' : flow.signed
-    return {b,info,status,age,flow,codes,average,reserve,direction,label,input,load,signed,
+    const display = prior ? {input:w(prior.input),load:w(prior.load),signed:batteryFlow109(prior).signed}
+      : {input,load,signed}
+    const values = 'Input ' + display.input + ' · Demand ' + display.load + ' · Flow ' + display.signed
+    const summary = when ? when + ' · ' + values : powerLast()
+    return {b,info,status,age,flow,codes,average,reserve,direction,label,input,load,signed,display,when,summary,values,
       portsFresh:recent(info.portAt,45)}
   }
 
   // Arrows show direction, never an inferred percentage of charger capacity.
   function diagram(r) {
-    const {b,status,age,average,reserve,direction,input,load,signed} = r
-    const ac = b.ac === true ? 'AC input' : 'Input'
+    const {b,status,age,average,reserve,direction,when} = r
+    const {input,load,signed} = r.display
+    const ac = !status && b.ac === true ? 'AC input' : 'Input'
     const source = b.ac === false ? 'On battery' : valid(b.rated) && b.rated > 0 ? rated(b.rated) + ' rated' : 'From adapter'
     const battery = {in:'Gaining charge',out:'Supplying Mac',balanced:'Balanced',unknown:'Unconfirmed'}[direction]
     const cell = (key,title,value,sub) => '<span class="pi143-node"><span>' + icon(key) + esc(title) +
       '</span><b>' + esc(value) + '</b><span>' + esc(sub) + '</span></span>'
     const arrow = dir => '<span aria-hidden="true" class="pi143-arrow" data-dir="' + dir + '"></span>'
     const alert = r.codes.has('reconnections') || r.codes.has('source_changes')
-    const summary = status ? powerLast() : alert ? 'Check connection' : reserve ? '≈ ' + reserve :
+    const summary = status ? when || 'Awaiting sample' : alert ? 'Check connection' : reserve ? '≈ ' + reserve :
       average ? 'Avg in ' + w(average.input) : r.label
     const note = status || age
-    const label = [ac + ' ' + input, 'System demand ' + load,'Battery flow ' + signed,
-      r.label, note, summary,'Inspect power sources and battery history'].join('. ')
+    const label = [when || age,ac + ' ' + input, 'System demand ' + load,'Battery flow ' + signed,
+      r.label, when ? '' : summary,'Inspect power sources and battery history'].filter(Boolean).join('. ')
     const html = '<span class="pi143-flow" data-state="' + direction + '">' +
-      cell('input',ac,input,status ? 'Last reading' : source) +
-      arrow(!status && b.ac === true && b.input > 0 && valid(b.input) && valid(b.load) ? 'in' : 'unknown') +
-      cell('load','Demand',load,'System total') +
+      cell('input',ac,input,when ? 'Last sample' : status ? 'Unconfirmed' : source) +
+      arrow(direction !== 'unknown' && b.ac === true && b.input > 0 && valid(b.input) && valid(b.load) ? 'in' : 'unknown') +
+      cell('load','Demand',load,when ? 'Last sample' : 'System total') +
       arrow(!status && valid(b.load) ? direction : 'unknown') +
-      cell('net','Battery flow',signed,battery) +
+      cell('net','Battery flow',signed,when ? 'Last sample' : battery) +
       '<span class="pi143-meta"><span>' + esc(note) + '</span><strong>' + esc(summary) + '</strong>' +
       '<span>Power details ↗</span></span></span>'
     return {label,html}
@@ -78,13 +93,14 @@ const power143 = (() => {
 
   function diagnosis(r) {
     const {codes,status,reserve,direction} = r
-    if (status) return 'Waiting for a current battery reading. Supply and runtime cannot be confirmed.'
+    if (status) return (r.when ? 'These watts describe the last complete sample. ' : '') +
+      (status === 'Source changed' ? 'The adapter changed. ' :
+        status === 'Conflicting readings' ? 'The sensors disagree. ' : '') +
+      'Waiting for a current reading before showing flow direction and runtime.'
     const notes = []
     if (codes.has('reconnections') || codes.has('source_changes'))
       notes.push('Power connection changed. When idle, test the charging cable and adapter separately.')
-    if (codes.has('mismatch') || r.flow.conflict)
-      notes.push('Readings disagree. Check the next source update before acting.')
-    else if (codes.has('above_capacity'))
+    if (codes.has('above_capacity'))
       notes.push('Demand exceeded the selected rating. Use a higher rated compatible supply or defer optional work.')
     else if (codes.has('deficit'))
       notes.push('Battery is supplementing the adapter. Check the power source before starting more work.')
@@ -138,7 +154,7 @@ const power143 = (() => {
     return '<div class="pi143-details"><div class="pi143-title"><h2>Power intelligence</h2><small>' +
       esc(r.age) + '</small></div><div class="pi143-comparison" role="table" aria-label="Snapshot and interval power in watts">' +
       amounts('Power', ['Input','Demand','Battery flow'],'columnheader') +
-      amounts('Snapshot', [r.input,r.load,r.signed]) +
+      amounts(r.when ? 'Last sample' : 'Snapshot', [r.display.input,r.display.load,r.display.signed]) +
       (a ? amounts('Avg · ' + Math.round(a.seconds) + ' s',[w(a.input),w(a.load),(a.net > 0 ? '+' : '') + w(a.net)]) : '') +
       '</div><small>' + (a ? esc(a.count + (a.count === 1 ? ' sample ending ' : ' samples ending ') + stamp(a.at)) + '. Average flow is input minus demand.' :
         'Waiting for paired energy counters.') + ' Held means the source has not refreshed.</small>' +

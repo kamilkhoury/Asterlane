@@ -116,11 +116,12 @@ function proof85(x) {
       return result(
         fresh(b.stamp) &&
           valid(b.level) &&
-          (b.level > l.low || (b.ac === true && b.charging === true && b.net > 0)),
+          (b.level > l.low || (b.ac === true && b.charging === true && power143.read().direction === 'in')),
         pc(b.level) + ' · ' + (b.now || 'unknown'),
         b.stamp,
       )
     case 'power':
+      if (power143.read().direction === 'unknown') return result(false, 'Awaiting confirmed flow', b.stamp)
       return result(
         fresh(b.stamp) && b.ac === true && valid(b.net) && b.net >= 0,
         w(b.input) + ' input · ' + w(b.load) + ' demand · ' + w(b.net) + ' flow',

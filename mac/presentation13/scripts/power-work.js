@@ -59,7 +59,8 @@ const powerWork143 = (() => {
       const b = frame.power || {}, at = b.stamp
       live = {ts:frame.ts, ranks:collect(frame)}
       if (valid(b.load) && valid(at) && Math.abs(frame.ts-at) <= 6 &&
-          b.intelligence?.state === 'fresh' && (!history.length || at > history.at(-1).at)) {
+          b.intelligence?.state === 'fresh' && power143.read().direction !== 'unknown' &&
+          (!history.length || at > history.at(-1).at)) {
         history.push({...live, at, demand:b.load, input:b.input, flow:b.net})
       }
       while (history.length > 320 || (history.length && frame.ts-history[0].at > 1800)) {

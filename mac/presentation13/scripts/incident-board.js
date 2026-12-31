@@ -14,6 +14,7 @@ function powerCause123(row, stale, active) {
   const reason = (f) => {
     if (stale || active[f.key]?.state === 'unknown' || status === 'Stale') return 'Reading stale'
     if (status) return status
+    if (f.key === 'power' && power143.read().direction === 'unknown') return 'Awaiting flow'
     if (f.key === 'power')
       return b.ac === true && Number.isFinite(b.net) && b.net < 0
         ? (-b.net).toFixed(1) + ' W deficit'

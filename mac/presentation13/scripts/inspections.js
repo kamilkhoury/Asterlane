@@ -19,7 +19,7 @@ function power46() {
     p = s.chargePlan,
     reading = power143.read(),
     unavailable = reading.status,
-    flow = reading.flow
+    {when,summary} = reading
   const source = b.ac ? 'AC' : b.ac === false ? 'Battery' : 'Source unknown'
   const lines = [
     pc(b.level) + ' ' + (b.arrow || '') + ' ' + (b.trend || '') + ' · ' + source + ' · ' + reading.label,
@@ -32,7 +32,8 @@ function power46() {
   ]
   $('watts46').classList.toggle('deficit', !unavailable && (b.trend === 'Falling' || (reading.direction === 'out' && b.ac) || distress124('battery')))
   $('watts46').innerHTML =
-    unavailable ? '<b>Power · ' + unavailable + '</b><span>' + esc(powerLast()) + '</span>' : lines
+    unavailable ? '<b>' + esc(when || 'Power') + ' · ' + esc(unavailable) + '</b><span>' +
+      esc(when ? reading.values : summary) + '</span>' : lines
       .map((x, i) => (i === 0 || i === 3 ? '<b>' + esc(x) + '</b>' : '<span>' + esc(x) + '</span>'))
       .join('')
   const n = Object.values(s.inventory?.rows || {}).filter((x) => x.flags.length).length

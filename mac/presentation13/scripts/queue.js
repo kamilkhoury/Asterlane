@@ -177,10 +177,11 @@ function mini42(tiles, lead, top) {
       peek('shares', 'storage', 'Mounted shares', mountedCount95()) +
       (s.portable ? '' : peek('running', 'queue', 'Running tasks', s.queue.filter((j) => j.state === 'Running').length))
   } else {
-    const {status,input,load,signed} = power143.read()
+    const {status,display,when} = power143.read()
+    const waiting = !when && status
     content = miniLead() +
-      peek('input', 'system', 'Input / demand', status || input + ' / ' + load) +
-      peek('flow', 'system', 'Battery flow', status || signed) +
+      peek('input', 'system', when ? 'Last input / demand' : 'Input / demand', waiting || display.input + ' / ' + display.load) +
+      peek('flow', 'system', when ? 'Last battery flow' : 'Battery flow', waiting || display.signed) +
       peek('thermal', 'overview', 'Thermal · ' + (current85() ? s.thermal ?? 'Unknown' : 'Stale'), thermal142.compactSummary()) +
       peek('ram', 'continuity', 'RAM headroom', gb(s.continuity.head)) +
       peek('findings', 'signals', 'Findings', assessment().count ?? 'Unknown')

@@ -493,7 +493,7 @@ function show53() {
             ' tasks with paired macOS energy counts · ' +
             num(v.energy.total, 2, ' W') +
             ' observed. Whole-system load ' +
-            w(s.power.load) +
+            power143.read().load +
             '. Process shares exclude inaccessible tasks and unassigned hardware.',
         ),
     )
