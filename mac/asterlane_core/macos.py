@@ -11,7 +11,7 @@ import time
 from xml.parsers.expat import ExpatError
 
 import intelligence
-from . import power_intelligence
+from . import electrical, power_intelligence
 
 HOME = Path.home()
 L = C.CDLL(None, use_errno=True)
@@ -83,6 +83,10 @@ def power(condition, *, monitor=False):
         power_intelligence.observe(r, b)
     except (ArithmeticError, LookupError, OSError, TypeError, ValueError, sp.SubprocessError):
         r.pop("intelligence", None)
+    try:
+        r["electrical"] = electrical.sample(r, b, int(time.time()))
+    except (ArithmeticError, LookupError, TypeError, ValueError):
+        r["electrical"] = {}
     return r
 
 

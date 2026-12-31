@@ -15,7 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from governor import Controller
-from asterlane_core import macos
+from asterlane_core import electrical, macos
 from asterlane_core.macos import io as io, signed as signed, project as project
 from asterlane_core.macos import cmd, sysval, gpu, ticks, memory, network, usage
 from asterlane_core.scheduling import ResourcePolicy, pick, preview
@@ -74,6 +74,8 @@ from inventory46 import Inventory
 
 inventory = Inventory()
 condition = {}
+power_health = {}
+low_power = (None, None)
 
 
 def power():
@@ -85,19 +87,20 @@ def process_rows(last, dt, observations=None, priorities=None):
 
 
 def healthWorker():
-    global condition
+    global condition, power_health
     while not stop.is_set():
         try:
             info = json.loads(
                 cmd("/usr/sbin/system_profiler", "SPPowerDataType", "-json", timeout=8)
             )["SPPowerDataType"]
-            h = next(
-                i["sppower_battery_health_info"] for i in info if "sppower_battery_health_info" in i
-            )
+            ups = next((i["sppower_ups_installed"] for i in info if "sppower_ups_installed" in i), None)
+            at = int(time.time())
+            power_health = dict(healthAt=at, upsInstalled={"TRUE": True, "FALSE": False}.get(ups))
+            h = next(i["sppower_battery_health_info"] for i in info if "sppower_battery_health_info" in i)
             condition = dict(
                 condition=h.get("sppower_battery_health"),
                 maximum=h.get("sppower_battery_health_maximum_capacity"),
-                healthAt=int(time.time()),
+                healthAt=at,
             )
         except Exception:
             condition = {}
@@ -611,7 +614,7 @@ board121 = None
 
 
 def listen():
-    global mode, preference, thermal, focus, visible, requested
+    global mode, preference, thermal, focus, visible, requested, low_power
     for line in sys.stdin:
         try:
             a = json.loads(line)
@@ -749,6 +752,7 @@ def listen():
                 radios.wifi = dict(a.get("wifi") or {}, stamp=int(time.time()))
                 controller.env = (a.get("front", 0), set(a.get("apps", [])), time.monotonic())
                 thermal = a["thermal"]
+                low_power = (a.get("lowPowerAt"), a.get("lowPower"))
                 focus = a["focus"]
                 visible = a["visible"]
                 continue
@@ -977,6 +981,8 @@ def run():
         s.update(device)
         s.update(fetch("memory", memory) or {})
         s["power"] = fetch("power", power) or {}
+        # Never send local electrical detail to controls or shared reports.
+        electrical_sample = s["power"].pop("electrical", {})
         s["ai"] = fetch("Hermes", lambda: ai(speed, t)) or {}
         s["visibility"] = {}
         scan = fetch(
@@ -1470,6 +1476,10 @@ def run():
                 display = dict(display, downloads85=local)
         display["smb138"] = fetch("SMB transport", lambda: smb_transport.view(
             s, smb_frame, download_frame.addr, download_frame.prev))
+        display["power"] = electrical.display(
+            dict(s["power"], electrical=electrical_sample), tracker.power_profiles, low_power,
+            power_health, int(time.time())
+        )
         cadence = 2 if visible else 5
         display["cost130"] = budget.snapshot(timings, cadence)
         encoding = time.monotonic()

@@ -74,7 +74,7 @@ function list46() {
     b = s.power,
     p = s.chargePlan
   if (mode46 === 'energy') {
-    box.innerHTML = powerBody71(b, p, false)
+    updateLiveRegion(box, powerBody71(b, p, false))
     return
   }
   const q = $('lookup46').value.toLowerCase(),

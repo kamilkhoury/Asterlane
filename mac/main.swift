@@ -276,6 +276,8 @@ final class Asterlane: NSObject, NSApplicationDelegate, WKScriptMessageHandler,
           && !win.isMiniaturized,
       ], "wifi": wifi, "front": workspace.frontmostApplication?.processIdentifier ?? 0,
       "apps": apps, "thermal": names.indices.contains(n) ? names[n] : "Unknown",
+      "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled,
+      "lowPowerAt": Int(Date().timeIntervalSince1970),
       "focus": NSWorkspace.shared.frontmostApplication?.localizedName ?? "Unknown",
       "visible": win.isVisible && !win.isMiniaturized,
     ])

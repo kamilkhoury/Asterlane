@@ -113,14 +113,7 @@ function render61() {
   $('powerWork143').hidden = energy.hidden
   if (!energy.hidden) powerWork143.render()
   if (i === 3 && !energy.matches(':active')) {
-    const selected = energy.contains(document.activeElement) ? document.activeElement.innerText : null
-    const scroll = energy.querySelector('.scroll')?.scrollTop
-    energy.innerHTML = powerBody71(s.power, s.chargePlan, true)
-    if (scroll && energy.querySelector('.scroll')) energy.querySelector('.scroll').scrollTop = scroll
-    if (selected)
-      Array.from(energy.querySelectorAll('button'))
-        .find((x) => x.innerText === selected)
-        ?.focus({ preventScroll: true })
+    updateLiveRegion(energy, powerBody71(s.power, s.chargePlan, true))
   }
   window.refreshPeers113?.()
   const q = $('query61').value.toLowerCase(),

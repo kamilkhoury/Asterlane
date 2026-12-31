@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc20 · build 145
+# Asterlane desktop guide · 1.0.0rc21 · build 146
 
 ## Before you start
 
@@ -15,6 +15,14 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 146
+
+Open the Overview power strip, or open Battery from the compact view. Under **Power signals** compare the share of demand supplied by the adapter and battery. The strip reports watts at the computer. A charger display may show more than one output. The split is only available for consistent readings with an attached adapter and no charging surplus. The last complete sample can stay visible as history. It never drives decisions.
+
+**Charge & health** separates the current charge from the OS maximum estimate. Full / design uses raw capacity counts. These estimates can differ. A design cycle count is a reference, not a prediction of remaining life. Energy in Wh uses the pack voltage observed at that moment. Voltage times current is a cross-check of the same telemetry, not an independent wall measurement. Missing flags, timers and estimates remain unknown.
+
+Expand **Sleep, wake & energy modes** to compare configured profiles and active sleep holds. The live OS Low Power signal is separate. Use **Battery settings** for supported macOS controls. This opens the pane without changing settings. The 90% and 100% recovery targets pace Asterlane-managed work. They do not change the hardware charge limit. **Charging diagnostics & estimates** shows available controller codes. No numeric code alone authorizes an action. Battery samples expire after 90 seconds, configured profiles and sleep holds after at most 90 seconds, health after five minutes and the live Low Power indicator after 15 seconds. No additional permissions are requested.
 
 ### Build 145
 

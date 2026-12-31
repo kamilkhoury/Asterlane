@@ -160,7 +160,7 @@ const power143 = (() => {
         'Waiting for paired energy counters.') + ' Held means the source has not refreshed.</small>' +
       '<p>Input comes from the adapter. Demand is the whole Mac. Positive flow charges the battery. Negative flow powers the Mac.</p>' +
       '<p class="pi143-advice" data-state="' + r.direction + '">' + esc(diagnosis(r)) + '</p>' +
-      connections(r) + events(r.info) + '</div>'
+      powerSignals(r) + connections(r) + events(r.info) + '</div>'
   }
   return {read,overview,detail,diagnosis}
 })()

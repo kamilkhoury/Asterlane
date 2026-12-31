@@ -106,6 +106,8 @@ def outcome(j):
 
 
 def read_system():
+    from asterlane_core.electrical import sleep_holds
+
     def run(*a):
         try:
             return subprocess.check_output(
@@ -122,6 +124,7 @@ def read_system():
         at=int(time.time()),
         backup=("Running" if match[1] == "1" else "No active session") if match else "Unknown",
         printing=len(printing.splitlines()) if printing != None else None,
+        sleepHolds=sleep_holds(assertions),
         holders=sorted(
             set(
                 int(n)
@@ -137,6 +140,7 @@ def read_system():
 class Tracker:
     def __init__(self):
         self.system = {}
+        self.power_profiles = {}
         self.past = {}
         self.ended = collections.deque(maxlen=16)
         self.when = None
@@ -144,6 +148,15 @@ class Tracker:
     def poll(self, stop):
         while not stop.is_set():
             self.system = read_system()
+            from asterlane_core.electrical import profiles
+            try:
+                raw = subprocess.check_output(
+                    ["/usr/bin/pmset", "-g", "custom"], timeout=1.5,
+                    text=True, errors="replace", stderr=subprocess.DEVNULL,
+                )
+                self.power_profiles = profiles(raw, int(time.time()))
+            except (OSError, subprocess.SubprocessError):
+                pass  # The display expires the previous profile independently.
             stop.wait(60)
 
     def observe(self, s, meta, d):

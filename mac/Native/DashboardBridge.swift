@@ -343,6 +343,12 @@ extension Asterlane {
           name + " · Ask the owning app to continue. Confirm this was not deliberately paused.",
           "Resume")
       }
+    case "batterySettings":
+      if win.isVisible && !win.isMiniaturized,
+        let url = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension")
+      {
+        NSWorkspace.shared.open(url)
+      }
     case "updates120":
       if win.isVisible && !mini,
         let u = URL(

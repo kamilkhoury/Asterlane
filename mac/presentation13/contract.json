@@ -20,6 +20,7 @@
   "commands": [
     "powerThreads143",
     "ack121",
+    "batterySettings",
     "advice",
     "allow",
     "appearance101",
