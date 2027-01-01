@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc29 · build 154
+# Asterlane desktop guide · 1.0.0rc30 · build 155
 
 ## Before you start
 
@@ -15,6 +15,10 @@ Review the live input, demand and signed battery flow together. Remaining charge
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 155
+
+Compare the pressure track with physical memory use. The peak identifies a sampled high point in the selected window. Inspect process details before acting. A current process list cannot prove which workload caused an earlier peak. Unknown readings and gaps stay visible.
 
 ### Build 154
 

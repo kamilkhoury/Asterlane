@@ -11,22 +11,31 @@
     </div>
     <div class="card" id="ramHistory">
       <div class="spread">
-        <h2>Usage over time</h2>
+        <h2>Memory timeline</h2>
         <div class="row" role="group" aria-label="Memory history interval">
           <button data-minutes="5">5m</button><button data-minutes="15" aria-pressed="true">15m</button><button data-minutes="60">1h</button>
         </div>
       </div>
       <div id="ramPlot" role="slider" tabindex="0" aria-label="Inspect a memory reading" aria-describedby="ramGuide" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
         <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <i hidden></i>
+        <i hidden><b hidden></b></i>
       </div>
       <div id="ramTimes" aria-hidden="true"></div>
+      <div class="spread" id="ramInspect">
+        <div class="row" role="group" aria-label="Compare on the same percent scale">
+          <button aria-pressed="false" data-overlay="0">CPU</button>
+          <button aria-pressed="false" data-overlay="1">GPU</button>
+        </div>
+        <button id="ramPeak" disabled>Peak</button>
+      </div>
       <div class="spread" id="ramPoint"><span></span><button disabled>Latest</button></div>
-      <small id="ramGuide">Dashed line marks reserve. Click or use arrows to inspect. Esc returns to latest. Gaps mean missing readings.</small>
+      <small id="ramGuide">Dashes mark reserve. The lower strip shows OS pressure. Gaps are missing readings. Click or use arrows to inspect. Esc returns to latest.</small>
     </div>
   </div>
   <div class="card" id="ramBreakdown">
+    <small id="ramTrendKey">Last 5 minutes · Each trace runs from zero to its own peak. Select a reading for details.</small>
     <div id="ramFacts"></div>
+    <p id="ramExplain"></p>
     <details><summary>How to read these numbers</summary>
       <p>The reserve is a planning target. Room above it is an estimate. macOS can report normal pressure even at high occupancy.</p>
       <p>Wired pages stay resident. Compressed pages use less physical RAM. File-backed pages may be reclaimed. Swap is disk space already in use. Swap out shows new writes per second. Shared GPU allocations and process footprints overlap other totals.</p>
@@ -42,9 +51,13 @@
           <option value="growth">Growing</option>
           <option value="ssh">SSH origin</option>
           <option value="vm">Virtual machines</option>
+          <option value="agents">Agent and model names</option>
+          <option value="runtime">Runtime names</option>
+          <option value="system">System names</option>
         </select>
       </div>
     </div>
+    <div id="ramGroups" role="group" aria-label="Filter by process evidence"></div>
     <small id="ramCoverage"></small>
     <div id="ramList"></div>
     <div class="spread">
@@ -54,7 +67,7 @@
   </div>
   <div class="card" id="ramBatches">
     <div class="spread"><h2>Waves</h2><button onclick="go('queue');focusView()">Queue ↗</button></div>
-    <p>Up to 40 registered batches. Pause or stop requests take effect at a safe boundary.</p>
+    <p>Up to 40 registered jobs. Pause and stop take effect at the next checkpoint. Resume requeues work for the dispatcher.</p>
     <div id="ramRuns"></div>
     <div id="ramFeedback" role="status"></div>
   </div>

@@ -7,25 +7,16 @@
 #ram h2 {margin:0}
 #ram small, #ramStamp, #ramFeedback {display:block; color:var(--secondary); font-size:12px; line-height:1.5}
 #ram .ramGrid {display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:12px}
-#ram .ramHeadline {display:flex; align-items:center; flex-wrap:wrap; gap:4px 18px; margin:16px 0 12px}
-#ram .ramHeadline strong {font-size:clamp(32px,4cqi,52px); letter-spacing:-.05em; line-height:1; color:var(--ramTone)}
-#ram .ramHeadline span {font-weight:650; font-size:16px}
-#ram .ramHeadline small {font-weight:500; margin-top:4px}
 #ramStatus {font-size:13px; font-weight:620}
-#ramStatus::before {content:''; display:inline-block; width:8px; height:8px; margin-right:7px; background:var(--ramTone); border-radius:50%}
-#ram .ramRail, #ram .ramBar {position:relative; height:16px; background:var(--edge); border-radius:4px}
-#ram .ramRail::after {content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 calc(2.5% - 2px),var(--panel) calc(2.5% - 2px) 2.5%); pointer-events:none}
-#ram .ramRail i, #ram .ramBar i {display:block; height:100%; background:var(--ramTone,var(--action)); border-radius:inherit}
-#ram .ramRail span {position:absolute; inset-block:-5px; width:3px; background:var(--text); box-shadow:0 0 0 1.5px var(--panel); z-index:1}
-#ram .ramLabels, #ramFacts {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:16px 0}
-#ramFacts {grid-template-columns:repeat(6,minmax(0,1fr)); margin-top:0}
-#ram .ramLabels b, #ramFacts b {display:block; font-size:17px; line-height:1.4; letter-spacing:-.02em}
-#ramFacts > div {border-inline-start:2px solid var(--edge); padding-inline-start:10px}
+#ramStatus::before {content:''; display:inline-block; width:8px; height:8px; margin-right:7px; background:var(--pressure); border-radius:50%}
+#ram .ramBar {position:relative; height:5px; background:var(--edge); border-radius:4px}
+#ram .ramBar i {display:block; height:100%; background:var(--ramTone,var(--action)); border-radius:inherit}
+#ramFacts {display:grid; grid-template-columns:repeat(6,minmax(0,1fr))}
 #ramHistory button[aria-pressed="true"] {background:var(--picked); color:var(--action); border-color:var(--action)}
-#ramPlot {position:relative; height:112px; margin:14px 0 8px 40px; cursor:crosshair; touch-action:pan-y; background:repeating-linear-gradient(to right,var(--edge) 0 1px,transparent 1px 25%)}
+#ramPlot {position:relative; height:130px; margin:14px 0 8px 40px; cursor:crosshair; touch-action:pan-y; background:repeating-linear-gradient(to right,var(--edge) 0 1px,transparent 1px 25%)}
 #ramPlot::before,#ramPlot::after {position:absolute; inset-inline:0; font:11px var(--mono); text-indent:-39px; color:var(--secondary); border-top:1px solid var(--edge); pointer-events:none}
 #ramPlot::before {content:'100%'; top:4%}
-#ramPlot::after {content:'0%'; bottom:4%; line-height:0}
+#ramPlot::after {content:'0%'; bottom:17.5%; line-height:0}
 #ramPlot svg {width:100%; height:100%; display:block}
 #ramPlot i {position:absolute; top:0; bottom:0; width:1px; background:var(--text); pointer-events:none}
 #ramPlot:focus-visible {outline:2px solid var(--action); outline-offset:3px}
@@ -34,17 +25,17 @@
 #ram #ramFind {min-width:0; max-width:100%; width:195px}
 #ram #ramSort {max-width:100%}
 #ram .row {flex-wrap:wrap; min-width:0; max-width:100%}
-#ram .ramTask {display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.7fr) minmax(96px,.45fr); align-items:center; gap:18px; padding:12px 0; border-bottom:1px solid var(--edge); font-size:13px}
+#ram .ramTask {display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.7fr) minmax(96px,.45fr); align-items:center; gap:18px; padding:6px 0; border-bottom:1px solid var(--edge); font-size:13px}
 #ram .ramTask b {font-size:14px}
 #ram .ramTask > :last-child {justify-self:end}
-#ram .ramBar {height:5px; margin-top:5px}
+#ram .ramBar {margin-top:5px}
 #ramList {margin:10px 0 14px}
 #ramCoverage,#ramFeedback:not(:empty) {margin-top:12px}
 #ram .ramBatch {border-top:1px solid var(--edge);padding-block:12px}
 #ram .ramBatch details {margin-block:8px}
 #ram .ramBatch summary .flow111 {width:min(50%,300px); margin:0 8px 0 0; flex:none}
 #ram .ramBatch .spread .row:empty {display:none}
-html.dense #ram .ramTask {padding-block:6px}
+html.dense #ram .ramTask {padding-block:2px}
 @container (max-width:900px) {
   #ram .ramGrid {grid-template-columns:minmax(0,1fr); gap:0}
   #ramFacts {grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -53,15 +44,53 @@ html.dense #ram .ramTask {padding-block:6px}
   #ram .ramTask {grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
   #ram .ramTask > :last-child {justify-self:start}
   #ram .card {padding:14px}
-  #ramFacts, #ram .ramLabels {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ramFacts {grid-template-columns:repeat(2,minmax(0,1fr))}
   #ram .ramBatch summary {flex-wrap:wrap}
 }
 @container (max-width:315px) {
-  #ram .ramTask, #ramFacts, #ram .ramLabels {grid-template-columns:minmax(0,1fr)}
+  #ram .ramTask, #ramFacts {grid-template-columns:minmax(0,1fr)}
 }
 
 #ram #ramTimes {display:flex; justify-content:space-between; margin:0 0 2px 40px; font:11px var(--mono); color:var(--secondary)}
-#ram .ramBoundary {margin-top:8px}
 #ram .ramMeter {display:flex; flex-wrap:wrap; align-items:center; gap:6px; width:100%}
 #ram .ramBatch summary .flow111 {margin:0}
 #ram #ramFind::placeholder {color:var(--secondary); opacity:1}
+#ramPlan {display:grid; grid-template-columns:minmax(0,1fr) minmax(180px,1fr); align-items:center; gap:8px 16px; margin-block:16px}
+#ram .ramDial {position:relative; max-width:224px; margin:auto; width:100%}
+#ram .ramDial svg {display:block; width:100%; height:auto}
+#ram .ramDial > div {position:absolute; inset:0; display:grid; align-content:center; justify-items:center; padding-top:18%}
+#ram .ramDial strong {font-size:clamp(25px,2.75cqi,35px); color:var(--ramTone); font-weight:760; letter-spacing:-.04em}
+#ram .ramLabels {display:grid; gap:7px}
+#ram .ramLabels > div {border-left:2px solid var(--edge); padding-inline-start:12px}
+#ram .ramLabels > div:last-child {border-color:var(--ramTone)}
+#ram .ramLabels b, #ramFacts b {font-size:16px; letter-spacing:-.02em}
+#ram .ramBoundary {grid-column:1/-1; border-top:1px solid var(--edge); padding-top:10px}
+#ramPlot i b {position:absolute; width:6px; height:6px; left:-3px; border-radius:50%; box-shadow:0 0 0 2px var(--panel); transform:translateY(-50%)}
+#ramPlot::before {line-height:1.1}
+#ramInspect {margin-top:10px}
+#ramInspect button[aria-pressed="true"] {color:var(--info102); border-color:currentColor}
+#ramPoint {margin:6px 0}
+#ramGroups {display:flex; flex-wrap:wrap; gap:6px; margin-top:12px}
+#ramGroups button,#ramFacts button small {display:flex; align-items:center; gap:7px}
+#ramGroups svg,#ramFacts small svg {width:17px; height:17px; color:var(--action); flex:none}
+#ramGroups b {font:600 12px var(--mono); border-inline-start:1px solid var(--edge); padding-inline-start:7px}
+#ramGroups button[aria-pressed=true],#ramFacts button[aria-pressed=true] {background:var(--picked); border-color:var(--action)}
+#ram #ramFacts {margin:0; gap:6px}
+#ramFacts button {display:grid; justify-items:start; gap:5px; padding:10px 12px; text-align:start; white-space:normal; color:var(--text)}
+#ramExplain {color:var(--secondary); font-size:13px; line-height:1.5; margin:10px 0 4px}
+#ram #ramList details {margin:0; border:0; padding:0; background:none}
+#ram #ramList summary {display:block; padding-block:5px}
+#ram #ramList details > small {padding-inline-start:30px}
+@container (max-width:450px) {
+  #ram .ramTask details {grid-column:1/-1}
+  #ramPlan {grid-template-columns:1fr}
+  #ram .ramLabels {grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #ram.ramLive .ramArc {transition:stroke-dashoffset .4s ease-out,stroke .24s}
+  #ram.ramLive .ramBar i {transition:width .35s ease-out}
+}
+
+#ramFacts .ramSpark {width:100%; height:24px; color:var(--action); border-bottom:1px solid var(--edge)}
+#ramFacts button > small:last-child {line-height:24px}
+#ram #ramTrendKey {margin-bottom:10px}
