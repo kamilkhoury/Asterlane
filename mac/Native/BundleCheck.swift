@@ -63,7 +63,7 @@ final class BundleCheck: NSObject, WKNavigationDelegate {
     view.evaluateJavaScript("""
       (() => {
         const views = Object.keys(pages);
-        if (views.length !== 16 || typeof receive !== "function") return false;
+        if (views.length !== 17 || typeof receive !== "function") return false;
         for (const id of views) {
           go(id);
           if (!document.getElementById(id)?.classList.contains("show") ||
@@ -76,7 +76,7 @@ final class BundleCheck: NSObject, WKNavigationDelegate {
       })()
       """) { result, error in
       guard error == nil, result as? Bool == true else { Self.fail("Dashboard navigation") }
-      print("PASS bundled Python, sensor digest and version, 16 routes, 4 compact tab controls")
+      print("PASS bundled Python, sensor digest and version, 17 routes, 4 compact tab controls")
       exit(0)
     }
   }

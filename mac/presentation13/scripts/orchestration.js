@@ -189,6 +189,7 @@ function paint() {
     )
   }
   paintCore()
+  if (!compact && tab === 'ram') memoryWorkspace.paint()
   after42()
   extra46()
   show53()
@@ -227,7 +228,7 @@ function compactTiles(b, pressure, stale) {
       ram.used == null ? 'Usage unavailable' : ram.amount,
       'compressed',
       memorySignal114(ram, pressure, current85()).tone,
-      'system',
+      'ram',
     ) +
     tile('GPU', pc(s.gpu), gb(s.gpuMem) + ' shared', 'gpu', signal115('gpu', s.gpu).tone, 'system') +
     tile('CPU', pc(s.cpu), s.cores + ' logical cores', 'cpu', signal115('cpu', s.cpu).tone, 'jobs') +

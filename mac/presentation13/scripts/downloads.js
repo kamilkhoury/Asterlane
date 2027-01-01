@@ -141,13 +141,7 @@ function page88(direction) {
   render83()
 }
 function points88() {
-  const end = edge88(),
-    start = end - span83 * 60,
-    pairs = new Map()
-  for (const [t, v] of history88) if (t >= start && t <= end) pairs.set(t, v)
-  for (const [t, x] of buffer)
-    if (t >= start && t <= end && !pairs.has(t))
-      pairs.set(t, pack116(x))
+  const end = edge88(), start = end - span83 * 60
   const oldest = Math.min(s.ts, ...history88.keys(), ...buffer.keys())
   $('earlier88').disabled = start <= oldest
   $('later88').disabled = $('now88').disabled = past88 == null
@@ -159,6 +153,14 @@ function points88() {
       hour: '2-digit',
       minute: '2-digit',
     })
+  return historyPoints(start, end)
+}
+function historyPoints(start, end) {
+  const pairs = new Map()
+  for (const [t, v] of history88) if (t >= start && t <= end) pairs.set(t, v)
+  for (const [t, x] of buffer)
+    if (t >= start && t <= end && !pairs.has(t))
+      pairs.set(t, pack116(x))
   return [...pairs]
     .sort((a, b) => a[0] - b[0])
     .map(([t, [cpu, gpu, read, write, level, rx, tx, ram, used, guard, pressure]]) => {

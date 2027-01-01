@@ -9,6 +9,7 @@ const witness130 = (() => {
   const route = {
     overview:['map','history','system'], map:['jobs','network'], continuity:['queue','priorities'],
     signals:['assistance','history'], network:['downloads','map'], jobs:['map','priorities'],
+    ram:['jobs','continuity','queue'],
     priorities:['jobs','queue'], system:['storage','history'], inference:['assistance','queue'],
     storage:['downloads','system'], iot:['radio','network'], radio:['iot','network'],
     queue:['continuity','priorities'], downloads:['network','storage'], history:['overview','signals'],

@@ -251,12 +251,12 @@ document.querySelector(".skip").onclick = event => {
 const groups = {
   Monitor: ["overview", "map", "signals", "assistance", "history"],
   Workloads: ["jobs", "inference", "downloads", "queue", "priorities"],
-  Machine: ["system", "storage", "network", "iot", "radio", "continuity"],
+  Machine: ["system", "ram", "storage", "network", "iot", "radio", "continuity"],
 };
 const views = {
   ...tools, overview: "Overview", map: "System map", continuity: "Continuity", signals: "Alerts",
   network: "Network", jobs: "Processes", priorities: "Priorities", system: "Hardware",
-  storage: "Storage", history: "History",
+  ram: "Memory", storage: "Storage", history: "History",
 };
 const nav = new Map();
 const filter = $("findView");
@@ -365,7 +365,7 @@ function renderIncidents() {
       const review = element("button", "Inspect");
       review.dataset.alert = "inspect-" + id;
       review.onclick = () => {
-        $("view").value = {cpu:"jobs", memory:"continuity", gpu:"system", storage:"storage"}[event.metric] ?? "overview";
+        $("view").value = {cpu:"jobs", memory:"ram", gpu:"system", storage:"storage"}[event.metric] ?? "overview";
         $("view").onchange();
         const index = resources.findIndex(([,keys]) => keys.includes(event.metric));
         if ($("view").value === "overview" && index >= 0) buttons[index].click();

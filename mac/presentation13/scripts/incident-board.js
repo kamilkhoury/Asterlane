@@ -108,7 +108,10 @@ function board121() {
     const [el] = surface122(f.key)
     // The detailed card still reflects live status when the timeline is held.
     // The visibility observer allows only one active pulse.
-    if (f.key === 'memory') set($('memory'), level, urgent)
+    if (f.key === 'memory') {
+      set($('memory'), level, urgent)
+      set($('ramBalance'), level, urgent)
+    }
     const inspecting = past88 != null || cursor83 !== null
     if (el !== $('bell84') && el !== $('overview') && !(inspecting && el?.closest('#sensors, #scope')))
       set(el, level, urgent)

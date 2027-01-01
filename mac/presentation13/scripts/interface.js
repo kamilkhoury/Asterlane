@@ -10,6 +10,7 @@ const viewSections = {
   downloads: ['ledger14:Records', 'mirror85:Models', 'browser85:Browser', 'bandwidth107:Bandwidth', 'watch86:Coverage', 'desk105:Decisions', 'receipt85:Manual checks', 'live131:Connections'],
   queue: ['queue84:Stages', 'queueBody:Work', 'policy:Pacing'],
   priorities: ['decision:Active policy', 'ranked:Candidates', 'changes:Changes'],
+  ram: ['ramBalance:Capacity', 'ramHistory:Timeline', 'ramLoad:Processes', 'ramBatches:Waves'],
   system: ['chip120:Compute', 'groups120:Inventory', 'machine80:Hardware map', 'equipment:Components', 'energy:Power'],
   storage: ['volumes:Capacity', 'storageSMB138:SMB', 'detail95:Selection', 'traffic:Activity', 'auditDisk:Space accounting'],
   network: ['grid90:Map', 'sourceCoverage111:Coverage', 'networkSMB138:SMB', 'trail92:Trends', 'service125:Services', 'links82:Ports', 'devices51:Inventory', 'netBody:Interfaces'],

@@ -104,7 +104,7 @@ def identity(files):
         require(heading in files[name], f"Stale release label in {name}")
     routes = json.loads(files["mac/presentation13/contract.json"])["views"]
     groups = files["asterlane/static/dashboard.js"].split(b"const groups = {", 1)[1].split(b"}", 1)[0]
-    require(len(routes) == 16 and sorted(routes) == sorted(re.findall(r'"(\w+)"', groups.decode())),
+    require(len(routes) == 17 and sorted(routes) == sorted(re.findall(r'"(\w+)"', groups.decode())),
             "Desktop and companion destinations diverge")
     for command in (["build.py", "--check"], ["contract.py"]):
         subprocess.run([sys.executable, "-IB", *command], cwd=ROOT/"mac/presentation13", check=True)

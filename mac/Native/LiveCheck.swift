@@ -49,7 +49,7 @@ final class LiveCheck: NSObject, WKNavigationDelegate {
     if verifyCommand && passed {
       FileHandle.standardOutput.write(Data("Verified command visible in both palettes and inspector opened by ID. Network and Downloads comparison visible\n".utf8))
     }
-    FileHandle.standardOutput.write(Data("Live view check \(status) · 16 views, 4 tabs, inspector, 2 themes\n".utf8))
+    FileHandle.standardOutput.write(Data("Live view check \(status) · 17 views, 4 tabs, inspector, 2 themes\n".utf8))
   }
 
   func webView(_ page: WKWebView, didFinish navigation: WKNavigation!) {
@@ -58,7 +58,7 @@ final class LiveCheck: NSObject, WKNavigationDelegate {
       (() => {
         const payload = '\(input.base64EncodedString())'
         const views = Object.keys(pages)
-        if (views.length !== 16 || window.webkit?.messageHandlers?.pulse) return false
+        if (views.length !== 17 || window.webkit?.messageHandlers?.pulse) return false
         for (const light of [true, false]) {
           theme101(light, false)
           receive(payload, false, false)

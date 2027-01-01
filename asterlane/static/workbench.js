@@ -12,6 +12,7 @@ const symbols = {
   jobs: "M3 6h2m4 0h12 M3 12h2m4 0h12 M3 18h2m4 0h12",
   priorities: "M3 6h5m4 0h9 M3 12h11m4 0h3 M3 18h4m4 0h10 M9 4v4m6 2v4m-7 2v4",
   system: "M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3",
+  ram: "M2 6h20v11H2z M6 9v5m4-5v5m4-5v5m4-5v5M6 17v3m6-3v3m6-3v3",
   storage: "M5 4h14l3 10v6H2v-6z M2 14h20 M5 17h3",
   network: "M9 3h6v6H9z M12 9v4M5 16v-3h14v3M2 16h6v5H2z M16 16h6v5h-6z",
   continuity: "M12 2l8 4v6q0 6-8 10-8-4-8-10V6z M8 12l3 3 5-6",

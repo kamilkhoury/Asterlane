@@ -1,7 +1,7 @@
 import { renderEvidence } from "./network.js";
 const titles = {
   system: "Hardware inventory", jobs: "Live processes", map: "Process ancestry", priorities: "Scheduling evidence",
-  continuity: "Memory planner", signals: "Measurement evidence", storage: "Copy planner", history: "Resource timeline",
+  ram: "Memory and workload history", continuity: "Memory planner", signals: "Measurement evidence", storage: "Copy planner", history: "Resource timeline",
 };
 const keys = {
   cpu: "CPU", gpu: "GPU peak", memory: "Memory", storage: "Storage", battery: "Battery",
@@ -366,8 +366,8 @@ function setup(container, view) {
       timer=setTimeout(()=>{ sample.textContent=""; sample.className=""; },7200);
     };
     controls.append(button,sample);
-  } else if (view === "history") {
-    fields.metric = field(controls, "Metric", null, keys);
+  } else if (view === "history" || view === "ram") {
+    fields.metric = view === "ram" ? {value: "memory"} : field(controls, "Metric", null, keys);
     fields.span = field(controls, "Window", null, {session:"Session", archive:"Hourly archive"});
     fields.page = field(controls, "Newest first", null, {0: "Page 1"});
     fields.span.onchange = () => { fields.page.value = "0"; };
@@ -406,7 +406,24 @@ export function renderHost(container, frame, view) {
   if (!frame?.host) next.append(el("p", "Waiting for measurements."));
   else if (view === "system") hardware(next, frame);
   else if (view === "signals") signals(next, frame);
-  else if (view === "history") history(next, frame, fields);
+  else if (view === "ram") {
+    const ram = Number.isFinite(frame.ram) && frame.ram > 0 ? frame.ram : null;
+    const used = ram !== null && Number.isFinite(frame.available) && frame.available >= 0
+      && frame.available <= ram ? ram - frame.available : null;
+    cards(next, [["Estimated used", size(used), "Physical RAM " + size(ram)],
+      ["Available", size(used === null ? null : frame.available), "Includes reclaimable pages"],
+      ["Swap used", size(frame.swap >= 0 ? frame.swap : null), "Separate from resident memory"]]);
+    next.append(el("h3", "Largest resident sets in the process sample"));
+    if (frame.processes && frame.workloads?.length) {
+      const rows = frame.workloads.filter(row => Number.isFinite(row.rss) && row.rss >= 0)
+        .sort((a,b) => b.rss - a.rss).slice(0,10);
+      if (!rows.length) next.append(el("p", "Resident sizes unavailable."));
+      else table(next, ["Workload", "PID", "Resident"], rows.map(row => [row.name, row.pid, size(row.rss)]));
+    } else next.append(el("p", "No process sample available. Process names are private by default."));
+    next.append(el("p", "Shared pages can appear in multiple processes. The desktop handles batch controls. Open Continuity to plan a new allocation."),
+      el("h3", "Estimated memory use over time"));
+    history(next, frame, fields);
+  } else if (view === "history") history(next, frame, fields);
   else if (view === "storage" || view === "continuity") capacity(next, frame, fields, view === "continuity");
   else workloads(next, frame, fields, view);
   if (frame && ["storage","system"].includes(view)) renderEvidence(next, frame, view, content);

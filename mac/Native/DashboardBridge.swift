@@ -501,6 +501,22 @@ extension Asterlane {
       {
         send(a)
       }
+    case "waveControl":
+      guard win.isVisible, !mini, let action = a["action"],
+        ["pause", "resume", "stop"].contains(action),
+        let revision = a["revision"], !revision.isEmpty,
+        let observed = Double(a["observed"] ?? ""),
+        (0...15).contains(Date().timeIntervalSince1970 - observed),
+        let data = latest, let frame = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+        let ts = frame["ts"] as? Double, (0...15).contains(Date().timeIntervalSince1970 - ts),
+        let waves = frame["waves"] as? [String: Any], waves["available"] as? Bool == true,
+        let rows = waves["jobs"] as? [[String: Any]],
+        rows.contains(where: { $0["job"] as? String == v && $0["revision"] as? String == revision })
+      else { return }
+      if action == "stop" && !confirm("Stop batch \(v.prefix(10))?",
+        "The current wave may finish. Verified output stays on disk. This job cannot resume after stopping.",
+        "Stop batch") { return }
+      send(a)
     case "pause", "continue", "pin", "cancel":
       func reject(_ message: String) {
         processFeedback("queueFeedback126", ["revision126": a["revision126"] ?? "", "message": message])

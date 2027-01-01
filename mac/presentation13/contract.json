@@ -8,6 +8,7 @@
     "jobs",
     "priorities",
     "system",
+    "ram",
     "inference",
     "storage",
     "iot",
@@ -18,6 +19,7 @@
     "assistance"
   ],
   "commands": [
+    "waveControl",
     "powerThreads143",
     "ack121",
     "batterySettings",

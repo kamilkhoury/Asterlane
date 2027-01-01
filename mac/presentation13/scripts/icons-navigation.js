@@ -60,7 +60,7 @@ theme101(initial101)
 const sections = {
   Monitor: ['overview', 'map', 'signals', 'assistance', 'history'],
   Workloads: ['jobs', 'inference', 'downloads', 'queue', 'priorities'],
-  Machine: ['system', 'storage', 'network', 'iot', 'radio', 'continuity'],
+  Machine: ['system', 'ram', 'storage', 'network', 'iot', 'radio', 'continuity'],
 }
 const titles = { ...pages, jobs: 'Processes', signals: 'Alerts', inference: 'Inference', system: 'Hardware' }
 $('nav').innerHTML =

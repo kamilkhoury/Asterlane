@@ -27,6 +27,7 @@ import performance80
 import intelligence
 import universal
 import coordinated
+from wave_monitor import WaveMonitor
 from asterlane_core.episodes import Episodes
 from asterlane_core.workload_trails import Trails
 import origin
@@ -57,6 +58,7 @@ model_root, service_label = installation(HOME)
 W = Path(os.environ.get("ASTERLANE_ROOT", model_root))
 P = W / "AI/Private"
 D = HOME / "Library/Application Support/Asterlane"
+wave_monitor = WaveMonitor(D / "Waves")
 N = os.cpu_count()
 M = 1 << 20
 G = 1 << 30
@@ -620,6 +622,9 @@ def listen():
             a = json.loads(line)
             op = a.get("op")
             v = a.get("value", "")
+            if op == "waveControl":
+                event(wave_monitor.control(a))
+                continue
             if op == "connections131":
                 if connections and isinstance(v, str) and len(v) <= 1024:
                     connections.request(v)
@@ -1293,6 +1298,7 @@ def run():
             "Resource trials",
             lambda: loop70.step(s, work70, feedback70.get("ack"), drawing70.copy()),
         )
+        s["waves"] = wave_monitor.sample()
         s["thermal142"] = fetch("Temperature sample", lambda: topology.reader.overview(s)) or {}
         s["history"] = fetch("history", lambda: metrics.record(s, requested)) or []
         s["range"] = metrics.span

@@ -1,0 +1,67 @@
+#ram {
+  container-type:inline-size;
+  font-variant-numeric:tabular-nums;
+}
+#ram .card {min-width:0; margin:0 0 12px; padding:18px 20px; overflow-wrap:anywhere}
+#ram .spread {flex-wrap:wrap; gap:8px}
+#ram h2 {margin:0}
+#ram small, #ramStamp, #ramFeedback {display:block; color:var(--secondary); font-size:12px; line-height:1.5}
+#ram .ramGrid {display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:12px}
+#ram .ramHeadline {display:flex; align-items:center; flex-wrap:wrap; gap:4px 18px; margin:16px 0 12px}
+#ram .ramHeadline strong {font-size:clamp(32px,4cqi,52px); letter-spacing:-.05em; line-height:1; color:var(--ramTone)}
+#ram .ramHeadline span {font-weight:650; font-size:16px}
+#ram .ramHeadline small {font-weight:500; margin-top:4px}
+#ramStatus {font-size:13px; font-weight:620}
+#ramStatus::before {content:''; display:inline-block; width:8px; height:8px; margin-right:7px; background:var(--ramTone); border-radius:50%}
+#ram .ramRail, #ram .ramBar {position:relative; height:16px; background:var(--edge); border-radius:4px}
+#ram .ramRail::after {content:''; position:absolute; inset:0; background:repeating-linear-gradient(90deg,transparent 0 calc(2.5% - 2px),var(--panel) calc(2.5% - 2px) 2.5%); pointer-events:none}
+#ram .ramRail i, #ram .ramBar i {display:block; height:100%; background:var(--ramTone,var(--action)); border-radius:inherit}
+#ram .ramRail span {position:absolute; inset-block:-5px; width:3px; background:var(--text); box-shadow:0 0 0 1.5px var(--panel); z-index:1}
+#ram .ramLabels, #ramFacts {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:16px 0}
+#ramFacts {grid-template-columns:repeat(6,minmax(0,1fr)); margin-top:0}
+#ram .ramLabels b, #ramFacts b {display:block; font-size:17px; line-height:1.4; letter-spacing:-.02em}
+#ramFacts > div {border-inline-start:2px solid var(--edge); padding-inline-start:10px}
+#ramHistory button[aria-pressed="true"] {background:var(--picked); color:var(--action); border-color:var(--action)}
+#ramPlot {position:relative; height:112px; margin:14px 0 8px 40px; cursor:crosshair; touch-action:pan-y; background:repeating-linear-gradient(to right,var(--edge) 0 1px,transparent 1px 25%)}
+#ramPlot::before,#ramPlot::after {position:absolute; inset-inline:0; font:11px var(--mono); text-indent:-39px; color:var(--secondary); border-top:1px solid var(--edge); pointer-events:none}
+#ramPlot::before {content:'100%'; top:4%}
+#ramPlot::after {content:'0%'; bottom:4%; line-height:0}
+#ramPlot svg {width:100%; height:100%; display:block}
+#ramPlot i {position:absolute; top:0; bottom:0; width:1px; background:var(--text); pointer-events:none}
+#ramPlot:focus-visible {outline:2px solid var(--action); outline-offset:3px}
+#ramPoint {min-height:32px; font:600 12px var(--mono)}
+#ram #ramGuide {margin-top:6px}
+#ram #ramFind {min-width:0; max-width:100%; width:195px}
+#ram #ramSort {max-width:100%}
+#ram .row {flex-wrap:wrap; min-width:0; max-width:100%}
+#ram .ramTask {display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.7fr) minmax(96px,.45fr); align-items:center; gap:18px; padding:12px 0; border-bottom:1px solid var(--edge); font-size:13px}
+#ram .ramTask b {font-size:14px}
+#ram .ramTask > :last-child {justify-self:end}
+#ram .ramBar {height:5px; margin-top:5px}
+#ramList {margin:10px 0 14px}
+#ramCoverage,#ramFeedback:not(:empty) {margin-top:12px}
+#ram .ramBatch {border-top:1px solid var(--edge);padding-block:12px}
+#ram .ramBatch details {margin-block:8px}
+#ram .ramBatch summary .flow111 {width:min(50%,300px); margin:0 8px 0 0; flex:none}
+#ram .ramBatch .spread .row:empty {display:none}
+html.dense #ram .ramTask {padding-block:6px}
+@container (max-width:900px) {
+  #ram .ramGrid {grid-template-columns:minmax(0,1fr); gap:0}
+  #ramFacts {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container (max-width:620px) {
+  #ram .ramTask {grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px}
+  #ram .ramTask > :last-child {justify-self:start}
+  #ram .card {padding:14px}
+  #ramFacts, #ram .ramLabels {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ram .ramBatch summary {flex-wrap:wrap}
+}
+@container (max-width:315px) {
+  #ram .ramTask, #ramFacts, #ram .ramLabels {grid-template-columns:minmax(0,1fr)}
+}
+
+#ram #ramTimes {display:flex; justify-content:space-between; margin:0 0 2px 40px; font:11px var(--mono); color:var(--secondary)}
+#ram .ramBoundary {margin-top:8px}
+#ram .ramMeter {display:flex; flex-wrap:wrap; align-items:center; gap:6px; width:100%}
+#ram .ramBatch summary .flow111 {margin:0}
+#ram #ramFind::placeholder {color:var(--secondary); opacity:1}

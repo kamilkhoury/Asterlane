@@ -1,0 +1,61 @@
+<section id="ram">
+  <h1>Memory</h1>
+  <div class="ramGrid">
+    <div class="card" id="ramBalance">
+      <div class="spread"><h2>Capacity</h2><span id="ramStatus"></span></div>
+      <div id="ramPlan"></div>
+      <div class="spread">
+        <span id="ramStamp"></span>
+        <button onclick="go('continuity');inspectSection('budgets')">Plan a workload ↗</button>
+      </div>
+    </div>
+    <div class="card" id="ramHistory">
+      <div class="spread">
+        <h2>Usage over time</h2>
+        <div class="row" role="group" aria-label="Memory history interval">
+          <button data-minutes="5">5m</button><button data-minutes="15" aria-pressed="true">15m</button><button data-minutes="60">1h</button>
+        </div>
+      </div>
+      <div id="ramPlot" role="slider" tabindex="0" aria-label="Inspect a memory reading" aria-describedby="ramGuide" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+        <svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <i hidden></i>
+      </div>
+      <div id="ramTimes" aria-hidden="true"></div>
+      <div class="spread" id="ramPoint"><span></span><button disabled>Latest</button></div>
+      <small id="ramGuide">Dashed line marks reserve. Click or use arrows to inspect. Esc returns to latest. Gaps mean missing readings.</small>
+    </div>
+  </div>
+  <div class="card" id="ramBreakdown">
+    <div id="ramFacts"></div>
+    <details><summary>How to read these numbers</summary>
+      <p>The reserve is a planning target. Room above it is an estimate. macOS can report normal pressure even at high occupancy.</p>
+      <p>Wired pages stay resident. Compressed pages use less physical RAM. File-backed pages may be reclaimed. Swap is disk space already in use. Swap out shows new writes per second. Shared GPU allocations and process footprints overlap other totals.</p>
+    </details>
+  </div>
+  <div class="card" id="ramLoad">
+    <div class="spread">
+      <h2>Processes</h2>
+      <div class="row">
+        <input id="ramFind" type="search" aria-label="Filter by process, PID or origin" placeholder="Process, PID or origin">
+        <select id="ramSort" aria-label="Rank memory consumers">
+          <option value="size">Largest first</option>
+          <option value="growth">Growing</option>
+          <option value="ssh">SSH origin</option>
+          <option value="vm">Virtual machines</option>
+        </select>
+      </div>
+    </div>
+    <small id="ramCoverage"></small>
+    <div id="ramList"></div>
+    <div class="spread">
+      <div class="row"><button id="ramPrevious">Previous</button><span id="ramPage"></span><button id="ramNext">Next</button></div>
+      <button onclick="go('jobs');focusView()">All processes ↗</button>
+    </div>
+  </div>
+  <div class="card" id="ramBatches">
+    <div class="spread"><h2>Waves</h2><button onclick="go('queue');focusView()">Queue ↗</button></div>
+    <p>Up to 40 registered batches. Pause or stop requests take effect at a safe boundary.</p>
+    <div id="ramRuns"></div>
+    <div id="ramFeedback" role="status"></div>
+  </div>
+</section>

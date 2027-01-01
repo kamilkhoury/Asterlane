@@ -1,4 +1,4 @@
-# Asterlane desktop guide · 1.0.0rc28 · build 153
+# Asterlane desktop guide · 1.0.0rc29 · build 154
 
 ## Before you start
 
@@ -8,13 +8,23 @@ This source preview includes the Apple Silicon desktop and its Sensors helper. T
 2. Keep existing installations and active jobs in place. For a first operational launch, use a separate test account or Mac without existing Asterlane state. The app can read process information, discover devices and inspect accessible folders, including Downloads. Review [permissions and migration](../docs/delivery.md) before opening it. Grant only the access you need.
 3. Start in **Overview**. Check that the time advances before interpreting rates. Focus a resource row and use the arrow keys to inspect a past reading. Press Escape to release the pin. Use Live to leave a historical window. Use **Compact** to switch between Overview, Work, Traffic and Power.
 
-The sixteen views share responsive section shortcuts, inspection controls and an attention system that distinguishes keyboard focus, watch, active urgency and missing data. An urgent cue fades under the visible instrument. Reduced motion keeps the cue steady. See Alerts & thresholds to inspect the episode and its evidence. A busy resource may be doing useful work.
+The seventeen views share responsive section shortcuts, inspection controls and an attention system that distinguishes keyboard focus, watch, active urgency and missing data. An urgent cue fades under the visible instrument. Reduced motion keeps the cue steady. See Alerts & thresholds to inspect the episode and its evidence. A busy resource may be doing useful work.
 
 Review the live input, demand and signed battery flow together. Remaining charge is separate. History shows the spacing between observations and any gaps. Data can be incomplete for work launched elsewhere.
 
 ## What changed
 
 Click the Asterlane logo or choose What changed in History. The release label and build number must agree with the Mac menu and release record.
+
+### Build 154
+
+Open **Machine → Memory** to see how much RAM is in use and whether macOS reports pressure. Use the 5-minute, 15-minute or one-hour history. Pin a point with a click or the arrow keys. Escape returns to live readings. Missing samples leave a gap. The dashed reference marks the reserve target. High occupancy alone does not establish a shortage.
+
+Headroom is an estimate. The reserve is a planning allowance, not allocated memory. Wired pages stay resident. Compressed pages occupy physical RAM. File-backed pages may be reclaimable. Shared GPU allocations and process footprints can overlap. Swap used is a stock on disk, while swap out is a rate. Do not add these figures together. Select **Plan a workload** before starting a large task.
+
+Search or sort the process list and use **Controls** only on an eligible process. Inspect identity and origin first. A paused process can retain its memory. Terminating an application can lose unsaved work. The browser companion offers a read-only resident-set sample and history using its own collector. Compact mode retains the quick pressure indicator.
+
+**Waves** displays up to 40 registered jobs. Expand a checkpoint for counts, last measured limits and archive evidence. A pause or stop takes effect at the next safe boundary. Resume returns a job to the queue. A separate trusted executor must be running for further progress. Stopping does not remove verified records. Only the selected job is affected. No guest, network service or Docker daemon starts when the page opens. The optional Python ledger and executor interface in this source do not include a guest image or personal execution policy.
 
 ### Build 153
 
